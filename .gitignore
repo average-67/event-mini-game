@@ -6,6 +6,10 @@
 .mcp.json
 
 # frontend
+frontend/dist/
+node_modules/
+frontend/.tanstack/
+*.log
 
 # jetbrains
 .idea/*
