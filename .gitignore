@@ -6,11 +6,9 @@
 .mcp.json
 
 # frontend
+frontend/dist/
 node_modules/
-dist/
-dist-ssr/
-*.local
-logs
+frontend/.tanstack/
 *.log
 
 # jetbrains

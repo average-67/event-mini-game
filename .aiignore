@@ -1,8 +1,6 @@
-# frontend (generated or tool-managed; regenerate instead of editing)
+# frontend
 node_modules/
-dist/
-dist-ssr/
-*.local
+frontend/dist/
 frontend/package-lock.json
 frontend/src/routeTree.gen.ts
 
