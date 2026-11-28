@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import path from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
@@ -15,4 +16,5 @@ export default defineConfig({
     VitePWA({ registerType: 'autoUpdate', manifest: { name: 'Event Mini-Games', short_name: 'Mini-Games' } }),
   ],
   resolve: { alias: { '@': path.resolve(import.meta.dirname, './src') } },
+  test: { environment: 'jsdom', globals: true },
 })
