@@ -1,0 +1,8 @@
+# jetbrains
+.idea/
+
+# secrets
+.env
+.env.*
+*.pem
+*.key

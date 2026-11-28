@@ -1,0 +1,27 @@
+# secrets
+.env
+.env.*
+*.pem
+*.key
+.mcp.json
+
+# frontend
+
+# jetbrains
+.idea/*
+!.idea/runConfigurations/
+!.idea/inspectionProfiles/
+
+# vscode
+.vscode/
+.history/
+*.code-workspace
+
+# claude code
+.claude/settings.local.json
+
+# os
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
