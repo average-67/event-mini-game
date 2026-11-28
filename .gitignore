@@ -6,6 +6,12 @@
 .mcp.json
 
 # frontend
+node_modules/
+dist/
+dist-ssr/
+*.local
+logs
+*.log
 
 # jetbrains
 .idea/*

@@ -1,3 +1,11 @@
+# frontend (generated or tool-managed; regenerate instead of editing)
+node_modules/
+dist/
+dist-ssr/
+*.local
+frontend/package-lock.json
+frontend/src/routeTree.gen.ts
+
 # jetbrains
 .idea/
 
