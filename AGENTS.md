@@ -4,8 +4,8 @@ Fast, mouse-only aim and reaction mini-game for Cloud9 and JetBrains event booth
 
 ## Rules
 
-- Original assets only; record each asset's source and license. No Riot names, art or sounds.
-- No third-party trademarks or copyrighted music in the game or the demo video without permission.
+- Use original game assets only; record each asset's source and license. Avoid Riot IP and close imitations of Riot games' style or function in this game; Riot's limited asset list is not blanket permission to use Riot IP here. See [Riot IP and assets](docs/requirements.md#riot-ip-and-assets).
+- No third-party trademarks or copyrighted material/music in the game or demo video without permission.
 - A session stays under 3 minutes and resets cleanly for the next player; only the leaderboard persists.
 - Game rules and scoring live in plain TypeScript modules outside Phaser scenes and React components, so they can be unit-tested.
 - English only. Turn off training and data retention in AI tools used here.

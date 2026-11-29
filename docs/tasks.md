@@ -11,7 +11,7 @@ Requirements covered: `requirements.md` — What to Build; Core Capabilities; Wh
 - [ ] 1.3 Build the start screen and gameplay scene (frontend): done when a new player can start from concise English instructions and play using only the mouse (plan §1)
 - [ ] 1.4 Connect gameplay, timer and HUD (frontend): done when score and remaining time update during play, the round ends at its limit, and later clicks cannot change the final score (plan §1)
 - [ ] 1.5 Build results and replay flow (frontend): done when the final score is shown and replay starts a fresh round with no previous player state (plan §1)
-- [ ] 1.6 Create and document original game assets (frontend): done when every used asset has a recorded source and license, game art and audio are original, and no Riot names or assets are used (plan §1)
+- [ ] 1.6 Create and document original game assets (frontend): done when every used asset has a recorded source and license, game names, art, audio and presentation are original, and no Riot IP or close imitation of Riot games' style or function is used (plan §1)
 - [ ] 1.7 Verify repeated MVP sessions (frontend): done when ten consecutive rounds, including a timed-out round and immediate replay, complete without stale score, timer or target state (plan §1)
 - [ ] 1.8 MVP checkpoint (frontend): done when tasks 1.1–1.7 are complete, relevant tests and the production build pass, and the full start-play-results-replay loop is demonstrated (plan §1)
 

@@ -20,7 +20,15 @@ The game needs to be easy to pick up, fun to play, and capture the excitement of
 
 **Be Booth-Ready.** Designed for repeated play sessions and reliable operation at an event. It should reset cleanly between players and stay responsive during sustained use.
 
-**Thematic Inspiration.** The game can draw on Cloud9, JetBrains, VALORANT, League of Legends or any gaming concept, but no theme is required. If inspired by a Riot Games title, it must use original names, artwork, assets and presentation rather than recreating Riot content, and follow Riot Games' [developer policies](https://developer.riotgames.com/policies/general).
+**Thematic Inspiration.** The game can draw on Cloud9, JetBrains, VALORANT, League of Legends or any gaming concept, but no theme is required. Broad inspiration, such as competitive energy or aim training, is fine; use original names, visuals, sounds, UI and presentation rather than recognizable Riot material or a close imitation of a Riot game's style or function.
+
+### Riot IP and assets
+
+Riot's [General Policies](https://developer.riotgames.com/policies/general) (last updated May 29, 2025; reviewed November 29, 2026) say not to create or develop games using Riot IP and prohibit products that closely resemble Riot games or products in style or function. The page also lists Data Dragon, Press Kit, TFT and LoR assets for developing and marketing products. That list is not blanket permission to put Riot IP in a standalone game, especially alongside the same page's restriction on Riot-IP games. Press Kit logos and trademarks are limited to cases where their use is inevitable to serve the product's core value.
+
+For this hackathon submission, the Resources section says all artwork, names, sounds and other assets must be original. Accordingly, use no Riot-owned material in the game and avoid recognizable Riot branding, characters, maps, icons, UI, sounds or game-specific visual identity and functionality. Ordinary genre conventions and high-level ideas, such as testing aim or reaction time, are not Riot assets. The demo video must also avoid third-party trademarks or copyrighted material and music unless permission is obtained.
+
+If Riot API, data or other Riot IP use is proposed, check the current Riot policy, applicable product-specific terms and hackathon rules, and obtain any required written approval from Riot and the hackathon organizers before proceeding. Approval does not waive other policy or submission requirements. Products in Riot's developer ecosystem may also be subject to registration and audit, legal-notice and monetization requirements. This is a project-planning summary, not legal advice.
 
 ## Taking it to the next level
 
@@ -34,7 +42,7 @@ The submission must demonstrate a complete playable loop (start → play → cle
 
 ## Resources
 
-Rider is highly recommended for game development. Browser-based or standalone games are both fine, built with tools such as Unity, Godot, Unreal Engine, Phaser or PixiJS, as long as at least one eligible JetBrains tool is used. All artwork, names, sounds and other assets must be original.
+Rider is highly recommended for game development. Browser-based or standalone games are both fine, built with tools such as Unity, Godot, Unreal Engine, Phaser or PixiJS, as long as at least one eligible JetBrains tool is used. All artwork, names, sounds and other assets must be original; see [Riot IP and assets](#riot-ip-and-assets) for how this applies to Riot-themed inspiration.
 
 ## What to Submit
 

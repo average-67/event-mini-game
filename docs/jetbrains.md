@@ -35,3 +35,4 @@ One row per notable session, newest at the bottom. Keep cells short; details bel
 | Date | Who | Tool | Task | What it did | Kept or changed | Evidence |
 | -- | -- | -- | -- | -- | -- | -- |
 | 2026-11-29 | Junie | Junie | Draft plan and task checklist | Read project guidance and requirements; drafted the phased approach and checkable tasks | Pending developer review | `docs/plan.md`, `docs/tasks.md` |
+| 2026-11-29 | Junie | Junie | Review Riot asset rules | Compared Riot General Policies with hackathon asset and video requirements; clarified restrictions for this game | Pending developer review | `docs/requirements.md`, `AGENTS.md`, `.air/review/review-prompt.md` |
