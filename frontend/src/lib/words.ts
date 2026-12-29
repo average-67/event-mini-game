@@ -1,4 +1,4 @@
-import type { Mode, Result, Reveal, Shown, Standing, World } from '@/lib/api'
+import type { Kind, Mode, Result, Reveal, Shown, Standing, World } from '@/lib/api'
 
 export type Tone = 'offmeta' | 'rare' | 'good' | 'flock' | 'wolf' | 'slow'
 
@@ -7,10 +7,37 @@ export const MODE_NAMES: Record<Mode, string> = {
   type: 'Type it',
   climb: 'Shoot',
   secret: 'Secret',
+  eye: 'Eye test',
 }
 
-/** The colour of a rank, light enough to read on a dark card. */
-export const inTint = (tint: string) => `color-mix(in oklab, ${tint} 65%, white)`
+/** A call about a picture. */
+export const isLook = (kind?: Kind) => kind === 'colour' || kind === 'skin'
+
+const HUES = [
+  'red',
+  'orange',
+  'yellow',
+  'lime',
+  'green',
+  'mint',
+  'cyan',
+  'sky blue',
+  'blue',
+  'purple',
+  'magenta',
+  'pink',
+]
+/** A word for a hex colour, for those who hear the page. */
+export const colourName = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+  const most = Math.max(r, g, b)
+  const span = most - Math.min(r, g, b) || 1
+  const part = most === r ? (g - b) / span : most === g ? 2 + (b - r) / span : 4 + (r - g) / span
+  return HUES[(Math.round(part * 2) + 12) % 12]
+}
+
+/** The colour of a rank, light or dark enough to read on a card. */
+export const inTint = (tint: string) => `color-mix(in oklab, ${tint} var(--tint), var(--tint-to))`
 
 /** The points in a division, in the unit of the world. */
 export const points = (world: World, at: Standing) =>
@@ -31,6 +58,10 @@ export const verdict = (reveal: Reveal): { tone: Tone; title: string } => {
   }
   if (at === null) return { tone: 'slow', title: 'Too slow' }
   const hit = reveal.answers[at]
+  if (isLook(reveal.kind)) {
+    if (!hit.bait) return { tone: 'offmeta', title: 'Sharp eye' }
+    return base ? { tone: 'good', title: 'So close' } : { tone: 'wolf', title: 'Not that one' }
+  }
   if (reveal.kind === 'hunt') {
     const found = reveal.picks.filter((i) => i !== null && reveal.answers[i].bait).length
     if (found === reveal.need) return { tone: 'offmeta', title: 'All wolves found' }

@@ -191,6 +191,17 @@ export const ICONS: Record<Mode, string[]> = {
     '....xx...',
     '....xx...',
   ],
+  eye: [
+    '.........',
+    '..xxxxx..',
+    '.x.....x.',
+    'x..xxx..x',
+    'x..x.x..x',
+    'x..xxx..x',
+    '.x.....x.',
+    '..xxxxx..',
+    '.........',
+  ],
 }
 
 const mirror = (rows: string[]) =>

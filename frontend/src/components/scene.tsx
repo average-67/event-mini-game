@@ -1,33 +1,30 @@
-import { getRouteApi } from '@tanstack/react-router'
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { drawScene, H, W } from '@/art/scenes'
 import type { Mode, World, WorldId } from '@/lib/api'
+import { useLight } from '@/lib/look'
 import { calm } from '@/lib/motion'
 
-const root = getRouteApi('__root__')
 const FRAME = 1000 / 30 // pixel art does not need more
 
-/** A world as a moving picture, or the one its pack brings. `still` paints one frame only, for the
+/** A world as a moving picture, by day or by night with the theme. `still` paints one frame only, for the
  * small cards. */
 export const Scene = ({
   world,
   still,
-  floor = 0,
   className,
   style,
 }: {
   world: WorldId
   still?: boolean
-  floor?: number // how high the ground stands in front of a pack's picture; ours has its own
   className?: string
   style?: CSSProperties
 }) => {
-  const { back } = root.useLoaderData().worlds.find((x) => x.id === world)?.art ?? {}
+  const light = useLight()
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const ctx = ref.current?.getContext('2d')
     if (!ctx) return
-    if (still || calm()) return drawScene(ctx, world, 20, 0)
+    if (still || calm()) return drawScene(ctx, world, light, 20, 0)
     let look = 0
     let aim = 0
     let last = 0
@@ -40,7 +37,7 @@ export const Scene = ({
       if (now - last < FRAME) return
       last = now
       look += (aim - look) * 0.08
-      drawScene(ctx, world, now / 1000, look)
+      drawScene(ctx, world, light, now / 1000, look)
     }
     id = requestAnimationFrame(frame)
     window.addEventListener('pointermove', move)
@@ -48,14 +45,7 @@ export const Scene = ({
       cancelAnimationFrame(id)
       window.removeEventListener('pointermove', move)
     }
-  }, [world, still])
-  if (back && !still)
-    return (
-      <>
-        <img src={back} alt="" className={`backdrop ${className ?? ''}`} />
-        {floor > 0 && <div aria-hidden className="turf" style={{ height: floor }} />}
-      </>
-    )
+  }, [world, still, light])
   return (
     <canvas
       ref={ref}

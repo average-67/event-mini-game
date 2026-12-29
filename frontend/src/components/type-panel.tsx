@@ -58,7 +58,7 @@ const Clues = ({ world, words, need }: { world: World; words: Word[]; need: numb
         {known.map(({ words: fact, shared }) => (
           <li
             key={fact}
-            className={`pop flex items-center gap-1 rounded-md px-2 py-0.5 text-sm ${shared ? 'bg-positive font-semibold text-black' : 'bg-raised text-muted'}`}
+            className={`pop flex items-center gap-1 rounded-md px-2 py-0.5 text-sm ${shared ? 'bg-positive font-semibold text-ink' : 'bg-raised text-muted'}`}
           >
             {shared ? (
               <Check size={14} strokeWidth={3} aria-label="Yes:" />
@@ -111,7 +111,7 @@ export const TypePanel = ({ world, call, words, miss, onSay, onClose }: TypePane
             return (
               <li
                 key={i}
-                className={`num grid min-h-13 place-content-center rounded-lg border px-2 text-center text-sm ${word ? 'pop border-transparent bg-brand font-bold text-black' : 'border-dashed text-faint'}`}
+                className={`num grid min-h-13 place-content-center rounded-lg border px-2 text-center text-sm ${word ? 'pop border-transparent bg-brand font-bold text-ink' : 'border-dashed text-faint'}`}
               >
                 {word ? (
                   <>

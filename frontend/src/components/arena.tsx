@@ -1,22 +1,25 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type PointerEvent } from 'react'
+import { Check, X } from 'lucide-react'
 import { DOG, PROP, SHEEP, WOLF, YOU } from '@/art/sprites'
 import { Flock, Sheep } from '@/components/flock'
 import { Icon, iconOf, WIDE } from '@/components/icon'
+import { Look } from '@/components/look'
 import { Scene } from '@/components/scene'
 import { type Sparks, SparkField } from '@/components/sparks'
 import { Sprite } from '@/components/sprite'
 import { useStage } from '@/components/use-size'
 import type { Call, Reveal, World } from '@/lib/api'
-import { aimOf, chipSize, drift } from '@/lib/drift'
-import { gather } from '@/lib/herd'
+import { aimOf, chipSize, drift, type Spot } from '@/lib/drift'
+import { gather, lineUp } from '@/lib/herd'
 import { calm } from '@/lib/motion'
-import { favourites, fitText, number, percent } from '@/lib/words'
+import { colourName, favourites, fitText, isLook, number, percent } from '@/lib/words'
 
 const TOP = 176 // the question card covers this much
 const TOP_SMALL = 228
 
 type ArenaProps = {
   about: World
+  run: string
   call: Call | null
   live: boolean // the targets move and can be hit
   hidden: boolean // only the question shows: nobody reads the answers before the clock runs
@@ -29,6 +32,7 @@ type ArenaProps = {
 
 export const Arena = ({
   about,
+  run,
   call,
   live,
   hidden,
@@ -49,10 +53,26 @@ export const Arena = ({
   const names = reveal ? reveal.answers.map((a) => a.answer) : (call?.answers ?? [])
   const count = call?.answers.length ?? 0
   const take = call?.kind === 'take'
+  const look = isLook(call?.kind)
+  const cols = look && call?.kind === 'skin' && w < 640 ? 2 : count
   const field = useMemo(() => ({ w, h: Math.max(180, ground - top - 40) }), [w, ground, top])
   const chip = useMemo(
-    () => (take ? { w: Math.min(440, w / 2 - 18), h: 128 } : chipSize(Math.max(count, 5), field)),
-    [take, w, count, field],
+    () =>
+      take
+        ? { w: Math.min(440, w / 2 - 18), h: 128 }
+        : look
+          ? { w: Math.min(230, (w - 24) / cols - 12), h: w < 640 ? 58 : 70 }
+          : chipSize(Math.max(count, 5), field),
+    [take, look, cols, w, count, field],
+  )
+  // under a picture the answers stand in a line, on a phone the names in two
+  const lines = look ? Math.ceil(count / cols) : 0
+  const spotAt = useCallback(
+    (i: number) => ({
+      x: w / 2 + ((i % cols) - (cols - 1) / 2) * (chip.w + 14),
+      y: field.h - (lines - Math.floor(i / cols) - 0.5) * (chip.h + 16) + 10,
+    }),
+    [w, cols, lines, chip, field],
   )
 
   const place = useCallback(
@@ -62,13 +82,16 @@ export const Arena = ({
       chips.current.forEach((node, i) => {
         if (!node || i >= call.answers.length) return
         const where = { i, count, field, chip, t, level: call.level }
-        const at = take
+        const at: Spot = take
           ? { x: w / 2 + (i ? 1 : -1) * (chip.w / 2 + 6), y: field.h * 0.42 }
-          : drift(still ? null : world, where)
+          : look
+            ? spotAt(i)
+            : drift(still ? null : world, where)
+        if (look && !still) at.y += Math.sin(t * (1.6 + call.level * 0.4) + i * 1.7) * 7
         node.style.transform = `translate(${at.x - chip.w / 2}px, ${at.y + top - chip.h / 2}px)`
       })
     },
-    [call, count, field, chip, world, top, take, w],
+    [call, count, field, chip, world, top, take, look, spotAt, w],
   )
 
   useLayoutEffect(() => {
@@ -90,25 +113,30 @@ export const Arena = ({
     return () => cancelAnimationFrame(id)
   }, [live, place])
 
-  const herd = useMemo(
-    () =>
-      reveal && w
-        ? gather(reveal.answers, { w, h: field.h }, ground + 14, chip, {
-            w: SHEEP[0].length * cell,
-            h: SHEEP.length * cell,
-          })
-        : null,
-    [reveal, w, field.h, ground, chip, cell],
-  )
+  const herd = useMemo(() => {
+    if (!reveal || !w) return null
+    const sheep = { w: SHEEP[0].length * cell, h: SHEEP.length * cell }
+    if (isLook(reveal.kind)) {
+      const chips = reveal.answers.map((_, i) => ({
+        x: spotAt(i).x,
+        y: spotAt(i).y + top,
+        ...chip,
+      }))
+      return lineUp(reveal.answers, chips, ground + 46, sheep)
+    }
+    const all = gather(reveal.answers, { w, h: field.h }, ground + 14, chip, sheep)
+    // the wolves are placed from the top of the field, the others from the ground
+    const chips = all.chips.map((at, i) => (reveal.answers[i].bait ? { ...at, y: at.y + top } : at))
+    return { ...all, chips }
+  }, [reveal, w, field.h, ground, chip, cell, spotAt, top])
 
   useLayoutEffect(() => {
     herd?.chips.forEach((at, i) => {
       const node = chips.current[i]
       if (!node) return
-      const y = reveal?.answers[i].bait ? at.y + top : at.y
-      node.style.transform = `translate(${at.x - at.w / 2}px, ${y - at.h / 2}px)`
+      node.style.transform = `translate(${at.x - at.w / 2}px, ${at.y - at.h / 2}px)`
     })
-  }, [herd, reveal, top])
+  }, [herd])
 
   // sparks when the answer opens
   useEffect(() => {
@@ -139,7 +167,7 @@ export const Arena = ({
     const from = herd.chips[at]
     const box = document.getElementById('score')?.getBoundingClientRect()
     if (!box) return
-    const y = reveal.answers[at].bait ? from.y + top : from.y
+    const { y } = from
     const spot = (x: number, y: number, size: number) =>
       `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${size})`
     const flight = node.animate(
@@ -152,7 +180,7 @@ export const Arena = ({
       { duration: 1100, easing: 'ease-out' },
     )
     return () => flight.cancel()
-  }, [reveal, herd, top])
+  }, [reveal, herd])
 
   const fire = (index: number) => (e: PointerEvent<HTMLButtonElement>) => {
     if (!live || e.button !== 0) return
@@ -173,8 +201,7 @@ export const Arena = ({
     const spot = at === null ? null : herd?.chips[at]
     if (!spot || !reveal || at === null) return { x: w / 2, y: Math.min(h - 6, ground + 62) }
     if (herd?.rows) return { x: w - 32, y: spot.y + 20 }
-    const y = reveal.answers[at].bait ? spot.y + top : spot.y
-    return { x: spot.x, y: y - spot.h / 2 + 4 }
+    return { x: spot.x, y: spot.y - spot.h / 2 + 4 }
   }
   const mine = cell * 1.75
   const you = seat()
@@ -186,6 +213,7 @@ export const Arena = ({
     if (!reveal) return i === sniffed ? 'sniffed' : shots.includes(i) ? 'shot' : undefined
     const by = reveal.picks.indexOf(i)
     const { bait } = reveal.answers[i]
+    if (isLook(reveal.kind)) return bait ? (by < 0 ? 'other' : 'miss') : 'mine'
     if (reveal.kind === 'hunt') return by < 0 ? (bait ? 'wolf' : undefined) : bait ? 'mine' : 'miss'
     if (reveal.kind === 'hide' && by >= 0)
       return liked.includes(reveal.answers[i]) ? 'mine' : 'miss'
@@ -195,11 +223,7 @@ export const Arena = ({
 
   return (
     <div ref={ref} className="arena absolute inset-0 overflow-hidden">
-      <Scene
-        world={world}
-        floor={h - ground}
-        className="absolute inset-0 size-full object-cover object-bottom"
-      />
+      <Scene world={world} className="absolute inset-0 size-full object-cover object-bottom" />
       {w > 0 && (
         <>
           <Flock
@@ -225,6 +249,16 @@ export const Arena = ({
               <Sheep cell={mine} fills={YOU} />
             </div>
           </div>
+          {call && look && (
+            <Look
+              key={call.number}
+              run={run}
+              call={call}
+              open={!!reveal}
+              top={top}
+              high={field.h - lines * (chip.h + 16) - 24}
+            />
+          )}
           {call &&
             names.map((answer, i) => {
               const shown = reveal?.answers[i]
@@ -232,9 +266,10 @@ export const Arena = ({
               const width = spot?.w ?? chip.w
               const high = spot?.h ?? chip.h
               const hit = shots.indexOf(i)
+              const swatch = call.kind === 'colour'
               const share =
-                shown && !shown.bait && !herd?.rows && reveal?.kind !== 'secret' ? 20 : 0
-              const seen = pictured || (reveal && iconOf(about, answer))
+                shown && !shown.bait && !herd?.rows && reveal?.kind !== 'secret' && !swatch ? 20 : 0
+              const seen = !look && (pictured || (reveal && iconOf(about, answer)))
               const face = seen && width > 130 ? Math.min(44, high - 14) : 0
               const room = width - 24 - (face && face * WIDE + 8)
               const size = fitText(answer, take ? 24 : 22, room, high - 12 - share)
@@ -252,13 +287,16 @@ export const Arena = ({
                   disabled={!live || hit >= 0}
                   aria-label={
                     shown && reveal?.kind !== 'secret'
-                      ? `${answer}: ${shown.bait ? 'wolf' : percent(shown.share)}`
-                      : answer
+                      ? `${swatch ? colourName(answer) : answer}: ${look ? (shown.bait ? 'wrong' : 'right') : shown.bait ? 'wolf' : percent(shown.share)}`
+                      : swatch
+                        ? `Colour ${i + 1}, ${colourName(answer)}`
+                        : answer
                   }
                   style={{
                     width,
                     height: high,
                     fontSize: size,
+                    ...(swatch && { background: answer }),
                     animationDelay: reveal ? undefined : `${i * 35}ms`,
                   }}
                   onPointerDown={fire(i)}
@@ -273,7 +311,14 @@ export const Arena = ({
                   <span className="flex items-center gap-2">
                     {face > 0 && <Icon world={about} of={answer} size={face} />}
                     <span>
-                      {answer}
+                      {!swatch && answer}
+                      {swatch &&
+                        shown &&
+                        (tone(i) === 'mine' ? (
+                          <Check size={34} strokeWidth={4} className="mark" />
+                        ) : tone(i) === 'miss' ? (
+                          <X size={34} strokeWidth={4} className="mark" />
+                        ) : null)}
                       {share > 0 && (
                         <span className="num pop block text-sm opacity-90">
                           {percent(shown?.share ?? 0)}
@@ -281,7 +326,7 @@ export const Arena = ({
                       )}
                     </span>
                   </span>
-                  {!reveal && (
+                  {!reveal && !look && (
                     <span
                       className={`pointer-events-none absolute left-1/2 -translate-x-1/2 max-sm:hidden ${PROP[world].under ? 'top-full' : 'bottom-full'}`}
                     >
@@ -289,7 +334,7 @@ export const Arena = ({
                     </span>
                   )}
                   {!reveal && hit >= 0 && (
-                    <span className="pop num absolute -top-3 -right-2 grid size-7 place-items-center rounded-md bg-foreground text-sm font-extrabold text-black">
+                    <span className="pop num absolute -top-3 -right-2 grid size-7 place-items-center rounded-md bg-foreground text-sm font-extrabold text-background">
                       {hit + 1}
                     </span>
                   )}
@@ -298,7 +343,7 @@ export const Arena = ({
                       {percent(shown.share)}
                     </span>
                   )}
-                  {shown?.bait && (
+                  {shown?.bait && !look && (
                     <span className="pop absolute -top-8 left-1/2 -translate-x-1/2">
                       <Sprite rows={WOLF} cell={cell * 1.4} />
                     </span>

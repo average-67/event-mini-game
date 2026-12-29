@@ -23,6 +23,8 @@ const READ_MS: Record<Kind, number> = {
   secret: 1700,
   hunt: 2000,
   hide: 2000,
+  colour: 1000,
+  skin: 1000,
 }
 const SHOW_MS = 3600 // the opened answer
 const SHOW_MORE_MS = 5000 // more than one pick to look at

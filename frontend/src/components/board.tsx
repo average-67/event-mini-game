@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Emblem } from '@/components/emblem'
 import { Flock } from '@/components/flock'
+import { Settings } from '@/components/settings'
 import { Scene } from '@/components/scene'
 import { useStage } from '@/components/use-size'
 import { Icon } from '@/components/icon'
@@ -10,7 +11,7 @@ import { Halftone } from '@/components/halftone'
 import { api, type Mode, type Mover, type WorldId, type Worlds } from '@/lib/api'
 import { MODE_NAMES, number } from '@/lib/words'
 
-const MODES: Mode[] = ['mix', 'climb', 'type', 'secret']
+const MODES: Mode[] = ['mix', 'climb', 'type', 'secret', 'eye']
 const FRESH_MS = 3000 // a second screen shows a new score about as fast as the player sees it
 
 const Movers = ({
@@ -69,11 +70,11 @@ export const BoardView = ({ about }: { about: Worlds }) => {
   const named = (id: WorldId) => about.worlds.find((x) => x.id === id) ?? about.worlds[0]
   return (
     <main ref={ref} data-world={scene} className="fixed inset-0 overflow-y-auto">
-      <div className="dim fixed inset-0">
+      <div className="fixed inset-0">
         <Scene
           key={scene}
           world={scene}
-          floor={h - ground}
+
           className="size-full object-cover object-bottom"
         />
         {w > 0 && (
@@ -85,14 +86,17 @@ export const BoardView = ({ about }: { about: Worlds }) => {
             cell={cell}
           />
         )}
-        {w > 0 && !named(scene).art.back && <Halftone w={w} h={h} />}
+        {w > 0 && <Halftone key={`dots-${scene}`} w={w} h={h} />}
       </div>
       <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-4 p-4 sm:p-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="title text-4xl font-extrabold sm:text-6xl">Leaderboard</h1>
-          <Link to="/" className="btn btn-main">
-            Play
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link to="/" className="btn btn-main">
+              Play
+            </Link>
+            <Settings />
+          </div>
         </header>
         <div className="flex flex-wrap gap-2">
           <select
@@ -143,14 +147,14 @@ export const BoardView = ({ about }: { about: Worlds }) => {
               {data?.rows.map((row, i) => (
                 <li
                   key={row.id}
-                  className={`rise flex items-center gap-2.5 rounded-lg px-3 py-2 sm:gap-4 ${i === 0 ? 'bg-brand text-black' : 'bg-raised'} ${row.id === data.latest[0]?.id ? 'outline-2 outline-brand-2' : ''}`}
+                  className={`rise flex items-center gap-2.5 rounded-lg px-3 py-2 sm:gap-4 ${i === 0 ? 'bg-brand text-ink' : 'bg-raised'} ${row.id === data.latest[0]?.id ? 'outline-2 outline-brand-2' : ''}`}
                 >
                   <span className="num w-8 text-right text-xl font-extrabold">{i + 1}</span>
                   <span className={row.team ? 'max-sm:hidden' : ''}>
                     <Emblem world={named(row.world)} rank={row.rank} cell={2} />
                   </span>
                   {row.team && (
-                    <span className="grid size-11 shrink-0 place-items-center rounded-md bg-[#101015]">
+                    <span className="grid size-11 shrink-0 place-items-center rounded-md bg-[#17171b]">
                       <Icon world={named(row.world)} of={row.team} size={34} />
                     </span>
                   )}

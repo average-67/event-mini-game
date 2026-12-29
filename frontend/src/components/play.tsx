@@ -9,13 +9,13 @@ import { Sheep } from '@/components/flock'
 import { Hud } from '@/components/hud'
 import { ResultView } from '@/components/result'
 import { Scene } from '@/components/scene'
-import { SoundButton } from '@/components/sound-button'
+import { Settings } from '@/components/settings'
 import { TypePanel } from '@/components/type-panel'
 import type { Call, Mode, Reveal, World, WorldId, Worlds } from '@/lib/api'
 import { getPlayer } from '@/lib/player'
 import { music } from '@/lib/sound'
 import { useRun } from '@/lib/use-run'
-import { favourites, inTint, list, number, percent, type Tone, verdict } from '@/lib/words'
+import { favourites, inTint, isLook, list, number, percent, type Tone, verdict } from '@/lib/words'
 
 const ERRORS: Record<string, string> = {
   offline: 'The game server does not answer. Is it running?',
@@ -66,6 +66,10 @@ const task = ({ kind, need }: Call) => {
       return `The wolf is near. Shoot the ${need} most sheep would pick`
     case 'secret':
       return `One is hidden. Each guess shows what it shares with it`
+    case 'colour':
+      return 'Shoot the colour it really has'
+    case 'skin':
+      return 'Shoot its name'
     case 'take':
       return 'No right answer. The smaller side gets more'
     default:
@@ -76,6 +80,11 @@ const task = ({ kind, need }: Call) => {
 const after = (reveal: Reveal) => {
   const { answers, kind, picks } = reveal
   if (kind === 'secret') return `It was ${answers[0].answer}`
+  if (isLook(kind)) {
+    const real = answers.find((a) => !a.bait) ?? answers[0]
+    const seen = `${percent(real.share)} see it right`
+    return kind === 'skin' ? `It is ${real.answer}. ${seen}` : seen
+  }
   const hits = picks.flatMap((i) => (i === null ? [] : [answers[i]]))
   if (kind === 'hunt') {
     const missed = answers.filter((a) => a.bait && !hits.includes(a)).map((a) => a.answer)
@@ -189,6 +198,7 @@ export const Play = ({ mode, world, about, onAgain }: PlayProps) => {
       <div className={`absolute inset-0 ${wrong ? 'shake' : ''}`}>
         <Arena
           about={here}
+          run={run?.run ?? ''}
           call={call}
           live={phase === 'aim'}
           hidden={phase === 'ask'}
@@ -210,7 +220,7 @@ export const Play = ({ mode, world, about, onAgain }: PlayProps) => {
             onPointerDown={(e) => e.stopPropagation()}
           >
             <span className="hidden sm:block">
-              <SoundButton />
+              <Settings />
             </span>
             <Link to="/" className="btn w-11 px-0!" aria-label="Leave this run">
               <X size={18} />

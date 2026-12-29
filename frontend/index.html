@@ -10,6 +10,18 @@
     <meta name="theme-color" content="#0b0b0d" />
     <link rel="icon" type="image/svg+xml" href="/sheep.svg" />
     <title>Offmeta</title>
+    <script>
+      // the same as src/lib/look.ts, before the first paint
+      let look = {}
+      try {
+        look = JSON.parse(localStorage.getItem('offmeta.look') ?? '{}') ?? {}
+      } catch {}
+      const light = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+      const root = document.documentElement.dataset
+      root.theme = look.theme === 'dark' || look.theme === 'light' ? look.theme : light
+      root.motion = look.still ? 'reduce' : ''
+      root.contrast = look.contrast ? 'more' : ''
+    </script>
   </head>
   <body>
     <div id="root"></div>

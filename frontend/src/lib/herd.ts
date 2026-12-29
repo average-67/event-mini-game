@@ -21,6 +21,30 @@ export type Herd = { chips: (Spot & Size)[]; sheep: Spot[]; rows: boolean }
 const NARROW = 118 // a column needs this much for a word
 const WOLF_ROOM = 118
 
+export const LOOK = { row: 5, gap: 12 }
+
+/** After a call about a picture the answers stay where they are: those who saw it right stand at the
+ * right one, the rest spread over the others. */
+export const lineUp = (
+  answers: Shown[],
+  chips: Herd['chips'],
+  ground: number,
+  sheep: Size,
+): Herd => {
+  const real = answers.findIndex((a) => !a.bait)
+  const wrong = answers.flatMap((a, i) => (a.bait ? [i] : []))
+  const right = Math.round(answers[real].share * FLOCK)
+  const at = Array.from({ length: FLOCK }, (_, n) => (n < right ? real : wrong[n % wrong.length]))
+  const stood = answers.map(() => 0)
+  const spots = at.map((i) => {
+    const n = stood[i]++
+    const across = (n % LOOK.row) - (LOOK.row - 1) / 2
+    const row = Math.floor(n / LOOK.row)
+    return { x: chips[i].x + across * sheep.w * 0.5, y: ground - row * sheep.h * 0.6 }
+  })
+  return { chips, sheep: spots, rows: false }
+}
+
 /** The most picked answer stands left, the rarest right; the wolves wait above. */
 export const gather = (
   answers: Shown[],

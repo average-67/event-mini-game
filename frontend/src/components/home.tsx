@@ -8,7 +8,7 @@ import { Flock, Sheep } from '@/components/flock'
 import { Halftone } from '@/components/halftone'
 import { Icon } from '@/components/icon'
 import { Scene, Shot } from '@/components/scene'
-import { SoundButton } from '@/components/sound-button'
+import { Settings } from '@/components/settings'
 import { Sprite } from '@/components/sprite'
 import { useStage } from '@/components/use-size'
 import { api, type Mode, type World, type WorldId, type Worlds } from '@/lib/api'
@@ -21,6 +21,7 @@ const MODES: { id: Mode; note: string }[] = [
   { id: 'climb', note: 'Hit the rarest answer' },
   { id: 'type', note: 'Name what nobody names' },
   { id: 'secret', note: 'Six guesses, one hidden' },
+  { id: 'eye', note: 'Colours and skins' },
 ]
 type TeamPickerProps = { world: World; team?: string; onPick: (team?: string) => void }
 const ATTRACT_MS = 7000 // a booth without a player shows the next world
@@ -202,11 +203,11 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
 
   return (
     <main ref={ref} data-world={world} data-phase="home" className="fixed inset-0 overflow-y-auto">
-      <div className="dim fixed inset-0">
+      <div className="fixed inset-0">
         <Scene
           key={world}
           world={world}
-          floor={h - ground}
+
           className="size-full object-cover object-bottom"
         />
         {w > 0 && (
@@ -218,7 +219,7 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
             cell={cell}
           />
         )}
-        {w > 0 && !now.art.back && <Halftone w={w} h={h} />}
+        {w > 0 && <Halftone key={`dots-${world}`} w={w} h={h} />}
       </div>
 
       <div className="relative mx-auto flex min-h-full max-w-6xl 2xl:max-w-[1500px] flex-col justify-center gap-4 p-4 sm:gap-5 sm:px-6 sm:pb-20">
@@ -234,7 +235,7 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
           </div>
           <div className="flex min-w-0 items-center gap-2 max-sm:w-full">
             <PlayerCard world={now} />
-            <SoundButton />
+            <Settings />
           </div>
         </header>
 
@@ -265,16 +266,16 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
         </nav>
 
         <div
-          className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3.5"
+          className="grid grid-cols-2 gap-2.5 sm:grid-cols-5 sm:gap-3.5"
           role="group"
           aria-label="Pick a mode"
         >
-          {MODES.map((m, i) => (
+          {MODES.filter((m) => m.id !== 'eye' || now.looks > 0).map((m, i) => (
             <button
               key={m.id}
               type="button"
               aria-pressed={mode === m.id}
-              className="tile shot enter aspect-[2/1]"
+              className="tile shot enter aspect-[2/1] max-sm:last:odd:col-span-2 max-sm:last:odd:aspect-[4/1] sm:aspect-[8/5]"
               style={{ animationDelay: `${140 + i * 60}ms` }}
               onClick={() => {
                 wake()

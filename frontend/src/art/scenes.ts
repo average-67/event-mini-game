@@ -60,6 +60,15 @@ const disc = (ctx: Ctx, colour: string, cx: number, cy: number, r: number) => {
   }
 }
 
+/** Air between the picture and the eye: by day what is far away is paler. */
+const haze = (ctx: Ctx, colour: string, much: number) => {
+  ctx.globalCompositeOperation = 'source-atop'
+  ctx.globalAlpha = much
+  box(ctx, colour, 0, 0, FULL, H)
+  ctx.globalAlpha = 1
+  ctx.globalCompositeOperation = 'source-over'
+}
+
 /** Hills: a few waves added up, filled down to the bottom, with a dotted lighter rim. */
 const hills = (ctx: Ctx, colour: string, rim: string, y: number, high: number, seed: number) => {
   const next = seeded(seed)
@@ -128,7 +137,8 @@ const figure = (ctx: Ctx, coat: string, face: string, x: number, y: number, step
   box(ctx, coat, x + 4 - leg, y - 3, 2, 3)
 }
 
-const lanes = (): Scene => {
+const lanes = (light: boolean): Scene => {
+  const air = (ctx: Ctx, much: number) => light && haze(ctx, '#d3ecf4', much)
   const flies = dust(5, 34)
   const tower = (ctx: Ctx, x: number, y: number, s: number, gem: string) => {
     box(ctx, '#1b3a4c', x - 9 * s, y - 52 * s, 18 * s, 56 * s)
@@ -146,6 +156,14 @@ const lanes = (): Scene => {
   return {
     layers: [
       layer(2, (ctx) => {
+        if (light) {
+          sky(ctx, ['#7fb6de', '#9fcbe8', '#bfe0f0', '#daeff4', '#f2f8ee'])
+          disc(ctx, '#fff6cf', 362, 62, 27)
+          cloud(ctx, '#ffffff', '#dcebf3', 120, 58, 96)
+          cloud(ctx, '#ffffff', '#dcebf3', 268, 96, 70)
+          cloud(ctx, '#ffffff', '#dcebf3', 430, 40, 84)
+          return
+        }
         sky(ctx, ['#070b22', '#0b1f3d', '#0f4459', '#1d7f85', '#7fd6b8'])
         stars(ctx, 3, 110, 110)
         disc(ctx, '#e9fff4', 362, 62, 27)
@@ -156,6 +174,7 @@ const lanes = (): Scene => {
       layer(5, (ctx) => {
         hills(ctx, '#1a5f70', '#2f8b90', 150, 46, 11)
         hills(ctx, '#134a5d', '#1f7480', 172, 26, 23)
+        air(ctx, 0.62)
       }),
       layer(10, (ctx) => {
         const next = seeded(9)
@@ -163,6 +182,7 @@ const lanes = (): Scene => {
           pine(ctx, '#0e3546', '#175467', x, 206, 26 + next() * 26)
         tower(ctx, 96, 206, 1.15, '#4fe3ff')
         tower(ctx, 442, 206, 1.15, '#ff7d8a')
+        air(ctx, 0.36)
       }),
       layer(18, (ctx) => {
         ground(ctx, ['#1c5a4c', '#2f8064', '#12402f'], 4, 4)
@@ -174,6 +194,7 @@ const lanes = (): Scene => {
           }
         for (const x of [4, 22, 44, 492, 508, 524])
           pine(ctx, '#082430', '#0f3a47', x, 218, 52 + next() * 26)
+        air(ctx, 0.24)
       }),
     ],
     tick: (ctx, t) => {
@@ -206,7 +227,8 @@ const lanes = (): Scene => {
   }
 }
 
-const site = (): Scene => {
+const site = (light: boolean): Scene => {
+  const air = (ctx: Ctx, much: number) => light && haze(ctx, '#fff1dc', much)
   const sand = dust(7, 40)
   const arch = (ctx: Ctx, colour: string, x: number, y: number, w: number, h: number) => {
     disc(ctx, colour, x + w / 2, y - h + w / 2, Math.floor(w / 2))
@@ -226,6 +248,13 @@ const site = (): Scene => {
   return {
     layers: [
       layer(2, (ctx) => {
+        if (light) {
+          sky(ctx, ['#8fc4e4', '#b4d9ec', '#d6eaf0', '#f3efe2', '#fbe3c2'])
+          disc(ctx, '#fff3c9', 188, 120, 30)
+          cloud(ctx, '#ffffff', '#e6ecef', 330, 60, 90)
+          cloud(ctx, '#ffffff', '#e6ecef', 60, 44, 70)
+          return
+        }
         sky(ctx, ['#2a1238', '#6a1d45', '#c43a4c', '#f4795a', '#ffc98a'])
         disc(ctx, '#ffe3a8', 188, 146, 34)
         for (let i = 0; i < 6; i++) box(ctx, '#f59168', 150, 150 + i * 6, 80, 1 + i * 0.5)
@@ -242,6 +271,7 @@ const site = (): Scene => {
           box(ctx, '#b4445a', x, y, w, 2)
           box(ctx, '#8d2f4c', x - 12, y + 18, w + 24, 80)
         }
+        air(ctx, 0.66)
       }),
       layer(10, (ctx) => {
         const far = ['#7d3350', '#a34a5f', '#642643', '#3d1530']
@@ -251,6 +281,7 @@ const site = (): Scene => {
         disc(ctx, '#d8a08a', 414, 132, 20)
         box(ctx, '#7d3350', 390, 133, 50, 22)
         box(ctx, '#ffd9a0', 413, 104, 2, 9)
+        air(ctx, 0.5)
       }),
       layer(15, (ctx) => {
         const near = ['#c98a68', '#eab58a', '#a3654f', '#4a2136']
@@ -299,8 +330,12 @@ const site = (): Scene => {
               )
           }
         }
+        air(ctx, 0.2)
       }),
-      layer(18, (ctx) => ground(ctx, ['#b0674f', '#d99068', '#8a4a40'], 12, 6)),
+      layer(18, (ctx) => {
+        ground(ctx, ['#b0674f', '#d99068', '#8a4a40'], 12, 6)
+        air(ctx, 0.36)
+      }),
     ],
     tick: (ctx, t) => {
       // a smoke opens in the middle, a planted case blinks faster and faster
@@ -359,18 +394,19 @@ const site = (): Scene => {
   }
 }
 
-const PAINT: Record<WorldId, () => Scene> = { lanes, site }
-const made = new Map<WorldId, Scene>()
+const PAINT: Record<WorldId, (light: boolean) => Scene> = { lanes, site }
+const made = new Map<string, Scene>()
 
-export const scene = (world: WorldId): Scene => {
-  const found = made.get(world) ?? PAINT[world]()
-  made.set(world, found)
+export const scene = (world: WorldId, light: boolean): Scene => {
+  const key = `${world}-${light}`
+  const found = made.get(key) ?? PAINT[world](light)
+  made.set(key, found)
   return found
 }
 
 /** `look` is -1 to 1: where the pointer is, left to right. */
-export const drawScene = (ctx: Ctx, world: WorldId, t: number, look: number) => {
-  const { layers, tick } = scene(world)
+export const drawScene = (ctx: Ctx, world: WorldId, light: boolean, t: number, look: number) => {
+  const { layers, tick } = scene(world, light)
   for (const { image, depth } of layers) ctx.drawImage(image, Math.round(-EDGE - look * depth), 0)
   tick(ctx, t)
 }

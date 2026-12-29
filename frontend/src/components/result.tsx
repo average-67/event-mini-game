@@ -14,7 +14,7 @@ import { useStage } from '@/components/use-size'
 import type { Result, World, WorldId, Worlds } from '@/lib/api'
 import { getPlayer, isBooth } from '@/lib/player'
 import { sfx } from '@/lib/sound'
-import { inTint, number, percent, points, shareText } from '@/lib/words'
+import { colourName, inTint, number, percent, points, shareText } from '@/lib/words'
 
 const BOOTH_SECONDS = 25
 
@@ -49,7 +49,7 @@ const RankBar = ({ result, world }: { result: Result; world: World }) => {
         <h2 className="text-2xl font-extrabold" style={shown ? { color: inTint(tint) } : undefined}>
           {shown ? at.name : world.unranked}
           {shown && record && (
-            <span className="pop ml-3 inline-block rounded bg-brand px-2 text-base text-black">
+            <span className="pop ml-3 inline-block rounded bg-brand px-2 text-base text-ink">
               New best
             </span>
           )}
@@ -140,8 +140,8 @@ export const ResultView = ({ result, world, about, onAgain }: ResultProps) => {
 
   return (
     <main ref={ref} data-world={world} data-phase="over" className="fixed inset-0 overflow-y-auto">
-      <div className="dim fixed inset-0">
-        <Scene world={world} floor={h - ground} className="size-full object-cover object-bottom" />
+      <div className="fixed inset-0">
+        <Scene world={world} className="size-full object-cover object-bottom" />
         {w > 0 && (
           <Flock
             world={world}
@@ -238,7 +238,16 @@ export const ResultView = ({ result, world, about, onAgain }: ResultProps) => {
                 </span>
                 <Icon world={here} of={x.answer ?? ''} size={32} />
                 <span className="min-w-0 flex-1">
-                  <b className="num block truncate">{x.answer ?? 'No answer'}</b>
+                  {x.kind === 'colour' && x.answer ? (
+                    <span
+                      className="block h-5 w-16 rounded border"
+                      style={{ background: x.answer }}
+                      role="img"
+                      aria-label={colourName(x.answer)}
+                    />
+                  ) : (
+                    <b className="num block truncate">{x.answer ?? 'No answer'}</b>
+                  )}
                   <span className="block truncate text-sm text-faint">{x.text}</span>
                 </span>
                 <span className="num text-right font-bold">

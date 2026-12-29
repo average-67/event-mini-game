@@ -17,7 +17,7 @@ export const Icon = ({ world, of, size, className = '' }: IconProps) => {
       src={src}
       alt=""
       draggable={false}
-      className={`pointer-events-none shrink-0 rounded-sm object-contain ${className}`}
+      className={`icon pointer-events-none shrink-0 rounded-sm object-contain ${className}`}
       style={{ height: size, minWidth: size, maxWidth: size * WIDE }}
     />
   ) : null

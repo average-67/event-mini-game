@@ -1,9 +1,10 @@
 /** The shapes of `backend/src/offmeta/app.py`. */
 export type WorldId = 'lanes' | 'site'
-export type Mode = 'mix' | 'climb' | 'type' | 'secret'
+export type Mode = 'mix' | 'climb' | 'type' | 'secret' | 'eye'
 /** What a call asks for: one rare answer to shoot or answers to type, all the wolves, the favourites
- * of the flock, a side in a question without a right answer, or the one answer that is hidden. */
-export type Kind = 'shoot' | 'type' | 'hunt' | 'hide' | 'take' | 'secret'
+ * of the flock, a side in a question without a right answer, the one answer that is hidden, or the
+ * colour or the name of what a picture shows. */
+export type Kind = 'shoot' | 'type' | 'hunt' | 'hide' | 'take' | 'secret' | 'colour' | 'skin'
 
 export type Rank = { name: string; tint: string }
 export type World = {
@@ -14,8 +15,9 @@ export type World = {
   ranks: Rank[]
   unit: string // of the points in a division; empty: a percentage
   unranked: string
-  art: Partial<Record<Mode | 'card' | 'back', string>> // pictures its pack brings
+  art: Partial<Record<Mode | 'card', string>> // pictures its pack brings
   icons: string[] // answers with a small picture, by their letters
+  looks: number // pictures for the eye test
   teams: string[] // the ones a player can play for
 }
 export type Worlds = { worlds: World[] }
@@ -165,6 +167,9 @@ export const api = {
   scout: (run: string, number: number) => call<{ bait: number }>(`/runs/${run}/scout`, { number }),
   type: (run: string, body: { number: number; text: string; have: number }) =>
     call<Said>(`/runs/${run}/type`, body),
+  /** The picture of a call: the server shows all of it only after the pick. */
+  look: (run: string, number: number, open: boolean) =>
+    `/api/runs/${run}/look?call=${number}&open=${Number(open)}`,
   pick: (
     run: string,
     body: { number: number; picks: (number | null)[]; ms: number; aim: number },

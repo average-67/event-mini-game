@@ -21,16 +21,13 @@ const DOG_SAYS = {
 }
 
 const tone = (health: number) =>
-  health > 60 ? 'var(--positive)' : health > 30 ? '#ffc94d' : 'var(--negative)'
+  health > 60 ? 'var(--positive)' : health > 30 ? 'var(--warning)' : 'var(--negative)'
 
 /** The bar at the bottom of the screen, laid out the way players of each world know it. What it
  * shows is the same everywhere: health falls with every weak answer, the slots are the dog and the shots, and the score is the money. */
 export const Hud = ({ world, health, call, shots, dog, score, onDog }: HudProps) => {
   const bar = (className: string) => (
-    <span
-      className={`relative block overflow-hidden rounded-xs bg-black/70 ${className}`}
-      aria-hidden
-    >
+    <span className={`relative block overflow-hidden rounded-xs bg-track ${className}`} aria-hidden>
       <span
         className="absolute inset-y-0 left-0 transition-[width] duration-700"
         style={{ width: `${health}%`, background: tone(health) }}
@@ -55,7 +52,7 @@ export const Hud = ({ world, health, call, shots, dog, score, onDog }: HudProps)
       onClick={onDog}
     >
       <Sprite rows={DOG} cell={2} fills={{ a: '#6a6a85', b: '#6a6a85' }} />
-      <kbd className="num absolute -right-px -bottom-px rounded-tl bg-black px-1 text-xs text-foreground">
+      <kbd className="num absolute -right-px -bottom-px rounded-tl bg-foreground px-1 text-xs text-background">
         D
       </kbd>
     </button>
@@ -63,7 +60,7 @@ export const Hud = ({ world, health, call, shots, dog, score, onDog }: HudProps)
   const shotSlot = (
     <span className={`panel ${slot} ${shots ? '' : 'opacity-50'}`}>
       <Crosshair size={24} className="text-brand" aria-hidden />
-      <span className="num absolute -right-px -bottom-px rounded-tl bg-black px-1 text-xs">
+      <span className="num absolute -right-px -bottom-px rounded-tl bg-foreground px-1 text-xs text-background">
         <span className="sr-only">Shots left </span>
         {shots ?? 0}
       </span>
@@ -77,7 +74,7 @@ export const Hud = ({ world, health, call, shots, dog, score, onDog }: HudProps)
   )
   const money = (className = 'text-2xl') => (
     <span className={`num flex items-center gap-1.5 font-extrabold ${className}`}>
-      <Sprite {...COIN[world]} cell={2.5} className="shrink-0" />
+      <Sprite {...COIN[world]} cell={2.5} className="coin shrink-0" />
       <span id="score" data-testid="score">
         {score}
       </span>
@@ -97,7 +94,7 @@ export const Hud = ({ world, health, call, shots, dog, score, onDog }: HudProps)
       <div className="panel mx-auto flex items-center gap-3 px-3 py-2">
         <span className="relative max-sm:hidden">
           {face('size-16 rounded-full')}
-          <span className="num absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full border border-brand-2 bg-black text-xs font-bold">
+          <span className="num absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full border border-brand-2 bg-background text-xs font-bold">
             {call}
           </span>
         </span>
@@ -117,7 +114,7 @@ export const Hud = ({ world, health, call, shots, dog, score, onDog }: HudProps)
       </div>
     ),
     site: (
-      <div className="mx-auto flex w-full max-w-3xl items-end justify-between gap-3 bg-linear-to-t from-black/85 to-transparent px-4 pt-6 pb-2">
+      <div className="mx-auto flex w-full max-w-3xl items-end justify-between gap-3 panel px-4 py-2 rounded-b-none!">
         <span className="flex items-center gap-2">
           <Shield size={22} className="text-brand-2" aria-hidden />
           {life('text-4xl leading-none')}
