@@ -250,7 +250,7 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
               style={{ animationDelay: `${i * 70}ms` }}
               data-world={x.id}
               aria-pressed={world === x.id}
-              className="tile shot enter aspect-[3/1] sm:aspect-[5/2]"
+              className="tile shot enter aspect-[7/2] sm:aspect-[5/2]"
               onClick={() => {
                 wake()
                 sfx.tap()
@@ -275,7 +275,7 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
               key={m.id}
               type="button"
               aria-pressed={mode === m.id}
-              className="tile shot enter aspect-[2/1] max-sm:last:odd:col-span-2 max-sm:last:odd:aspect-[4/1] sm:aspect-[8/5]"
+              className="tile shot enter aspect-[9/4] max-sm:last:odd:col-span-2 max-sm:last:odd:aspect-[11/2] sm:aspect-[8/5]"
               style={{ animationDelay: `${140 + i * 60}ms` }}
               onClick={() => {
                 wake()

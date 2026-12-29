@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { Shown, WorldId } from '@/lib/api'
 import { COIN, EMBLEM, parts, SHEEP } from '@/art/sprites'
 import { aimOf, chipSize, drift } from '@/lib/drift'
-import { FLOCK, gather, headcount } from '@/lib/herd'
-import { fitText } from '@/lib/words'
+import { FLOCK, gather, headcount, lineUp } from '@/lib/herd'
+import { colourName, fitText } from '@/lib/words'
 
 const WORLDS: WorldId[] = ['lanes', 'site']
 const FIELDS = [
@@ -73,6 +73,21 @@ describe('herd', () => {
     expect(sheep).toHaveLength(FLOCK)
   })
 
+  it('stands under the answers of an eye test, most under the real one', () => {
+    const answers = [0, 0.75, 0].map((share, i) => ({
+      answer: `${i}`,
+      share,
+      bait: i !== 1,
+      points: 0,
+      picked: 0,
+      shown: 0,
+    }))
+    const chips = [100, 300, 500].map((x) => ({ x, y: 200, w: 120, h: 50 }))
+    const { sheep } = lineUp(answers, chips, 400, { w: 36, h: 24 })
+    expect(sheep).toHaveLength(FLOCK)
+    expect(sheep.filter((s) => Math.abs(s.x - 300) < 100)).toHaveLength(18)
+  })
+
   it('keeps many answers and wolves on a phone and apart', () => {
     const answers = Array.from({ length: 11 }, (_, i) => ({
       answer: `${i}`,
@@ -117,5 +132,17 @@ describe('fitText', () => {
     const three = fitText('are you kidding me', 22, 64, 34)
     expect(three).toBeLessThan(fitText('kidding', 22, 64, 34))
     expect(three).toBeGreaterThanOrEqual(9)
+  })
+})
+
+describe('colourName', () => {
+  it('says a colour to somebody who cannot see it', () => {
+    expect(['#e02020', '#f08a24', '#20c040', '#2030e0', '#c020c0'].map(colourName)).toEqual([
+      'red',
+      'orange',
+      'green',
+      'blue',
+      'magenta',
+    ])
   })
 })

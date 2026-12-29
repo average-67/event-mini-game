@@ -8,6 +8,7 @@ How we used JetBrains tools, with evidence. The Tools table becomes the Tooling 
 | -- | -- | -- |
 | Junie | code review and fixes; server parts of teams and the eye test | its review found that the wolves could be worked out from the run id |
 | PyCharm | inspections of the Python, TypeScript and CSS code | nothing to fix |
+| WebStorm | inspections of the React and CSS code | a colour that was used but defined nowhere |
 | JetBrains Air | not used yet; the review checklist is ready |  |
 | AI Assistant | not used yet; the project rules are ready |  |
 
@@ -42,4 +43,5 @@ One row per notable session, newest at the bottom. Keep cells short; details bel
 | 2026-12-29 | Claude Code | Junie | Fix: time left for screen readers | Made the clock a progress bar with a name and steps of ten | Kept, but the bar keeps its height after a call | `git log --grep "screen reader"` |
 | 2026-12-29 | Claude Code | Junie | Review of the new animations | One finding: with reduced motion the cards still waited up to 0.3 s before they showed | Fixed by hand | `frontend/src/index.css` |
 | 2026-12-29 | Claude Code | PyCharm 2026.3 | Inspections over its tool server | Type hints and style notes in the backend, five font notes in the CSS, none in the TypeScript | Read one by one, no bug among them, nothing changed | this row |
-| 2026-12-29 | Junie | Junie | Eye-test mode backend | Added look loading and unique selection, colour/skin scoring, and hidden/full pictures with tests | Pending developer review | `backend/tests/test_offmeta.py` |
+| 2026-12-29 | Claude Code | Junie | Server part of the eye test | Draws seven different pictures, makes the shades and names, scores them, keeps the real picture back until the shot; five tests | Kept, but the picture folder was wrong and is fixed | `git log --grep "eye test with colours"` |
+| 2026-12-29 | Claude Code | WebStorm 2026.3 | Inspections of the browser code over its tool server | One error: the red of a missed target used a colour that was defined nowhere. Five font notes | Fixed, together with a clash seen in our own screenshots: a hit and a miss were both red in the shooter, so a hit is green there now. The font notes are wrong, the fonts have a fallback | `frontend/src/index.css` |

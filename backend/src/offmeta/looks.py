@@ -7,6 +7,7 @@ if TYPE_CHECKING:
     from random import Random
 
 STEP = {1: 60, 2: 45, 3: 35, 4: 28, 5: 22}
+CLOSE = 3  # from this level on the next shade is close enough to pay
 SHORT_HEX, LONG_HEX = 3, 6
 SKIN_TIGHT = {1: 1, 2: 1, 3: 2, 4: 3, 5: 3}
 PALETTE = {
@@ -55,6 +56,7 @@ def shades(colour: str, level: int, rng: Random) -> dict[str, int]:
     hue, lightness, saturation = colorsys.rgb_to_hls(*_rgb(colour))
     correct = rng.randrange(5)
     step = STEP[level] / 360
+    near = 400 if level >= CLOSE else 0
     shades = []
     for i in range(5):
         shade = (
@@ -62,7 +64,7 @@ def shades(colour: str, level: int, rng: Random) -> dict[str, int]:
             if i == correct
             else _hex(colorsys.hls_to_rgb((hue + (i - correct) * step) % 1, lightness, saturation))
         )
-        points = 1000 if i == correct else 400 if abs(i - correct) == 1 else 0
+        points = 1000 if i == correct else near if abs(i - correct) == 1 else 0
         shades.append((shade, points))
     rng.shuffle(shades)
     return dict(shades)

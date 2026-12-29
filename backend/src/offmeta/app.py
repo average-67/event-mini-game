@@ -483,7 +483,7 @@ class Play:
         call = state["call"]
         data, media = looks.picture(
             world.looks[index],
-            bank.packs() / row["world"],
+            bank.packs() / "art" / row["world"],
             call["level"] if call else 1,
             open=call is None,
         )

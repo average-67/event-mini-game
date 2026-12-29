@@ -24,8 +24,8 @@ const ERRORS: Record<string, string> = {
 }
 
 const TONES: Record<Tone, string> = {
-  offmeta: 'text-brand',
-  rare: 'text-brand',
+  offmeta: 'text-win',
+  rare: 'text-win',
   good: 'text-foreground',
   flock: 'text-muted',
   wolf: 'text-negative',
@@ -46,7 +46,7 @@ const Pips = ({ log, at, calls }: { log: Reveal[]; at: number; calls: number }) 
           ? 'bg-negative'
           : tone === 'flock'
             ? 'bg-faint'
-            : 'bg-brand'
+            : 'bg-win'
       return (
         <li key={i} className={`h-3 w-5 rounded-xs ${fill} ${i === calls - 1 ? 'w-9!' : ''}`} />
       )

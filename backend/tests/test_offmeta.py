@@ -95,7 +95,7 @@ def test_shades_have_one_real_and_adjacent_colours(level: int) -> None:
     assert len(set(worth)) == 5
     assert worth["#e0413f"] == 1000
     assert values.count(1000) == 1
-    assert values.count(400) in (1, 2)
+    assert values.count(400) in ((1, 2) if level >= looks.CLOSE else (0,))
     assert values.count(0) + values.count(400) == 4
 
 
@@ -160,6 +160,9 @@ def test_eye_picture_is_grey_until_a_colour_is_picked(client: TestClient) -> Non
 
     run = start(client, "eye")["run"]
     call = client.post(f"/api/runs/{run}/next").json()
+    while call["level"] < looks.CLOSE:
+        post(client, run, "pick", picks=[0], ms=0)
+        call = client.post(f"/api/runs/{run}/next").json()
     state = call_of(client, run)
     neighbor = next(answer for answer, points in state["worth"].items() if points == 400)
     result = post(client, run, "pick", picks=[call["answers"].index(neighbor)], ms=60_000).json()
@@ -197,7 +200,7 @@ def test_eye_skin_hides_the_answer_and_picture_until_picked(
                 ]
             )
             (tmp_path / f"{world}.toml").write_text("\n".join(lines))
-        folder = tmp_path / "site" / "looks"
+        folder = tmp_path / "art" / "site" / "looks"
         folder.mkdir(parents=True)
         (folder / "skin-1.webp").write_bytes(b"hidden skin")
         (folder / "skin.webp").write_bytes(b"full skin")

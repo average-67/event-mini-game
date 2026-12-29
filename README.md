@@ -6,6 +6,8 @@ Name something you buy in an in-game shop. Most people say a sword. The rare ans
 
 ![A call in the tactical shooter bundle](docs/img/2026-12-29-game-play.png)
 
+![The eye test by day](docs/img/2026-12-29-game-eye.png)
+
 ## How it plays
 
 You are the black sheep. After every call 24 white sheep run to the answers the crowd picks: the fewer sheep on yours, the more points. Answers that do not fit the question are **wolves** and pay nothing.
@@ -29,6 +31,7 @@ Once a run a sheepdog can point out a wolf.
 | Type it | Six questions, twelve answers to type. |
 | Shoot | Seven calls on moving targets, from easy to hard. |
 | Secret | Three hidden answers to find from clues. Fewer guesses pay more. |
+| Eye test | Seven pictures: what colour is it really, and which skin is this? |
 
 Two bundles, one for each kind of game: MOBA and tactical shooter. Each has its own picture, music, way the targets move, rank ladder and about 1,000 questions. The questions are about video games: the genre of each world, drafts and bans, rounds and maps, casters and coaches, and what players say when they lose.
 
@@ -43,7 +46,7 @@ npm run setup && npm run build   # the web app
 uv run offmeta serve             # http://localhost:8300
 ```
 
-`OFFMETA_PACKS` names a folder with other question packs (`lanes.toml` and `site.toml`), each with its own questions and rank ladder. Pictures are optional: `art/<pack>/card.jpg`, `back.jpg` and one per mode (`mix.jpg`, `climb.jpg`, `type.jpg`, `secret.jpg`), and `art/<pack>/icons/<ANSWER>.webp` for single answers. A line `teams = [...]` in a pack lets players pick a team, with its picture from the same folder. Packs about real games need the permission of their owners before they are shown in public or in the video.
+`OFFMETA_PACKS` names a folder with other question packs (`lanes.toml` and `site.toml`), each with its own questions and rank ladder. Pictures are optional: `art/<pack>/card.jpg`, one per mode (`mix.jpg`, `climb.jpg`, `type.jpg`, `secret.jpg`, `eye.jpg`), and `art/<pack>/icons/<ANSWER>.webp` for single answers. `[[look]]` tables bring the pictures of the eye test, kept in `art/<pack>/looks/`. A line `teams = [...]` in a pack lets players pick a team, with its picture from the same folder. Packs about real games need the permission of their owners before they are shown in public or in the video.
 
 ## At a booth
 

@@ -126,6 +126,30 @@ test('typing an answer', async ({ page }) => {
   expect(middle).toBeLessThan(2)
 })
 
+test('an eye test by day, with the theme from the menu', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('button', { name: 'Light', exact: true }).click()
+  await page.keyboard.press('Escape')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await sound(page)
+  await page.getByRole('button', { name: /^Tactical shooter/ }).click()
+  await page.getByRole('button', { name: /^Eye test/ }).click()
+  await page.getByRole('button', { name: 'Play Tactical shooter' }).click()
+  for (let i = 0; i < 7; i++) {
+    await phase(page, 'aim')
+    await expect(page.getByAltText('The picture to look at')).toBeVisible()
+    await expect(page.locator('.look-open')).toHaveCount(0) // the colour is not out yet
+    await shoot(page, i % 4)
+    await expect(page.locator('.look-open')).toBeVisible()
+    if (!i) await sound(page)
+    await onward(page)
+  }
+  await phase(page, 'over')
+  await sound(page)
+})
+
 test('the secret gives a clue for every guess', async ({ page }) => {
   await page.goto('/play?mode=secret&world=site')
   await phase(page, 'aim')

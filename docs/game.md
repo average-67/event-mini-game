@@ -10,6 +10,8 @@
 | Hide | Hits the three favourites of the flock among 6 | 300 each, and 100 more if the first is the top one |
 | Take | Takes one of two sides | The smaller side pays more |
 | Secret | Finds one hidden answer in up to six guesses | 1,000, less 120 for each guess after the first |
+| Colour | Sees a picture in grey and hits its real colour among 5 | 1,000; on the harder levels 400 for the shade next to it |
+| Skin | Sees a close-up and hits its name among 4 | 1,000 |
 
 | Mode | Calls | Clock per call | Gets harder by |
 | -- | -- | -- | -- |
@@ -17,8 +19,9 @@
 | Shoot | 7, the last one double | 12 to 14 s | Level 1 to 5, one wolf to four |
 | Type it | 6, the last one double | 16 to 28 s | Level 1 to 5, one answer to three |
 | Secret | 3, the last one double | 45 to 55 s | Better known answers first, any answer at the end |
+| Eye test | 7, the last one double | 10 to 12 s | Shades closer together, close-ups cut tighter |
 
-Four modes, on purpose: a visitor in a queue has to choose within seconds. A daily, a chase, a hunt, hiding and a duel were built and taken out again; hunting and hiding live on as calls of the mix.
+Five modes and no more, on purpose: a visitor in a queue has to choose within seconds. A daily, a chase, a hunt, hiding and a duel were built and taken out again; hunting and hiding live on as calls of the mix.
 
 The rules are pure functions in [game.py](../backend/src/offmeta/game.py): no database and no clock, so tests cover them directly.
 
@@ -27,6 +30,7 @@ The rules are pure functions in [game.py](../backend/src/offmeta/game.py): no da
 - **Typing is the hard part.** Targets show the right answers, so a player only has to recognise them. An empty line asks what they know. A miss costs time and nothing else, so people keep trying.
 - **It rises, then lets go, then rises again.** Each call of a mix is harder than the last, one light question comes sixth, and the hardest comes at the end for double points.
 - **The rule turns around.** After four calls of avoiding the crowd, Hide asks for the crowd. It is the same knowledge used the other way.
+- **The eye test asks nothing to read.** It is the mode for somebody who plays the game but does not know its numbers: a colour is there or it is not. The card says how many people see it right. Our own packs have drawings in one colour each, so every call is about a colour; a pack with pictures alternates colours and skins.
 - **Secret turns knowledge into deduction.** A guess says what it has in common with the hidden answer: "that can fly" yes, "that starts with D" no. Names are offered while typing, so a player who knows little can still reason. In a simulation somebody who only guesses what still fits needs two to four guesses.
 
 ## What a pick pays
@@ -48,7 +52,7 @@ Each world has 19 topics and 14 either-or questions in one file, such as [site.t
 
 Questions have five levels, from what everybody knows to what few do. The card shows the hardness as a rank of the world's ladder, so a player sees at once what a question is made for. A run does not repeat a topic within a few calls.
 
-`OFFMETA_PACKS` names a folder with other packs. These can be tables of facts instead of word lists: each answer has tags, and [facts.py](../backend/src/offmeta/facts.py) asks for one fact ("A planet made of rock") or two at once, takes answers that are half right as wolves, and sorts everything into five levels of 200 questions. A table marked `secret = true` can hide one of its answers. A pack can also bring pictures: for the cards, for the background and for single answers. It can name teams too: a player then picks one, and its picture stands beside the name on the board. While a call is open, the targets show pictures only if every one of them has one, because a missing picture would point at a wolf.
+`OFFMETA_PACKS` names a folder with other packs. These can be tables of facts instead of word lists: each answer has tags, and [facts.py](../backend/src/offmeta/facts.py) asks for one fact ("A planet made of rock") or two at once, takes answers that are half right as wolves, and sorts everything into five levels of 200 questions. A table marked `secret = true` can hide one of its answers. A pack can also bring pictures: for the cards, for single answers and for the eye test. The background is always our own drawing. It can name teams too: a player then picks one, and its picture stands beside the name on the board. While a call is open, the targets show pictures only if every one of them has one, because a missing picture would point at a wolf.
 
 To add a topic, add it to a world's file and run `uv run pytest`.
 
@@ -59,7 +63,8 @@ The server holds the answers, the clock and the score. The browser gets the ques
 ## Look and sound
 
 - One black sheep, one flock, one wolf: the same three figures explain the rules, show the result and carry the rank (each world has a badge in its own shape; the upper ranks get wings, the top a crown). They are our own drawings, not characters of any game.
-- Near-black cards and one accent per world. Each world cuts its cards in its own shape: carved or sliced. Browsers without `corner-shape` show plain round corners. The picture behind them is 480 × 270 pixels, drawn in code.
+- Dark, light or the setting of the system, picked in the settings menu together with sound, less motion and more contrast; the browser remembers it. By day both pictures get a sun and clouds. Where the accent of a world is red, a right answer is green.
+- One accent per world. Each world cuts its cards in its own shape: carved or sliced. Browsers without `corner-shape` show plain round corners. The picture behind them is 480 × 270 pixels, drawn in code.
 - The bar at the bottom is laid out the way players of each kind of game know it: a portrait with slots, or a big health number beside the ammunition. It shows the same everywhere: health (what the run can still be worth), the dog, the shots left and the score.
 - Each world moves its targets in its own way, and draws what carries them: lane troops that march, crates to peek from. They never overlap.
 - A session stays under three minutes even if somebody lets every clock run out (a test adds it up), and every answer can be skipped after 0.7 s.
