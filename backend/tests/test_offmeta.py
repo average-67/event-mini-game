@@ -1,5 +1,6 @@
 import sqlite3
 from collections.abc import Callable, Sequence
+from dataclasses import replace
 from random import Random
 from typing import TYPE_CHECKING, cast
 
@@ -7,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from offmeta import app as app_module
-from offmeta import bank, facts, game, names
+from offmeta import bank, facts, game, looks, names
 from offmeta.app import create_app
 from offmeta.ladder import Ladder
 
@@ -84,6 +85,156 @@ def test_no_answer_is_right_and_bait_at_once() -> None:
         for q in world.questions:
             assert not set(q.valid) & set(q.bait), q.text
             assert len(set(q.valid)) == len(q.valid), q.text
+
+
+@pytest.mark.parametrize("level", range(1, 6))
+def test_shades_have_one_real_and_adjacent_colours(level: int) -> None:
+    worth = looks.shades("#e0413f", level, Random(level))
+    values = list(worth.values())
+    assert len(worth) == 5
+    assert len(set(worth)) == 5
+    assert worth["#e0413f"] == 1000
+    assert values.count(1000) == 1
+    assert values.count(400) in (1, 2)
+    assert values.count(0) + values.count(400) == 4
+
+
+def test_eye_mode_uses_seven_unique_looks_in_both_worlds(client: TestClient) -> None:
+    listed = {world["id"]: world["looks"] for world in client.get("/api/worlds").json()["worlds"]}
+    for world in bank.worlds().values():
+        assert listed[world.id] == len(world.looks)
+        response = client.post(
+            "/api/runs",
+            json={"mode": "eye", "world": world.id, "player": PLAYER, "name": "Woolly Ram"},
+        )
+        assert response.status_code == 201
+        run = response.json()["run"]
+        seen = set()
+        for _ in game.EYE:
+            call = client.post(f"/api/runs/{run}/next").json()
+            state = call_of(client, run)
+            row = store_of(client).run(run)
+            assert row is not None
+            index = row["state"]["look"]
+            assert index not in seen
+            assert call["kind"] == world.looks[index].kind
+            seen.add(index)
+            correct = state["valid"][0]
+            post(client, run, "pick", picks=[call["answers"].index(correct)], ms=0, aim=1)
+        assert len(seen) == len(game.EYE)
+
+
+def test_eye_needs_seven_looks_to_start(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    worlds = bank.worlds()
+    monkeypatch.setattr(
+        bank, "worlds", lambda: worlds | {"lanes": replace(worlds["lanes"], looks=())}
+    )
+    response = client.post(
+        "/api/runs",
+        json={"mode": "eye", "world": "lanes", "player": PLAYER, "name": "Woolly Ram"},
+    )
+    assert (response.status_code, response.json()) == (422, {"detail": "no_looks"})
+
+
+def test_eye_picture_is_grey_until_a_colour_is_picked(client: TestClient) -> None:
+    run = start(client, "eye")["run"]
+    call = client.post(f"/api/runs/{run}/next").json()
+    state = call_of(client, run)
+    row = store_of(client).run(run)
+    assert row is not None
+    look = bank.worlds()["lanes"].looks[row["state"]["look"]]
+    hidden = client.get(f"/api/runs/{run}/look")
+    assert hidden.headers["cache-control"] == "no-store"
+    assert look.colour.encode() not in hidden.content
+    index = call["answers"].index(state["valid"][0])
+    picked = post(client, run, "pick", picks=[index], ms=0, aim=1).json()
+    assert (picked["base"], picked["hand"], picked["points"]) == (1000, 200, 1200)
+    assert look.colour.encode() in client.get(f"/api/runs/{run}/look").content
+    topic = state["topic"]
+    assert store_of(client).crowd("lanes", topic)[look.name]["picks_n"] == 1
+    row = store_of(client).run(run)
+    assert row is not None
+    assert row["state"]["log"][-1]["aim"] == 1
+
+    run = start(client, "eye")["run"]
+    call = client.post(f"/api/runs/{run}/next").json()
+    state = call_of(client, run)
+    neighbor = next(answer for answer, points in state["worth"].items() if points == 400)
+    result = post(client, run, "pick", picks=[call["answers"].index(neighbor)], ms=60_000).json()
+    assert (result["base"], result["points"]) == (400, 400)
+
+
+def test_eye_skin_hides_the_answer_and_picture_until_picked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cache = (bank.worlds, bank.shelves, bank.index)
+    for clear in cache:
+        clear.cache_clear()
+    try:
+        for world in bank.ORDER:
+            lines = [f"name = 'Space {world}'", "blurb = ''", "teams = []", "take = []"]
+            for i, colour in enumerate(
+                ("#e0413f", "#3f7fe8", "#5fc93c", "#f2bd2e", "#f08a24", "#a24fe0")
+            ):
+                lines.extend(
+                    [
+                        "",
+                        "[[look]]",
+                        f'name = "colour {i}"',
+                        f'colour = "{colour}"',
+                        'rows = "m"',
+                    ]
+                )
+            lines.extend(
+                [
+                    "",
+                    "[[look]]",
+                    'name = "the blue skin"',
+                    'others = ["red skin", "gold skin", "green skin"]',
+                    'file = "skin"',
+                ]
+            )
+            (tmp_path / f"{world}.toml").write_text("\n".join(lines))
+        folder = tmp_path / "site" / "looks"
+        folder.mkdir(parents=True)
+        (folder / "skin-1.webp").write_bytes(b"hidden skin")
+        (folder / "skin.webp").write_bytes(b"full skin")
+        monkeypatch.setenv("OFFMETA_PACKS", str(tmp_path))
+        client = TestClient(create_app(":memory:"))
+        run = client.post(
+            "/api/runs",
+            json={"mode": "eye", "world": "site", "player": PLAYER, "name": "Woolly Ram"},
+        ).json()["run"]
+        missing = client.get(f"/api/runs/{run}/look")
+        assert (missing.status_code, missing.json()) == (404, {"detail": "no_run"})
+        first = client.post(f"/api/runs/{run}/next").json()
+        first_state = call_of(client, run)
+        post(client, run, "pick", picks=[first["answers"].index(first_state["valid"][0])], ms=0)
+        skin = client.post(f"/api/runs/{run}/next").json()
+        assert skin["kind"] == "skin"
+        assert {"worth", "valid", "topic", "look"}.isdisjoint(skin)
+        assert client.get(f"/api/runs/{run}/look").content == b"hidden skin"
+        skin_state = call_of(client, run)
+        correct = skin_state["valid"][0]
+        picked = post(
+            client, run, "pick", picks=[skin["answers"].index(correct)], ms=0, aim=1
+        ).json()
+        assert (picked["base"], picked["hand"], picked["points"]) == (1000, 200, 1200)
+        assert client.get(f"/api/runs/{run}/look").content == b"full skin"
+        for _ in range(5):
+            call = client.post(f"/api/runs/{run}/next").json()
+            state = call_of(client, run)
+            post(client, run, "pick", picks=[call["answers"].index(state["valid"][0])], ms=0)
+        final = client.get(f"/api/runs/{run}/look")
+        assert final.status_code == 200
+        assert final.headers["cache-control"] == "no-store"
+        assert any(look.colour.encode() in final.content for look in bank.worlds()["site"].looks)
+        assert client.get("/api/runs/missing/look").json() == {"detail": "no_run"}
+    finally:
+        for clear in cache:
+            clear.cache_clear()
 
 
 def test_rules_read_letters_only() -> None:

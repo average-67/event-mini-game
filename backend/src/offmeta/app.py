@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteError
 from starlette.types import Scope
 
-from offmeta import bank, game, names
+from offmeta import bank, game, looks, names
 from offmeta.store import Store
 
 GRACE = 4  # seconds a pick may arrive after the clock, for a slow network
@@ -26,6 +26,7 @@ MOVERS = 5
 COMMON, RARE = 2, 3  # answers a typed call shows besides the player's own
 TYPED = " (typed)"  # typing finds other answers than choosing, so it has its own crowd
 STARTS_PER_MINUTE = 60  # per address: a whole booth queue behind one router stays under it
+LOOK_GUESS = {1: 0.75, 2: 0.65, 3: 0.55, 4: 0.45, 5: 0.35}
 
 type World = Literal["lanes", "site"]
 PlayerId = Annotated[str, Field(pattern=r"^[a-z0-9-]{8,40}$")]
@@ -75,6 +76,9 @@ class Play:
         self.store = store
 
     def start(self, body: Start) -> dict[str, Any]:
+        world = bank.worlds()[body.world]
+        if body.mode == "eye" and len(world.looks) < len(game.EYE):
+            raise _fail("no_looks", status.HTTP_422_UNPROCESSABLE_CONTENT)
         if body.team is not None and body.team not in bank.worlds()[body.world].teams:
             raise _fail("bad_team", status.HTTP_422_UNPROCESSABLE_CONTENT)
         name = names.clean(body.name)
@@ -89,6 +93,7 @@ class Play:
             "log": [],
             "last": None,
             "secret": secrets.token_hex(32),
+            "looked": [],
         }
         row = body.model_dump() | {"id": run, "name": name, "day": _today()}
         self.store.add_run(row | {"started": time.time(), "state": state})
@@ -118,19 +123,26 @@ class Play:
                 if at is None:
                     raise _fail("run_over")
                 rng = Random(f"{state.get('secret', run)}:{number}")
-                state["call"] = self._ask(row, at, state["asked"], rng) | {
+                used = state.setdefault("looked", [])
+                details = self._ask(row, at, state["asked"], used, rng)
+                kind = details.pop("kind", at.kind)
+                look = details.pop("look", None)
+                state["call"] = details | {
                     "number": number,
-                    "kind": at.kind,
+                    "kind": kind,
                     "seconds": at.seconds,
                     "need": at.need,
                     "double": game.is_double(row["mode"], number),
                     "found": [],
                     "since": time.time(),
                 }
+                if look is not None:
+                    state["look"] = look
+                    used.append(look)
                 state["asked"].append(state["call"]["topic"])
                 self.store.save_run(run, state)
             call = state["call"]
-            hidden = ("bait", "since", "topic", "valid")
+            hidden = ("bait", "since", "topic", "valid", "worth", "look")
             return {k: v for k, v in call.items() if k not in hidden} | {
                 "fits": len(call["valid"]),
                 "names": self._puzzle(row["world"], call).names if call["kind"] == "secret" else [],
@@ -147,9 +159,30 @@ class Play:
         return round(100 * (1 - lost / len(game.STEPS[mode])))
 
     def _ask(
-        self, row: dict[str, Any], at: game.Step, asked: list[str], rng: Random
+        self, row: dict[str, Any], at: game.Step, asked: list[str], used: list[int], rng: Random
     ) -> dict[str, Any]:
         world = bank.worlds()[row["world"]]
+        if at.kind in ("colour", "skin"):
+            index, look = game.draw_look(world.looks, at.kind, used, rng)
+            worth = (
+                looks.shades(look.colour, at.level, rng)
+                if look.kind == "colour"
+                else looks.names(look, rng)
+            )
+            valid = [answer for answer, points in worth.items() if points == game.TOP]
+            answers = list(worth)
+            return {
+                "kind": look.kind,
+                "look": index,
+                "text": look.text,
+                "topic": f"look {look.name}",
+                "level": at.level,
+                "rank": round((at.level - 1) / game.LEVELS * len(world.ladder.ranks)),
+                "answers": answers,
+                "bait": [answer not in valid for answer in answers],
+                "valid": valid,
+                "worth": worth,
+            }
         if at.kind == "take":
             take = rng.choice([t for t in world.takes if t.ask not in asked])
             sides = [take.a, take.b]
@@ -265,6 +298,25 @@ class Play:
         if call["kind"] == "secret":  # nobody picks here: only the answer is shown
             one = {"answer": call["valid"][0], "bait": False, "share": 1, "points": 0}
             return [one | {"picked": 0, "shown": 0}]
+        if call["kind"] in ("colour", "skin"):
+            topic = call["topic"]
+            name = topic.removeprefix("look ")
+            crowd = self.store.crowd(world, topic)
+            none = {"picks": 0, "shown": 0, "picks_n": 0, "shown_n": 0}
+            seen = crowd.get(name, none)
+            share = game.rate(LOOK_GUESS[call["level"]], seen["picks"], seen["shown"])
+            real = call["valid"][0]
+            return [
+                {
+                    "answer": answer,
+                    "bait": answer != real,
+                    "share": share if answer == real else 0,
+                    "points": call["worth"][answer],
+                    "picked": seen["picks_n"] if answer == real else 0,
+                    "shown": seen["shown_n"] if answer == real else 0,
+                }
+                for answer in call["answers"]
+            ]
         rates, seen = self._rates(world, call)
         total = sum(rates.values())
         shares = {a: r / total for a, r in rates.items()}
@@ -298,6 +350,8 @@ class Play:
                 return round(game.TOP * sum(h["bait"] for h in hits) / call["need"])
             case "hide":
                 return game.hidden(self._rates(world, call)[0], [h["answer"] for h in hits])
+            case "colour" | "skin":
+                return hits[0]["points"] if hits else 0
             case _:
                 return round(sum(h["points"] for h in hits) / call["need"])
 
@@ -339,7 +393,10 @@ class Play:
             state["score"] += points
 
             answered = [h["answer"] for h in hits if h and not h["bait"]]
-            if answered and kind in ("shoot", "take", "type"):
+            if kind in ("colour", "skin"):
+                name = call["topic"].removeprefix("look ")
+                self.store.showed(world, call["topic"], [name], [name] if answered else [], now)
+            elif answered and kind in ("shoot", "take", "type"):
                 # a miss says nothing about what the crowd thinks, nor does looking for wolves
                 topic = call["topic"] + TYPED * (kind == "type")
                 self.store.showed(world, topic, call["valid"], answered, now)
@@ -360,7 +417,9 @@ class Play:
                     and {k: rarest[k] for k in ("answer", "share")} | {"text": call["text"]},
                     "worth": base,
                     "ms": ms if first else None,
-                    "aim": body.aim if first and kind in ("shoot", "hunt") else None,
+                    "aim": body.aim
+                    if first and kind in ("shoot", "hunt", "colour", "skin")
+                    else None,
                     "points": points,
                 }
             )
@@ -411,6 +470,24 @@ class Play:
             "rarest": min(rare, key=lambda x: x["share"], default=None),
             "log": log,
         }
+
+    def look(self, run: str) -> Response:
+        row = self.store.run(run)
+        if row is None:
+            raise _fail("no_run", status.HTTP_404_NOT_FOUND)
+        state = row["state"]
+        index = state.get("look")
+        world = bank.worlds()[row["world"]]
+        if index is None or index >= len(world.looks):
+            raise _fail("no_run", status.HTTP_404_NOT_FOUND)
+        call = state["call"]
+        data, media = looks.picture(
+            world.looks[index],
+            bank.packs() / row["world"],
+            call["level"] if call else 1,
+            open=call is None,
+        )
+        return Response(data, media_type=media, headers={"Cache-Control": "no-store"})
 
     def movers(self, world: str | None) -> dict[str, list[dict[str, Any]]]:
         """What the players moved: picked more (worth less now) or less than our starting guess."""
@@ -490,6 +567,7 @@ def create_app(db: Path | str, web: Path | None = None) -> FastAPI:
                     "blurb": w.blurb,
                     "teams": w.teams,
                     "questions": len(w.questions),
+                    "looks": len(w.looks),
                     "ranks": w.ladder.ranks,
                     "unit": w.ladder.unit,
                     "unranked": w.ladder.unranked,
@@ -521,6 +599,10 @@ def create_app(db: Path | str, web: Path | None = None) -> FastAPI:
     @app.post("/api/runs/{run}/next")
     def next_call(run: str) -> dict[str, Any]:
         return play.next(run)
+
+    @app.get("/api/runs/{run}/look")
+    def run_look(run: str) -> Response:
+        return play.look(run)
 
     @app.post("/api/runs/{run}/scout")
     def scout(run: str, body: Scout) -> dict[str, int]:

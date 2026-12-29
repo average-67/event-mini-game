@@ -15,6 +15,7 @@ from string import ascii_uppercase
 
 from offmeta import facts
 from offmeta.ladder import OURS, Ladder
+from offmeta.looks import Look
 
 WORLDS = Path(__file__).parent / "worlds"
 ORDER = ("lanes", "site")
@@ -88,6 +89,7 @@ class World:
     alias: dict[str, dict[str, str]]  # by topic: how players shorten an answer
     ladder: Ladder
     puzzles: tuple[Puzzle, ...]
+    looks: tuple[Look, ...]
 
 
 def _split(text: str) -> list[str]:
@@ -304,6 +306,16 @@ def worlds() -> dict[str, World]:
             *(_told(table) for table in tables if table.secret),
             *(_spelled(topic, rules) for topic in plain),
         )
+        looks = tuple(
+            Look(
+                look["name"],
+                look.get("colour", ""),
+                tuple(look.get("others", ())),
+                look.get("file", ""),
+                tuple(look.get("rows", "").strip().splitlines()),
+            )
+            for look in raw.get("look", [])
+        )
         loaded[name] = World(
             name,
             *about,
@@ -314,6 +326,7 @@ def worlds() -> dict[str, World]:
             alias,
             ladder,
             puzzles,
+            looks,
         )
     return loaded
 

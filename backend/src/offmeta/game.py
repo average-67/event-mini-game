@@ -12,8 +12,10 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
     from random import Random
 
-type Kind = Literal["shoot", "type", "hunt", "hide", "take", "secret"]
-type Mode = Literal["mix", "climb", "type", "secret"]
+    from offmeta.looks import Look
+
+type Kind = Literal["shoot", "type", "hunt", "hide", "take", "secret", "colour", "skin"]
+type Mode = Literal["mix", "climb", "type", "secret", "eye"]
 
 
 @dataclass(frozen=True)
@@ -58,11 +60,21 @@ SECRET = (
     Step("secret", 3, 0, 0, 50, need=6),
     Step("secret", 5, 0, 0, 55, need=6),
 )
+EYE = (
+    Step("colour", 1, 1, 4, 10),
+    Step("skin", 1, 1, 3, 12),
+    Step("colour", 2, 1, 4, 10),
+    Step("skin", 3, 1, 3, 12),
+    Step("colour", 3, 1, 4, 10),
+    Step("skin", 4, 1, 3, 12),
+    Step("colour", 5, 1, 4, 10),
+)
 STEPS: dict[Mode, tuple[Step, ...]] = {
     "mix": MIX,
     "type": TYPE,
     "climb": CLIMB,
     "secret": SECRET,
+    "eye": EYE,
 }
 KNOWN = 8  # answers a warm-up can always show, however short the list
 ROOM = 4  # a typed question has this many answers for each one it asks
@@ -125,6 +137,14 @@ def hide_one(world: World, at: Step, asked: list[str], rng: Random) -> tuple[Puz
     """A topic this run has not had, and the answer of it to find."""
     puzzle = rng.choice([p for p in world.puzzles if p.topic not in asked] or world.puzzles)
     return puzzle, rng.choice(_known(puzzle.names, at.level))
+
+
+def draw_look(
+    looks: Sequence[Look], kind: Literal["colour", "skin"], used: Sequence[int], rng: Random
+) -> tuple[int, Look]:
+    fresh = [(i, look) for i, look in enumerate(looks) if i not in used]
+    preferred = [pair for pair in fresh if pair[1].kind == kind]
+    return rng.choice(preferred or fresh)
 
 
 def found(guesses: int) -> int:

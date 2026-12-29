@@ -6,7 +6,7 @@ How we used JetBrains tools, with evidence. The Tools table becomes the Tooling 
 
 | Tool | Used for | Highlights |
 | -- | -- | -- |
-| Junie | code review and fixes; the server part of teams | its review found that the wolves could be worked out from the run id |
+| Junie | code review and fixes; server parts of teams and the eye test | its review found that the wolves could be worked out from the run id |
 | PyCharm | inspections of the Python, TypeScript and CSS code | nothing to fix |
 | JetBrains Air | not used yet; the review checklist is ready |  |
 | AI Assistant | not used yet; the project rules are ready |  |
@@ -42,3 +42,4 @@ One row per notable session, newest at the bottom. Keep cells short; details bel
 | 2026-12-29 | Claude Code | Junie | Fix: time left for screen readers | Made the clock a progress bar with a name and steps of ten | Kept, but the bar keeps its height after a call | `git log --grep "screen reader"` |
 | 2026-12-29 | Claude Code | Junie | Review of the new animations | One finding: with reduced motion the cards still waited up to 0.3 s before they showed | Fixed by hand | `frontend/src/index.css` |
 | 2026-12-29 | Claude Code | PyCharm 2026.3 | Inspections over its tool server | Type hints and style notes in the backend, five font notes in the CSS, none in the TypeScript | Read one by one, no bug among them, nothing changed | this row |
+| 2026-12-29 | Junie | Junie | Eye-test mode backend | Added look loading and unique selection, colour/skin scoring, and hidden/full pictures with tests | Pending developer review | `backend/tests/test_offmeta.py` |
