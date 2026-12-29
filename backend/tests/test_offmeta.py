@@ -235,6 +235,28 @@ def test_the_call_hides_what_is_bait(client: TestClient) -> None:
     assert again == call
 
 
+def test_run_seed_is_not_returned_by_game_endpoints(client: TestClient) -> None:
+    response = client.post(
+        "/api/runs",
+        json={"mode": "climb", "world": "lanes", "player": PLAYER, "name": "Woolly Ram"},
+    )
+    assert response.status_code == 201
+    run = response.json()["run"]
+    row = store_of(client).run(run)
+    assert row is not None
+    secret = row["state"].get("secret")
+    assert isinstance(secret, str)
+    assert secret not in response.text
+
+    call = client.post(f"/api/runs/{run}/next")
+    assert call.status_code == 200
+    assert secret not in call.text
+
+    picked = client.post(f"/api/runs/{run}/pick", json={"number": 0, "picks": [0], "ms": 0})
+    assert picked.status_code == 200
+    assert secret not in picked.text
+
+
 def test_bait_and_a_late_pick_score_nothing(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:

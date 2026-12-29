@@ -1,4 +1,5 @@
 import os
+import secrets
 import time
 from collections import Counter
 from datetime import datetime
@@ -77,7 +78,15 @@ class Play:
         if name is None:
             raise _fail("bad_name", status.HTTP_422_UNPROCESSABLE_CONTENT)
         run = uuid4().hex
-        state = {"asked": [], "score": 0, "scout": True, "call": None, "log": [], "last": None}
+        state = {
+            "asked": [],
+            "score": 0,
+            "scout": True,
+            "call": None,
+            "log": [],
+            "last": None,
+            "secret": secrets.token_hex(32),
+        }
         row = body.model_dump() | {"id": run, "name": name, "day": _today()}
         self.store.add_run(row | {"started": time.time(), "state": state})
         return {"run": run, "calls": len(game.STEPS[body.mode]), "name": name}
@@ -105,7 +114,7 @@ class Play:
                 at = game.step(row["mode"], number)
                 if at is None:
                     raise _fail("run_over")
-                rng = Random(f"{run}:{number}")
+                rng = Random(f"{state.get('secret', run)}:{number}")
                 state["call"] = self._ask(row, at, state["asked"], rng) | {
                     "number": number,
                     "kind": at.kind,
