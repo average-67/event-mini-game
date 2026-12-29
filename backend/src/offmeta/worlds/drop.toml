@@ -1,0 +1,95 @@
+name = "Hot Drop"
+genre = "Arcade military"
+blurb = "Loud, fast and always on fire."
+
+[[topic]]
+ask = "a military rank"
+bait = "mayor, sheriff, bishop, detective, professor, chancellor, foreman, duke, janitor, senator, ambassador, baron"
+[topic.kinds]
+"" = "general, captain, sergeant, private, major, colonel, lieutenant, corporal, admiral, commander, field marshal, cadet, staff sergeant, brigadier, warrant officer, lance corporal, master sergeant, commodore, petty officer, ensign, vice admiral, rear admiral, airman, midshipman, gunnery sergeant"
+
+[[topic]]
+ask = "something that flies people or cargo"
+bait = "submarine, hovercraft, monorail, jet ski, catamaran, speedboat, snowmobile, bobsled, trampoline, go-kart"
+[topic.kinds]
+"" = "helicopter, plane, jet, airliner, hot air balloon, fighter jet, private jet, glider, cargo plane, biplane, bomber, seaplane, jumbo jet, airship, blimp, hang glider, zeppelin, paraglider, triplane, crop duster, spy plane, microlight, gyrocopter, tiltrotor, monoplane"
+
+[[topic]]
+ask = "an island"
+bait = "Florida, Peru, Nepal, Belize, Panama, Gibraltar, Iberia, Yucatan, Laos, Monaco, Alaska, Chad"
+[topic.kinds]
+"" = "Madagascar, Iceland, Jamaica, Cuba, Ireland, Bali, Greenland, Sicily, Malta, Cyprus, Crete, Puerto Rico, Taiwan, Sri Lanka, Tasmania, Barbados, Ibiza, Easter Island, Java, Borneo, Sardinia, Corsica, Tenerife, Zanzibar, Okinawa, Sumatra, Mauritius, Guam, Honshu, Skye, Jeju, Iwo Jima"
+
+[[topic]]
+ask = "a dog breed"
+bait = "siamese, ragdoll, appaloosa, bengal, burmese, clydesdale, merino, savannah, manx, sphynx"
+[topic.kinds]
+"" = "labrador, poodle, german shepherd, bulldog, golden retriever, husky, chihuahua, beagle, pug, dalmatian, rottweiler, boxer, corgi, dachshund, border collie, great dane, doberman, shih tzu, pomeranian, greyhound, shiba inu, akita, saint bernard, samoyed, malinois, whippet, basenji, vizsla, saluki, borzoi"
+
+[[topic]]
+ask = "a sport"
+bait = "knitting, karaoke, gardening, sudoku, pottery, baking, origami, astronomy, calligraphy, birdwatching"
+[topic.kinds]
+"played with a ball" = "football, basketball, tennis, baseball, volleyball, golf, rugby, cricket, table tennis, handball, bowling, water polo, softball, squash, lacrosse, field hockey, netball, pickleball, padel, croquet, bocce"
+"done on snow or ice" = "skiing, ice hockey, snowboarding, figure skating, curling, bobsleigh, ski jumping, speed skating, biathlon, luge"
+"" = "swimming, boxing, running, cycling, badminton, surfing, archery, fencing, rowing, judo, triathlon, weightlifting, sailing, kabaddi"
+
+[[topic]]
+ask = "a type of boat or ship"
+bait = "tram, glider, chariot, forklift, blimp, unicycle, funicular, bulldozer, sidecar, hang glider"
+[topic.kinds]
+"" = "yacht, canoe, sailboat, submarine, cruise ship, kayak, ferry, speedboat, raft, aircraft carrier, pirate ship, rowing boat, tugboat, battleship, fishing boat, gondola, catamaran, dinghy, destroyer, lifeboat, oil tanker, frigate, barge, galleon, houseboat, trawler, icebreaker, longship, schooner, corvette, dhow, sampan"
+
+[[topic]]
+ask = "a key on a keyboard"
+bait = "thumbstick, scroll wheel, clutch, trigger, bumper, d-pad, right click, trackball, joystick, gearstick"
+[topic.kinds]
+"" = "space, enter, shift, escape, control, tab, alt, backspace, caps lock, delete, arrow up, home, end, insert, page up, page down, print screen, num lock, F1, F12, comma, slash, scroll lock, pause, semicolon, tilde, backslash, apostrophe"
+
+[[topic]]
+ask = "a video game genre"
+bait = "sonnet, documentary, operetta, sitcom, podcast, memoir, ballad, talk show, haiku, soap opera, biography"
+[topic.kinds]
+"" = "shooter, racing, RPG, platformer, puzzle, strategy, fighting, battle royale, horror, sports, MOBA, sandbox, adventure, simulation, survival, stealth, tower defense, party game, rhythm, roguelike, idle game, visual novel, city builder, hack and slash, point and click, deck builder, metroidvania, bullet hell, auto battler, dungeon crawler, walking sim"
+
+[[topic]]
+ask = "a kind of weather"
+bait = "earthquake, landslide, eclipse, tsunami, avalanche, geyser, glacier, lava, meteor, quicksand, equinox"
+[topic.kinds]
+"" = "rain, snow, wind, thunderstorm, fog, sunshine, tornado, hurricane, hail, blizzard, heatwave, mist, drizzle, lightning, frost, sleet, cyclone, typhoon, monsoon, breeze, gale, sandstorm, downpour, overcast, cold snap, squall, whiteout, mistral, sirocco, haboob, graupel"
+
+[[topic]]
+ask = "a river"
+bait = "Baltic, Sahara, Everest, Caspian, Titicaca, Superior, Adriatic, Loch Ness, Aegean, Baikal, Andes, Como"
+[topic.kinds]
+"" = "Nile, Amazon, Thames, Mississippi, Danube, Seine, Rhine, Ganges, Colorado, Yangtze, Volga, Congo, Hudson, Rio Grande, Mekong, Dnipro, Tiber, Tigris, Euphrates, Zambezi, Niger, Loire, Elbe, Indus, Murray, Yukon, Vistula, Oder, Orinoco, Douro, Limpopo"
+
+[[topic]]
+ask = "a bone or a muscle"
+bait = "liver, cornea, kidney, aorta, spleen, pancreas, lung, retina, tonsil, appendix, cerebellum"
+[topic.kinds]
+"=a bone" = "skull, rib, femur, kneecap, pelvis, collarbone, shoulder blade, tibia, jawbone, fibula, humerus, radius, sternum, ulna, coccyx, stirrup"
+"=a muscle" = "biceps, triceps, abs, glutes, quads, hamstring, pecs, calf, lats, deltoid, traps, diaphragm, obliques, soleus, sartorius"
+
+[[topic]]
+ask = "an animal that lives in the sea"
+bait = "gecko, newt, beaver, hippo, platypus, capybara, mole, armadillo, toad, hedgehog, badger, meerkat"
+[topic.kinds]
+"=a mammal that lives in the sea" = "whale, dolphin, seal, orca, sea lion, walrus, narwhal, manatee, beluga, sperm whale, porpoise, sea otter, dugong"
+"=a sea fish" = "shark, tuna, clownfish, swordfish, seahorse, stingray, cod, pufferfish, eel, barracuda, anglerfish, marlin, manta ray, mackerel, grouper, halibut, lionfish"
+"" = "octopus, crab, jellyfish, lobster, starfish, squid, shrimp, sea turtle, oyster, sea urchin, coral, krill, cuttlefish, nautilus, sea cucumber"
+
+[[topic]]
+ask = "a country"
+bait = "Bavaria, Scandinavia, Siberia, Catalonia, Patagonia, Antarctica, Tuscany, Hawaii, Transylvania, Normandy, Yugoslavia"
+[topic.kinds]
+"in Africa" = "Egypt, Nigeria, South Africa, Kenya, Morocco, Ghana, Ethiopia, Senegal, Tunisia, Mali, Zambia, Rwanda, Botswana, Gabon, Benin, Malawi, Eritrea, Lesotho, Comoros"
+"in South America" = "Brazil, Argentina, Colombia, Chile, Peru, Uruguay, Venezuela, Ecuador, Bolivia, Paraguay, Guyana, Suriname"
+"in Asia" = "Japan, China, India, South Korea, Thailand, Vietnam, Nepal, Malaysia, Singapore, Mongolia, Cambodia, Qatar, Laos, Oman, Bhutan, Brunei"
+"" = "France, Germany, Canada, Australia, Ukraine, New Zealand, Fiji, Belize, Tonga"
+
+[[topic]]
+ask = "a shade of green"
+bait = "magenta, maroon, cobalt, amber, burgundy, lilac, coral, navy, peach, scarlet, sienna"
+[topic.kinds]
+"" = "lime, olive, mint, emerald, forest green, jade, neon green, army green, sage, dark green, moss, sea green, pistachio, avocado, apple green, bottle green, pea green, fern, pine, hunter green, shamrock, chartreuse, basil, viridian, celadon, malachite"

@@ -1,0 +1,93 @@
+name = "Night Avenue"
+genre = "Occult city brawl"
+blurb = "Neon rain, jazz and ghosts on the roof."
+
+[[topic]]
+ask = "a wind or brass instrument"
+bait = "cello, banjo, xylophone, marimba, lute, timpani, harp, maracas, sitar, tambourine"
+[topic.kinds]
+"=a brass instrument" = "trumpet, trombone, tuba, french horn, bugle, cornet, sousaphone, euphonium, flugelhorn"
+"=a woodwind instrument" = "flute, saxophone, clarinet, recorder, oboe, bassoon, piccolo, bass clarinet, cor anglais, contrabassoon"
+"" = "harmonica, bagpipes, kazoo, pan pipes, didgeridoo, ocarina, melodica"
+
+[[topic]]
+ask = "a type of hat"
+bait = "cravat, spats, monocle, waistcoat, loafers, cufflinks, corset, brogues, poncho, clogs"
+[topic.kinds]
+"" = "cap, top hat, beanie, cowboy hat, fedora, baseball cap, sombrero, beret, bowler, bucket hat, straw hat, sun hat, party hat, flat cap, panama, chef's hat, fez, trilby, bonnet, boater, ushanka, deerstalker, tricorne, pith helmet, cloche, pork pie, pillbox, homburg, bicorne"
+
+[[topic]]
+ask = "a tarot card of the major arcana"
+bait = "Joker, Pilot, Raven, Jester, Mercy, Storm, Thief, Crown, Patience, Mirror"
+[topic.kinds]
+"" = "Death, Fool, Sun, Moon, Devil, Star, Lovers, World, Magician, Tower, Justice, Strength, Hermit, Empress, Emperor, Hanged Man, Wheel of Fortune, Judgement, Chariot, High Priestess, Temperance, Hierophant"
+
+[[topic]]
+ask = "a card game"
+bait = "roulette, backgammon, dominoes, chess, craps, checkers, mancala, mahjong, darts, bingo"
+[topic.kinds]
+"" = "poker, blackjack, solitaire, go fish, bridge, rummy, war, snap, hearts, crazy eights, spades, old maid, gin rummy, baccarat, spoons, whist, cribbage, canasta, cheat, euchre, pinochle, durak, belote, skat, pontoon, piquet, faro"
+
+[[topic]]
+ask = "a monster from horror stories"
+bait = "unicorn, leprechaun, cupid, gnome, cherub, mermaid, tooth fairy, pegasus, genie, pixie"
+[topic.kinds]
+"" = "vampire, zombie, ghost, werewolf, mummy, demon, skeleton, witch, evil clown, ghoul, bogeyman, poltergeist, killer doll, headless horseman, gargoyle, banshee, phantom, swamp monster, wraith, lich, spectre, revenant, strigoi, draugr"
+
+[[topic]]
+ask = "a dance"
+bait = "karate, haiku, sonata, risotto, gazpacho, origami, falsetto, concerto, libretto, pesto, fresco"
+[topic.kinds]
+"" = "salsa, tango, ballet, waltz, hip hop, tap, breakdance, samba, swing, line dance, flamenco, cha-cha, limbo, moonwalk, foxtrot, polka, rumba, charleston, jive, bachata, can-can, merengue, quickstep, mambo, paso doble, jitterbug, bolero, lindy hop, mazurka"
+
+[[topic]]
+ask = "a cat breed"
+bait = "dalmatian, shih tzu, pomeranian, corgi, beagle, akita, clydesdale, palomino, vizsla, samoyed, friesian"
+[topic.kinds]
+"" = "siamese, persian, maine coon, sphynx, bengal, ragdoll, british shorthair, russian blue, scottish fold, munchkin, burmese, abyssinian, norwegian forest, siberian, himalayan, birman, savannah, manx, turkish angora, devon rex, egyptian mau, bombay, turkish van, tonkinese, ocicat, chartreux, korat, singapura"
+
+[[topic]]
+ask = "a vehicle with wheels"
+bait = "canoe, sled, hovercraft, gondola, kayak, catamaran, submarine, snowmobile, toboggan, zeppelin, yacht"
+[topic.kinds]
+"=a vehicle with two wheels" = "bicycle, motorbike, scooter, moped, tandem, dirt bike, penny-farthing"
+"=a vehicle with four wheels or more" = "car, bus, truck, taxi, van, limousine, ambulance, police car, fire engine, tractor, pickup, minibus, go-kart, hearse, double-decker, monster truck, quad bike"
+"" = "tram, tricycle, unicycle, train, rickshaw, wheelchair, skateboard, trolleybus, sidecar"
+
+[[topic]]
+ask = "a type of pasta"
+bait = "risotto, focaccia, gelato, pesto, mozzarella, tiramisu, espresso, prosciutto, ciabatta, ricotta, panettone"
+[topic.kinds]
+"" = "spaghetti, macaroni, penne, lasagne, ravioli, fusilli, linguine, tagliatelle, fettuccine, rigatoni, tortellini, farfalle, orzo, cannelloni, vermicelli, angel hair, pappardelle, ziti, conchiglie, orecchiette, bucatini, cavatappi, capellini, ditalini, paccheri, casarecce"
+
+[[topic]]
+ask = "a currency"
+bait = "ounce, acre, bushel, fathom, furlong, gallon, tonne, carat, joule, hectare, knot"
+[topic.kinds]
+"" = "dollar, euro, pound, yen, peso, franc, rupee, won, yuan, ruble, lira, krona, hryvnia, zloty, baht, real, rand, dinar, shekel, krone, dirham, forint, dong, shilling, ringgit, naira, koruna, kwacha, quetzal, tugrik, lempira"
+
+[[topic]]
+ask = "a sign of the zodiac"
+bait = "Orion, Phoenix, Pegasus, Draco, Cygnus, Hydra, Lyra, Andromeda, Lynx, Corvus"
+[topic.kinds]
+"" = "Leo, Scorpio, Gemini, Virgo, Aries, Cancer, Taurus, Libra, Pisces, Aquarius, Capricorn, Sagittarius"
+
+[[topic]]
+ask = "a building you find in a city"
+bait = "meadow, glacier, lagoon, canyon, reef, volcano, fjord, tundra, geyser, orchard, sandbank"
+[topic.kinds]
+"" = "skyscraper, hospital, school, bank, hotel, library, museum, police station, cinema, church, theatre, fire station, train station, town hall, stadium, post office, courthouse, cathedral, mosque, synagogue, embassy, opera house, multi-storey, warehouse, prison, pawn shop, observatory, planetarium, speakeasy, morgue, conservatory"
+
+[[topic]]
+ask = "a chemical element"
+bait = "steel, bronze, brass, diamond, ozone, methane, pewter, salt, water, plastic, ammonia, amber"
+[topic.kinds]
+"=a gas on the periodic table" = "oxygen, hydrogen, helium, nitrogen, neon, chlorine, argon, fluorine, krypton, xenon, radon"
+"=a metal on the periodic table" = "gold, iron, silver, copper, aluminium, lead, zinc, tin, mercury, uranium, titanium, nickel, platinum, lithium, magnesium, tungsten, cobalt, palladium, bismuth, osmium"
+"" = "carbon, sulfur, phosphorus, silicon, iodine, arsenic, boron, bromine, selenium"
+
+[[topic]]
+ask = "a piece of jewellery"
+bait = "handbag, scarf, belt, gloves, perfume, shawl, lipstick, umbrella, slippers, mittens, wallet"
+[topic.kinds]
+"" = "ring, necklace, earrings, bracelet, crown, tiara, pendant, chain, brooch, wedding ring, anklet, nose ring, locket, choker, bangle, cufflinks, charm bracelet, signet ring, medallion, toe ring, tie pin, ear cuff, cameo, diadem, torc"

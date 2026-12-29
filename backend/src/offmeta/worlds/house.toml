@@ -1,0 +1,90 @@
+name = "Breach House"
+genre = "Siege and destroy"
+blurb = "Every wall is a door if you try."
+
+[[topic]]
+ask = "a tool from a toolbox"
+bait = "plywood, grout, hinge, gasket, varnish, dowel, putty, rivet, plaster, washer, bracket"
+[topic.kinds]
+"" = "hammer, screwdriver, saw, drill, wrench, pliers, tape measure, axe, crowbar, sledgehammer, chisel, spirit level, hacksaw, file, mallet, allen key, nail gun, bolt cutter, sander, spanner, jigsaw, utility knife, blowtorch, angle grinder, pipe wrench, socket wrench, plane, awl, plumb bob, adze"
+
+[[topic]]
+ask = "a room in a house"
+bait = "chimney, doormat, bannister, gutter, driveway, skylight, letterbox, lawn, doorbell, radiator, fence"
+[topic.kinds]
+"" = "kitchen, bedroom, bathroom, living room, garage, basement, attic, dining room, office, hallway, laundry room, closet, guest room, cellar, pantry, gym, library, playroom, study, nursery, game room, lounge, home cinema, utility room, conservatory, den, wine cellar, boiler room, mudroom, sauna, parlour, larder, vestibule, scullery"
+
+[[topic]]
+ask = "a piece of furniture"
+bait = "curtain, kettle, toaster, carpet, doorknob, chandelier, radiator, wallpaper, pillow, vase, bathtub"
+[topic.kinds]
+"" = "chair, table, bed, sofa, desk, wardrobe, bookshelf, stool, armchair, coffee table, cupboard, dresser, bench, nightstand, bunk bed, chest of drawers, rocking chair, bean bag, filing cabinet, recliner, footstool, futon, sideboard, ottoman, loveseat, hat stand, bureau, settee, chaise longue, armoire, pouffe, credenza"
+
+[[topic]]
+ask = "a building material"
+bait = "velvet, cardboard, silk, wax, denim, candy floss, linen, parchment, butter, cashmere"
+[topic.kinds]
+"" = "brick, wood, concrete, steel, glass, stone, cement, marble, plaster, clay, sand, iron, drywall, tiles, plywood, granite, bamboo, insulation, gravel, slate, timber, copper, asphalt, mortar, thatch, terracotta, limestone, fibreglass, breeze block, rebar, adobe"
+
+[[topic]]
+ask = "a fabric"
+bait = "parchment, enamel, rattan, plywood, ceramic, resin, grout, cardboard, foil, marzipan, porcelain"
+[topic.kinds]
+"" = "cotton, silk, wool, denim, polyester, leather, velvet, linen, nylon, satin, lace, fleece, cashmere, suede, canvas, spandex, felt, corduroy, flannel, tweed, jersey, chiffon, hessian, viscose, tulle, mohair, muslin, taffeta, organza, poplin, damask"
+
+[[topic]]
+ask = "a kitchen utensil"
+bait = "apron, freezer, tap, napkin, oven, dishwasher, tablecloth, fridge magnet, bin, worktop, placemat"
+[topic.kinds]
+"" = "spoon, knife, fork, spatula, whisk, ladle, peeler, grater, tongs, rolling pin, can opener, chopsticks, colander, sieve, masher, pizza cutter, corkscrew, garlic press, ice cream scoop, measuring cup, nutcracker, slotted spoon, pastry brush, zester, melon baller, apple corer, egg slicer, mandoline, honey dipper"
+
+[[topic]]
+ask = "an insect"
+bait = "spider, scorpion, tick, centipede, worm, snail, millipede, slug, woodlouse, tarantula, leech, mite"
+[topic.kinds]
+"" = "ant, bee, fly, butterfly, mosquito, beetle, wasp, ladybird, grasshopper, moth, dragonfly, cockroach, cricket, flea, termite, hornet, praying mantis, firefly, bedbug, locust, stick insect, louse, cicada, earwig, gnat, stag beetle, midge, aphid, weevil, silverfish, mayfly, lacewing, katydid"
+
+[[topic]]
+ask = "a machine you plug in at home"
+bait = "broom, sofa, bucket, ladder, sponge, curtain, dustpan, mop, washboard, clothes peg, plunger"
+[topic.kinds]
+"" = "fridge, TV, microwave, washing machine, toaster, oven, kettle, dishwasher, vacuum cleaner, computer, hairdryer, blender, iron, freezer, fan, coffee machine, tumble dryer, air fryer, heater, mixer, games console, rice cooker, router, food processor, slow cooker, sewing machine, juicer, waffle maker, dehumidifier, bread maker, trouser press"
+
+[[topic]]
+ask = "something that keeps intruders out"
+bait = "doormat, hammock, lampshade, bird bath, coat hanger, welcome sign, trampoline, open window, wind chime, garden gnome"
+[topic.kinds]
+"" = "lock, alarm, guard dog, camera, fence, padlock, wall, security guard, barbed wire, motion sensor, electric fence, deadbolt, keypad, moat, safe door, laser grid, steel shutters, door chain, fingerprint scanner, key card, peephole, tripwire, iron bars, barricade, spike strip, turnstile, portcullis"
+
+[[topic]]
+ask = "a shape"
+bait = "diagonal, radius, vertex, axis, tangent, hypotenuse, perimeter, equator, circumference, fraction"
+[topic.kinds]
+"=a flat shape" = "circle, square, triangle, rectangle, star, hexagon, oval, pentagon, diamond, octagon, rhombus, trapezium, parallelogram, semicircle, crescent, heptagon, ellipse, kite, decagon, nonagon"
+"=a 3D shape" = "cube, sphere, pyramid, cylinder, cone, cuboid, prism, torus, tetrahedron, octahedron, dodecahedron, icosahedron"
+
+[[topic]]
+ask = "something you wear"
+bait = "suitcase, towel, blanket, pillowcase, hammock, duvet, curtain, tablecloth, tent, carpet"
+[topic.kinds]
+"on your feet" = "shoes, socks, boots, trainers, sandals, slippers, flip-flops, high heels, loafers, clogs, moccasins, brogues, galoshes"
+"on your head" = "hat, beanie, cap, helmet, headband, beret, balaclava, bandana, ear muffs, wig"
+"" = "shirt, jeans, jacket, dress, hoodie, coat, skirt, sweater, gloves, shorts, scarf, tie, suit, leggings, pyjamas, cardigan, waistcoat, poncho, dungarees, kimono, kilt, sarong, culottes, cummerbund, jodhpurs"
+
+[[topic]]
+ask = "a noise word"
+bait = "glow, wobble, sparkle, melt, stretch, lurk, dangle, blink, shiver, fade, twirl"
+[topic.kinds]
+"" = "bang, boom, pop, crash, click, buzz, beep, splash, knock, crack, thud, whoosh, ring, squeak, creak, hiss, sizzle, rattle, clang, thump, screech, crunch, clink, fizz, rustle, clatter, twang, plop, gurgle, whirr"
+
+[[topic]]
+ask = "a word from programming"
+bait = "sonnet, gerund, carburettor, metronome, adverb, limerick, gearstick, cutlery, piston, casserole, trombone"
+[topic.kinds]
+"" = "bug, loop, function, variable, array, string, class, object, algorithm, boolean, compiler, syntax, debugger, integer, method, null, commit, if statement, recursion, library, pointer, framework, exception, stack, queue, breakpoint, refactor, hash map, linter, closure, mutex, monad"
+
+[[topic]]
+ask = "a vegetable"
+bait = "mango, lychee, apricot, guava, fig, papaya, quince, kumquat, tangerine, plum, nectarine"
+[topic.kinds]
+"" = "carrot, potato, broccoli, onion, lettuce, cabbage, spinach, cauliflower, peas, celery, garlic, beetroot, radish, sweet potato, kale, leek, asparagus, brussels sprout, turnip, parsnip, artichoke, rocket, fennel, swede, pak choi, chicory, cassava, celeriac, kohlrabi, daikon, salsify"

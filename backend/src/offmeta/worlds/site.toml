@@ -1,0 +1,95 @@
+name = "Site Zero"
+genre = "Tactical shooter"
+blurb = "One site, one minute, one bullet."
+
+[[topic]]
+ask = "a type of gun"
+bait = "crossbow, grenade, katana, longbow, catapult, slingshot, bayonet, torpedo, landmine, boomerang"
+[topic.kinds]
+"" = "pistol, rifle, shotgun, sniper rifle, machine gun, assault rifle, revolver, SMG, handgun, minigun, musket, LMG, carbine, machine pistol, hunting rifle, DMR, blunderbuss, flintlock, battle rifle, hand cannon, derringer, autocannon, anti-tank rifle, flare gun, harquebus"
+
+[[topic]]
+ask = "a part of a gun"
+bait = "clutch, rudder, throttle, spoke, piston, pedal, gearbox, propeller, keel, antenna"
+[topic.kinds]
+"" = "trigger, barrel, scope, magazine, grip, stock, safety, muzzle, iron sight, hammer, chamber, bolt, slide, foregrip, laser sight, rail, bipod, firing pin, trigger guard, cylinder, ejector, handguard, flash hider, receiver, charging handle, breech, gas block"
+
+[[topic]]
+ask = "a word of the radio alphabet"
+bait = "Able, Baker, Dog, Easy, King, Love, Nan, Sugar, Oboe, Peter"
+[topic.kinds]
+"" = "Alpha, Bravo, Charlie, Delta, Echo, Foxtrot, Tango, Zulu, Romeo, Juliett, Whiskey, Golf, Hotel, X-ray, Sierra, Victor, Kilo, Oscar, Mike, India, November, Yankee, Papa, Lima, Quebec, Uniform"
+
+[[topic]]
+ask = "a piece of gaming gear"
+bait = "hairdryer, kettle, stapler, toaster, colander, spatula, easel, trowel, corkscrew, tent peg"
+[topic.kinds]
+"" = "mouse, keyboard, headset, monitor, controller, mouse pad, gaming chair, microphone, webcam, graphics card, joystick, earbuds, desk, racing wheel, capture card, wrist rest, keycaps, flight stick, sound card, gamepad, fight stick, dance pad, light gun, VR headset, mouse bungee, mouse skates"
+
+[[topic]]
+ask = "a word from tactical shooters"
+bait = "checkmate, crop rotation, kickflip, slam dunk, pit stop, hat trick, free throw, offside, home run, corner kick"
+[topic.kinds]
+"" = "headshot, ace, clutch, smoke, flash, defuse, plant, spray, rush, peek, camp, eco, recoil, crosshair, rotate, one-tap, lurk, trade, wallbang, retake, entry, full buy, save, crossfire, anchor, pre-fire, force buy, jiggle peek, half buy, counter-strafe, ninja defuse"
+
+[[topic]]
+ask = "a country on the Mediterranean Sea"
+bait = "Portugal, Jordan, Serbia, Switzerland, Austria, Bulgaria, Hungary, San Marino, North Macedonia, Andorra"
+[topic.kinds]
+"=a European country on the Mediterranean Sea" = "Italy, Spain, Greece, France, Croatia, Malta, Albania, Monaco, Montenegro, Slovenia"
+"=an African country on the Mediterranean Sea" = "Egypt, Morocco, Tunisia, Algeria, Libya"
+"" = "Turkey, Cyprus, Israel, Lebanon, Syria"
+
+[[topic]]
+ask = "a martial art"
+bait = "origami, sudoku, karaoke, ikebana, haiku, tempura, bonsai, kabuki, feng shui, sashimi"
+[topic.kinds]
+"" = "karate, judo, boxing, taekwondo, kung fu, muay thai, wrestling, jiu-jitsu, kickboxing, aikido, sumo, krav maga, capoeira, fencing, tai chi, kendo, wing chun, sambo, ninjutsu, hapkido, savate, jeet kune do, silat, kali, sanda, iaido, kyudo"
+
+[[topic]]
+ask = "something with a blade"
+bait = "mace, nunchucks, flail, knuckleduster, baton, crowbar, club, sledgehammer, truncheon, quarterstaff"
+[topic.kinds]
+"" = "knife, sword, axe, katana, dagger, scissors, machete, razor, saw, cleaver, sabre, scalpel, butterfly knife, karambit, bayonet, cutlass, rapier, scythe, pocket knife, bread knife, kukri, stiletto, sickle, guillotine, bowie knife, tanto, wakizashi, dirk, kris"
+
+[[topic]]
+ask = "a shade of red"
+bait = "teal, ochre, beige, cyan, mauve, indigo, chartreuse, taupe, cobalt, khaki, lavender, celadon"
+[topic.kinds]
+"" = "crimson, scarlet, ruby, cherry, maroon, burgundy, blood red, wine, rose, brick red, tomato, rust, vermilion, raspberry, cardinal, strawberry, fire engine, carmine, garnet, claret, oxblood, cerise, cranberry, merlot, venetian red"
+
+[[topic]]
+ask = "a capital city"
+bait = "Sydney, New York, Toronto, Istanbul, Barcelona, Dubai, Zurich, Shanghai, Auckland, Milan, Geneva, Casablanca, Karachi"
+[topic.kinds]
+"in Europe" = "London, Paris, Rome, Berlin, Madrid, Kyiv, Lisbon, Vienna, Warsaw, Dublin, Oslo, Prague, Athens, Budapest, Helsinki, Riga, Tallinn, Ljubljana, Valletta"
+"in Asia" = "Tokyo, Beijing, Seoul, New Delhi, Bangkok, Manila, Hanoi, Kathmandu, Dhaka, Tashkent, Ulaanbaatar, Vientiane, Thimphu"
+"in the Americas" = "Washington, Ottawa, Mexico City, Buenos Aires, Havana, Lima, Santiago, Bogota, Caracas, Quito, Kingston, Montevideo, Paramaribo"
+"" = "Cairo, Canberra, Nairobi, Wellington"
+
+[[topic]]
+ask = "a desert"
+bait = "Amazon, Andes, Serengeti, Everglades, Danube, Alps, Yellowstone, Pampas, Kilimanjaro, Okavango"
+[topic.kinds]
+"" = "Sahara, Gobi, Mojave, Kalahari, Atacama, Arabian, Sonoran, Namib, Antarctic, Negev, Great Victoria, Thar, Great Basin, Syrian, Patagonian, Chihuahuan, Taklamakan, Karakum, Gibson, Simpson, Tanami, Kyzylkum, Danakil"
+
+[[topic]]
+ask = "a fruit"
+bait = "beetroot, rhubarb, artichoke, turnip, celery, radish, parsnip, fennel, kohlrabi, leek"
+[topic.kinds]
+"=a citrus fruit" = "orange, lemon, lime, grapefruit, tangerine, clementine, mandarin, satsuma, kumquat, pomelo, yuzu, bergamot"
+"=a fruit with one big stone inside" = "peach, cherry, mango, plum, apricot, nectarine, olive, damson"
+"" = "apple, banana, strawberry, grape, watermelon, pineapple, pear, kiwi, blueberry, raspberry, pomegranate, papaya, passion fruit, dragon fruit, fig, guava, starfruit, durian, persimmon, quince, rambutan"
+
+[[topic]]
+ask = "a mode you find in shooters"
+bait = "solitaire, karaoke, hopscotch, penalty shootout, crossword, pit stop, home run derby, tug of war, spelling bee, pinball"
+[topic.kinds]
+"" = "deathmatch, battle royale, capture the flag, team deathmatch, search and destroy, free-for-all, king of the hill, zombies, gun game, domination, survival, bomb defusal, ranked, co-op, practice range, campaign, payload, infected, last man standing, horde, 1v1, hostage rescue, escort, kill confirmed, one in the chamber"
+
+[[topic]]
+ask = "a planet or a moon"
+bait = "Sirius, Betelgeuse, Andromeda, Orion, Polaris, Vega, Halley, Cassiopeia, Rigel, Antares"
+[topic.kinds]
+"=a planet" = "Mars, Earth, Jupiter, Saturn, Venus, Mercury, Neptune, Uranus"
+"=a moon" = "Titan, Europa, Io, Ganymede, Callisto, Phobos, Enceladus, Triton, Deimos, Charon, Mimas, Miranda, Rhea, Titania, Oberon, Iapetus, Umbriel"

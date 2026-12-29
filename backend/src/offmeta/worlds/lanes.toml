@@ -1,0 +1,100 @@
+# Answers go from the one everybody says first to the one almost nobody thinks of.
+# `kinds` are parts of the topic that never overlap; "" holds the rest, "=" replaces the words of the
+# topic instead of following them. `bait` looks right and is not.
+name = "Three Lanes"
+genre = "Arena battle"
+blurb = "Towers, monsters and old magic."
+
+[[topic]]
+ask = "a mythical creature"
+bait = "narwhal, okapi, axolotl, pangolin, tapir, dugong, quokka, komodo dragon, aye-aye"
+[topic.kinds]
+"that can fly" = "dragon, phoenix, griffin, pegasus, fairy, wyvern, thunderbird, hippogriff, roc"
+"that is part human" = "mermaid, centaur, minotaur, satyr, faun, naga, lamia, triton"
+"" = "unicorn, troll, goblin, cyclops, ogre, werewolf, gnome, yeti, sphinx, hydra, kraken, golem, cerberus, harpy, basilisk, banshee, chimera, manticore, selkie, kelpie"
+
+[[topic]]
+ask = "a medieval weapon"
+bait = "gauntlet, hauberk, chalice, lute, greaves, sabaton, scabbard, doublet, tabard"
+[topic.kinds]
+"that you swing" = "sword, axe, mace, flail, war hammer, club, scimitar, morning star, claymore, broadsword, falchion"
+"that shoots or is thrown" = "bow, crossbow, longbow, javelin, sling, throwing axe, blowgun"
+"" = "spear, dagger, lance, halberd, pike, trident, rapier, quarterstaff, poleaxe, glaive, bill hook, partisan"
+
+[[topic]]
+ask = "a piece of armour"
+bait = "halberd, doublet, scabbard, claymore, tunic, falchion, girdle, quiver, lance, tabard"
+[topic.kinds]
+"for the head" = "helmet, visor, great helm, coif, bascinet, sallet, barbute, aventail"
+"for the arms or legs" = "gauntlet, greaves, knee guard, elbow guard, vambrace, sabaton, cuisse, poleyn, rerebrace"
+"" = "shield, breastplate, chainmail, shoulder plate, pauldron, buckler, cuirass, gorget, hauberk, scale mail, brigandine, gambeson, tassets"
+
+[[topic]]
+ask = "a gemstone"
+bait = "bronze, granite, cobalt, pewter, marble, mercury, chalk, limestone, brass, basalt"
+[topic.kinds]
+"that is usually green" = "emerald, jade, peridot, malachite, aventurine, chrysoprase"
+"that is usually blue" = "sapphire, aquamarine, lapis lazuli, tanzanite, sodalite, larimar"
+"" = "diamond, ruby, amethyst, pearl, opal, topaz, amber, garnet, onyx, turquoise, moonstone, quartz, citrine, agate, obsidian, tourmaline, jasper, carnelian, zircon, spinel"
+
+[[topic]]
+ask = "a name from Greek myth"
+bait = "Thor, Loki, Odin, Anubis, Osiris, Freya, Jupiter, Ra, Baldur, Thoth"
+[topic.kinds]
+"who is a god or goddess" = "Zeus, Poseidon, Hades, Athena, Apollo, Ares, Aphrodite, Hermes, Artemis, Hera, Dionysus, Persephone, Hephaestus, Demeter, Nike, Eros, Hecate, Hestia, Nemesis, Hypnos"
+"who is a hero, not a god" = "Achilles, Odysseus, Perseus, Theseus, Hector, Jason, Orpheus, Ajax, Atalanta, Bellerophon"
+"" = "Heracles, Medusa, Pandora, Icarus, Midas, Atlas, Prometheus, Narcissus, Sisyphus, Daedalus"
+
+[[topic]]
+ask = "an animal with horns or antlers"
+bait = "zebra, hippo, wild boar, walrus, llama, camel, alpaca, tapir, warthog, capybara"
+[topic.kinds]
+"" = "bull, goat, deer, ram, rhino, moose, buffalo, reindeer, antelope, bison, elk, yak, gazelle, wildebeest, ibex, caribou, impala, oryx, kudu, muskox, water buffalo, mountain goat, chamois, eland, markhor, springbok, pronghorn, bongo"
+
+[[topic]]
+ask = "a word for someone who uses magic"
+bait = "squire, blacksmith, jester, cooper, falconer, page, archer, minstrel, vassal, castellan"
+[topic.kinds]
+"" = "wizard, witch, mage, sorcerer, warlock, magician, druid, necromancer, enchanter, shaman, sorceress, conjurer, illusionist, alchemist, enchantress, summoner, spellcaster, oracle, seer, pyromancer, diviner, magus, geomancer, hexer, thaumaturge"
+
+[[topic]]
+ask = "a part of a castle"
+bait = "catapult, halberd, cuirass, galleon, trebuchet, doublet, gondola, chariot, caravel, igloo"
+[topic.kinds]
+"" = "tower, moat, drawbridge, dungeon, gate, wall, throne room, keep, great hall, courtyard, turret, battlements, chapel, gatehouse, portcullis, armoury, rampart, stables, arrow slit, bailey, parapet, murder hole, barbican, postern, garderobe, buttery, motte, machicolation"
+
+[[topic]]
+ask = "a word from three-lane arena games"
+bait = "offside, checkmate, touchdown, home run, pit stop, penalty kick, free throw, double fault, bullseye, triple jump"
+[topic.kinds]
+"" = "jungle, gank, lane, carry, support, tank, minion, ward, farm, ultimate, cooldown, mana, push, last hit, feed, roam, draft, creep, teamfight, snowball, poke, engage, split push, kite, peel, backdoor, freeze, zoning, juke, deny"
+
+[[topic]]
+ask = "a herb or spice"
+bait = "quinoa, spinach, couscous, kale, tofu, lentil, hummus, tapioca, polenta, barley"
+[topic.kinds]
+"" = "pepper, basil, mint, cinnamon, parsley, garlic powder, oregano, ginger, thyme, rosemary, paprika, sage, dill, cumin, turmeric, saffron, coriander, nutmeg, chives, cloves, bay leaf, cardamom, tarragon, star anise, fennel seed, sumac, marjoram, chervil, fenugreek, lovage"
+
+[[topic]]
+ask = "a status effect in games"
+bait = "respawn, checkpoint, loot box, minimap, hitbox, lobby, tutorial, patch notes, leaderboard, save slot"
+[topic.kinds]
+"" = "poison, stun, burn, freeze, slow, sleep, bleed, blind, silence, shield, haste, root, fear, confusion, charm, curse, invisible, paralysis, taunt, regen, knockback, berserk, snare, weaken, disarm, petrify, vulnerable, doom"
+
+[[topic]]
+ask = "a string instrument"
+bait = "oboe, flute, tambourine, bassoon, clarinet, bagpipes, marimba, ocarina, trombone, castanets"
+[topic.kinds]
+"" = "guitar, violin, harp, cello, bass, banjo, ukulele, viola, lute, mandolin, double bass, sitar, lyre, fiddle, zither, balalaika, dulcimer, koto, oud, bouzouki, shamisen, erhu, hurdy-gurdy, kora, theorbo, bandura"
+
+[[topic]]
+ask = "a bird of prey"
+bait = "heron, raven, crow, magpie, pelican, albatross, toucan, cuckoo, stork, cormorant, jackdaw"
+[topic.kinds]
+"" = "eagle, hawk, falcon, owl, vulture, bald eagle, condor, kite, buzzard, osprey, golden eagle, barn owl, kestrel, snowy owl, harrier, red kite, sparrowhawk, goshawk, merlin, eagle owl, secretary bird, caracara, hobby, lammergeier"
+
+[[topic]]
+ask = "a chess word"
+bait = "meeple, joker, trump, puck, full house, domino, snooker, scrum, bullseye, deuce"
+[topic.kinds]
+"" = "king, queen, pawn, checkmate, knight, rook, bishop, check, board, stalemate, castling, opening, gambit, draw, grandmaster, endgame, sacrifice, fork, pin, promotion, resign, blunder, en passant, skewer, tempo, middlegame, fianchetto, zugzwang"
