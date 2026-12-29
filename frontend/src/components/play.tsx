@@ -148,7 +148,8 @@ const Verdict = ({ reveal, double, duel, world }: VerdictProps) => {
       </h2>
       <p className="mt-1 text-sm text-balance text-muted sm:text-base">
         {after(reveal)}
-        {flick > 0 && `. +${flick} for speed and aim`}
+        {flick > 0 &&
+          `. +${flick} for speed${['type', 'secret'].includes(reveal.kind) ? '' : ' and aim'}`}
         {double && '. Counts double'}
       </p>
       {source(reveal) && <p className="num text-xs text-faint">{source(reveal)}</p>}

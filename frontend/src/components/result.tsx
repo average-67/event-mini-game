@@ -46,7 +46,10 @@ const RankBar = ({ result, world }: { result: Result; world: World }) => {
         <Emblem world={world} rank={placed ? at.rank : null} cell={5} />
       </div>
       <div className="min-w-0 flex-1">
-        <h2 className="text-2xl font-extrabold" style={{ color: inTint(tint) }}>
+        <h2
+          className="text-2xl font-extrabold"
+          style={placed ? { color: inTint(tint) } : undefined}
+        >
           {placed ? at.name : world.unranked}
           {placed && at === after && (first || up) && (
             <span className="pop ml-3 inline-block rounded bg-brand px-2 text-base text-black">
@@ -57,12 +60,15 @@ const RankBar = ({ result, world }: { result: Result; world: World }) => {
         <div className="my-2 h-3 overflow-hidden rounded-xs bg-raised">
           <div
             className="h-full transition-[width] duration-700"
-            style={{ width: `${Math.min(100, Math.max(3, at.points))}%`, background: tint }}
+            style={{
+              width: `${placed ? Math.min(100, Math.max(3, at.points)) : 0}%`,
+              background: tint,
+            }}
           />
         </div>
         <p className="num flex flex-wrap justify-between gap-x-3 text-sm">
-          <b>{points(world, at)}</b>
-          {at.next && <span className="text-muted">{at.next} next</span>}
+          <b>{placed ? points(world, at) : 'First ranked run'}</b>
+          {placed && at.next && <span className="text-muted">{at.next} next</span>}
         </p>
         <p className="num text-sm text-muted">
           Rating {at.rating}{' '}
