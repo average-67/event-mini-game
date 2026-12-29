@@ -162,6 +162,11 @@
 [data-theme="light"] .coin { filter: brightness(0.62) saturate(1.4); }
 [data-theme="light"] .btn:disabled { filter: grayscale(1); opacity: 0.55; }
 
+/* a wall to hide behind, in bricks of the desert */
+.wall { background: #b5714f repeating-linear-gradient(to bottom, transparent 0 18px, #7d4636 18px 21px); border: 3px solid #5d3328; box-shadow: inset 0 6px 0 #dfa27a, 0 8px 0 rgb(0 0 0 / 0.25); }
+/* behind a small target, so that it is seen on any sky */
+.plate { background: color-mix(in oklab, var(--card) 88%, transparent); border: 2px solid var(--foreground); border-radius: 999px; aspect-ratio: 1; display: grid; place-items: center; }
+
 /* the picture of a call, and how its colours come back */
 .look { background: #17171b; border: 2px solid var(--border); border-radius: var(--cut); overflow: hidden; box-shadow: var(--tile); }
 .look-open { background: #17171b; animation: reveal 0.7s 0.1s var(--ease) both; }

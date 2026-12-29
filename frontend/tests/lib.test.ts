@@ -3,6 +3,7 @@ import type { Shown, WorldId } from '@/lib/api'
 import { COIN, EMBLEM, parts, SHEEP } from '@/art/sprites'
 import { aimOf, chipSize, drift } from '@/lib/drift'
 import { FLOCK, gather, headcount, lineUp } from '@/lib/herd'
+import { cooldown, grade, jumps, money, SKILLS } from '@/lib/skills'
 import { colourName, fitText } from '@/lib/words'
 
 const WORLDS: WorldId[] = ['lanes', 'site']
@@ -144,5 +145,40 @@ describe('colourName', () => {
       'blue',
       'magenta',
     ])
+  })
+})
+
+describe('skills', () => {
+  it.each(WORLDS)('has ten different drills for %s', (world) => {
+    expect(new Set(SKILLS[world].map((x) => x.drill)).size).toBe(10)
+  })
+
+  it('grades from best to worst', () => {
+    expect([200, 350, 500, 900].map((x) => grade(x, 200, 500))).toEqual([1, 0.5, 0, 0])
+  })
+
+  it('asks sums with four different answers, one of them right', () => {
+    const seconds = (x: string) => x.split(':').reduce((sum, part) => sum * 60 + Number(part), 0)
+    const gold = (x: string) => Number(x.replaceAll(',', ''))
+    for (let i = 0; i < 300; i++) {
+      const wait = cooldown()
+      const [used, long] = (wait.text.match(/\d+:\d\d/g) ?? []).map(seconds)
+      expect(seconds(wait.names[wait.right])).toBe(used + long)
+      const buy = money()
+      const [have, a, b] = (buy.text.match(/\d[\d,]*/g) ?? []).map(gold)
+      expect(gold(buy.names[buy.right])).toBe(
+        buy.text.includes('lose') ? have + a - b : have - a - b,
+      )
+      for (const { names } of [wait, buy]) expect(new Set(names).size).toBe(4)
+      for (const x of buy.names) expect(gold(x)).toBeGreaterThan(0)
+    }
+  })
+
+  it('always leaves a moment for the last blow', () => {
+    for (let i = 0; i < 300; i++) {
+      const all = jumps()
+      expect(all.filter((x) => x > 0 && x <= 0.2).length).toBeGreaterThanOrEqual(2)
+      expect(all.at(-1)).toBe(0)
+    }
   })
 })

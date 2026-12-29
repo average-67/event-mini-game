@@ -6,13 +6,17 @@ Name something you buy in an in-game shop. Most people say a sword. The rare ans
 
 ![A call in the tactical shooter bundle](docs/img/2026-12-29-game-play.png)
 
+![After ten skills: the strongest one and the one to train](docs/img/2026-12-29-game-skills.png)
+
 ![The eye test by day](docs/img/2026-12-29-game-eye.png)
 
 ## How it plays
 
 You are the black sheep. After every call 24 white sheep run to the answers the crowd picks: the fewer sheep on yours, the more points. Answers that do not fit the question are **wolves** and pay nothing.
 
-There are six kinds of call. A mix has the first five:
+Or play **Ten skills**: ten short drills of what decides real matches, and a profile of what to train next.
+
+Outside the drills there are six kinds of call. A mix has the first five:
 
 - **Type** an answer of your own, then two, then three. A wrong word costs only time.
 - **Shoot** the rarest of the moving answers.
@@ -27,15 +31,18 @@ Once a run a sheepdog can point out a wolf.
 
 | Mode | What it is |
 | -- | -- |
+| Ten skills | Ten drills of up to 13 seconds, a different set for each kind of game. The result names your strongest skill and the one to train. |
 | Mix | Seven calls of five kinds, each harder than the last. The final one counts double. |
 | Type it | Six questions, twelve answers to type. |
 | Shoot | Seven calls on moving targets, from easy to hard. |
 | Secret | Three hidden answers to find from clues. Fewer guesses pay more. |
-| Eye test | Seven pictures: what colour is it really, and which skin is this? |
+| Eye test | Seven pictures: what colour is it really, and what does this close-up show? |
 
 Two bundles, one for each kind of game: MOBA and tactical shooter. Each has its own picture, music, way the targets move, rank ladder and about 1,000 questions. The questions are about video games: the genre of each world, drafts and bans, rounds and maps, casters and coaches, and what players say when they lose.
 
-**The gamer skill** is reading the meta: guessing what everybody else will do and going the other way, under a clock. Hiding trains the other half: knowing what the crowd will do. The result shows the share of the points on offer, the calls that paid, time per call and aim. Secret trains deduction. Every run ends with a rank, from Flock to Offmeta, for how well that run was played; the start screen keeps the best one.
+**The gamer skills.** The MOBA drills are dodging, skillshots, last hits, map awareness, cooldowns, target choice, kiting, teamfight clicks, securing the objective and reading pictures. The shooter drills are holding an angle, flicks, small corrections, tracking, holding fire, crosshair placement, minimap memory, the bomb clock, economy and reading pictures. [docs/game.md](docs/game.md#ten-skills) says why each one matters and how it is measured.
+
+The other modes train reading the meta: guessing what everybody else will do and going the other way, under a clock. Hiding trains the other half: knowing what the crowd will do. The result shows the share of the points on offer, the calls that paid, time per call and aim. Secret trains deduction. Every run ends with a rank, from Flock to Offmeta, for how well that run was played; the start screen keeps the best one.
 
 ## Run it
 
@@ -46,7 +53,7 @@ npm run setup && npm run build   # the web app
 uv run offmeta serve             # http://localhost:8300
 ```
 
-`OFFMETA_PACKS` names a folder with other question packs (`lanes.toml` and `site.toml`), each with its own questions and rank ladder. Pictures are optional: `art/<pack>/card.jpg`, one per mode (`mix.jpg`, `climb.jpg`, `type.jpg`, `secret.jpg`, `eye.jpg`), and `art/<pack>/icons/<ANSWER>.webp` for single answers. `[[look]]` tables bring the pictures of the eye test, kept in `art/<pack>/looks/`. A line `teams = [...]` in a pack lets players pick a team, with its picture from the same folder. Packs about real games need the permission of their owners before they are shown in public or in the video.
+`OFFMETA_PACKS` names a folder with other question packs (`lanes.toml` and `site.toml`), each with its own questions and rank ladder. Pictures are optional: `art/<pack>/card.jpg`, one per mode (`skills.jpg`, `mix.jpg`, `climb.jpg`, `type.jpg`, `secret.jpg`, `eye.jpg`), and `art/<pack>/icons/<ANSWER>.webp` for single answers. `[[look]]` tables bring the pictures of the eye test, kept in `art/<pack>/looks/`; `ask` is the question for a picture that is not a skin, such as an ability or a map. A line `teams = [...]` in a pack lets players pick a team, with its picture from the same folder. Packs about real games need the permission of their owners before they are shown in public or in the video.
 
 ## At a booth
 

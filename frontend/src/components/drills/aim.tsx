@@ -31,7 +31,7 @@ export const React3 = ({ world, w, h, onDone }: DrillProps) => {
     <Field onPress={press}>
       {world === 'site' && (
         <div
-          className="absolute rounded-md bg-raised"
+          className="wall absolute rounded-sm"
           style={{ left: w / 2 - 150, top: h * 0.2, width: 130, height: h * 0.5 }}
         />
       )}
@@ -82,7 +82,7 @@ export const Flick = ({ w, h, small, onDone }: FlickProps) => {
         sfx.dud()
       }}
     >
-      <Mark key={n} {...spot} size={small ? 1.6 : 3} className="pop" onHit={hit} />
+      <Mark key={n} {...spot} size={small ? 1.5 : 2.6} plate className="pop" onHit={hit} />
     </Field>
   )
 }
@@ -217,7 +217,8 @@ export const Spare = ({ w, h, onDone }: DrillProps) => {
           x={one.x}
           y={one.y}
           of={one.wolf ? 'wolf' : 'sheep'}
-          size={3.4}
+          size={3}
+          plate
           className="pop"
           onHit={() => {
             if (!one.wolf) sfx.wolf()
@@ -267,11 +268,11 @@ export const Peek = ({ w, h, onDone }: DrillProps) => {
         />
       )}
       <div
-        className="pointer-events-none absolute rounded-md border-2 border-border bg-raised"
+        className="wall pointer-events-none absolute rounded-sm"
         style={{ left: it.x - 60, top: it.y - 90, width: 120, height: 190 }}
       >
         <span
-          className={`absolute top-[78px] h-6 w-1.5 bg-brand ${it.right ? '-right-1.5' : '-left-1.5'}`}
+          className={`absolute top-[78px] h-8 w-2 bg-brand ${it.right ? '-right-2.5' : '-left-2.5'}`}
         />
       </div>
     </Field>

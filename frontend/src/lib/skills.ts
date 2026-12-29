@@ -185,7 +185,8 @@ export const cooldown = (): Question => {
 const gold = (n: number) => n.toLocaleString('en-US')
 /** What a team has after a buy, or may spend and still buy next round. */
 export const money = (): Question => {
-  const near = (n: number) => mixed([n - 500, n + 500, n + 100, n - 100, n + 1000]).map(gold)
+  const near = (n: number) =>
+    mixed([n - 500, n + 500, n + 100, n - 100, n + 1000].filter((x) => x > 0)).map(gold)
   if (Math.random() < 0.5) {
     const [gun, vest] = [pick([1600, 2050, 2900, 4700]), pick([400, 1000])]
     const left = Math.round(between(200, 2400) / 50) * 50

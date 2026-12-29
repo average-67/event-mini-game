@@ -281,7 +281,7 @@ const Ask = ({ questions, think, h, onDone }: AskProps) => {
           <button
             key={`${scores.length}-${name}`}
             type="button"
-            className={`btn num min-h-14! text-balance ${picked === null ? '' : i === q.right ? 'border-win! bg-win/30!' : i === picked ? 'border-negative! bg-negative/30!' : 'opacity-50'}`}
+            className={`btn num min-h-16! text-base! text-balance sm:text-lg! ${picked === null ? '' : i === q.right ? 'border-win! bg-win/30!' : i === picked ? 'border-negative! bg-negative/30!' : 'opacity-50'}`}
             onClick={() => answer(i)}
           >
             {name}

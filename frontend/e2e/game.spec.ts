@@ -157,6 +157,36 @@ test('an eye test by day, with the theme from the menu', async ({ page }) => {
   await sound(page)
 })
 
+test('ten skills end in a profile', async ({ page }, { project }) => {
+  test.setTimeout(170_000) // every drill has its own clock
+  const world = project.name === 'phone' ? 'site' : 'lanes'
+  await page.goto(`/play?mode=skills&world=${world}`)
+  const main = page.locator('main')
+  const press = async (target: string) => {
+    const box = await page
+      .locator(target)
+      .first()
+      .boundingBox({ timeout: 200 })
+      .catch(() => null)
+    if (box) await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  }
+  for (let i = 0; i < 10; i++) {
+    await phase(page, 'read')
+    if (!i) await sound(page).catch(() => undefined) // the card may go on by itself
+    await page.keyboard.press('Space').catch(() => undefined)
+    while (['read', 'aim'].includes((await main.getAttribute('data-phase')) ?? '')) {
+      await press('[data-target=wolf], [data-target=beat]')
+      await page.keyboard.press('Space')
+      await page.keyboard.press('1')
+      await page.waitForTimeout(120)
+    }
+  }
+  await phase(page, 'over')
+  await expect(page.getByText('Train next')).toBeVisible()
+  await expect(page.getByLabel('Your ten skills').getByRole('listitem')).toHaveCount(10)
+  await sound(page)
+})
+
 test('the secret gives a clue for every guess', async ({ page }) => {
   await page.goto('/play?mode=secret&world=site')
   await phase(page, 'aim')

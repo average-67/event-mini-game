@@ -11,19 +11,57 @@
 | Take | Takes one of two sides | The smaller side pays more |
 | Secret | Finds one hidden answer in up to six guesses | 1,000, less 120 for each guess after the first |
 | Colour | Sees a picture in grey and hits its real colour among 5 | 1,000; on the harder levels 400 for the shade next to it |
-| Skin | Sees a close-up and hits its name among 4 | 1,000 |
+| Skin | Sees a close-up and hits its name among 4; a pack can ask for characters, abilities, items and maps the same way | 1,000 |
+| Drill | One of the ten skills below | 0 to 1,000, by how well it was done |
 
 | Mode | Calls | Clock per call | Gets harder by |
 | -- | -- | -- | -- |
+| Ten skills | 10 drills | up to 13.5 s | Does not get harder, so two runs can be compared |
 | Mix | 7, the last one double | 8 to 22 s | Level 1 to 5, one answer to several, with one light call before the end |
 | Shoot | 7, the last one double | 12 to 14 s | Level 1 to 5, one wolf to four |
 | Type it | 6, the last one double | 16 to 28 s | Level 1 to 5, one answer to three |
 | Secret | 3, the last one double | 45 to 55 s | Better known answers first, any answer at the end |
 | Eye test | 7, the last one double | 10 to 12 s | Shades closer together, close-ups cut tighter |
 
-Five modes and no more, on purpose: a visitor in a queue has to choose within seconds. A daily, a chase, a hunt, hiding and a duel were built and taken out again; hunting and hiding live on as calls of the mix.
+Six modes and no more, on purpose: a visitor in a queue has to choose within seconds. A daily, a chase, a hunt, hiding and a duel were built and taken out again; hunting and hiding live on as calls of the mix.
 
 The rules are pure functions in [game.py](../backend/src/offmeta/game.py): no database and no clock, so tests cover them directly.
+
+## Ten skills
+
+Each kind of game has ten drills. Before a drill the screen says what to do and why it matters in a match. After the last one a profile shows ten bars, the strongest skill and the one to train next.
+
+| MOBA | What the drill measures | Why it matters |
+| -- | -- | -- |
+| Dodging | Reaction time to a jump | A quarter of a second decides if the hook lands |
+| Skillshots | Hits on a moving wolf with a snowball that needs time to land | You hit where they are going, not where they stand |
+| Last hits | Hits in the short moment when the health is under the mark | Gold comes from the last hit |
+| Map awareness | Places remembered from one short look | One glance at the small map has to be enough |
+| Cooldowns | Clock sums under time | Fight while their escape is still down |
+| Target choice | Order from the lowest health to the highest, and speed | One enemy fewer beats three that are hurt |
+| Kiting | Hits in the rhythm of closing rings, one place after another | Moving between attacks saves your life |
+| Teamfight clicks | Time to find and hit one wolf in a flock | You have to click the right one in a pile of bodies |
+| Securing the objective | One hit on health that drops in jumps | Both teams wait for the same last blow |
+| Reading pictures | Names given to three pictures | You can only answer what you recognise in time |
+
+| Tactical shooter | What the drill measures | Why it matters |
+| -- | -- | -- |
+| Holding an angle | Reaction time to a wolf behind a wall | Who shoots first wins the duel |
+| Flicks | Time from target to target, far apart | The enemy is rarely where the crosshair is |
+| Small corrections | The same with small targets close together | Most missed heads are missed by a finger's width |
+| Tracking | Share of the time on a wolf that keeps turning | A spray only works while you stay on the target |
+| Holding fire | Wolves hit and sheep spared | A shot at a friend gives your place away |
+| Crosshair placement | Time to hit what steps out of a marked edge | Aim at the corner before anyone is there |
+| Minimap memory | Places remembered from one short look | The last sighting tells you where to look |
+| The bomb clock | Distance from seven seconds, counted in the head | You have to feel if there is time for a full defuse |
+| Economy | Buying sums under time | One wrong buy costs the round after it too |
+| Reading pictures | Names given to three pictures | You can only answer what you recognise in time |
+
+Two things to know about the numbers. What counts as good in each drill is our own estimate and has not been tested with players yet. And the browser measures the drills, because only it sees the pointer: the server checks the shape of the result and refuses a run that is faster than anyone can play, but it cannot check the hits. The other modes keep their answers on the server.
+
+The aim drills need a mouse or a finger. The drills that ask a question work with the keyboard as well.
+
+The code is in [skills.ts](../frontend/src/lib/skills.ts) (names, reasons, marks) and [drills/](../frontend/src/components/drills) (the drills).
 
 ## Why it is built this way
 
@@ -58,7 +96,7 @@ To add a topic, add it to a world's file and run `uv run pytest`.
 
 ## A fair board
 
-The server holds the answers, the clock and the score. The browser gets the question and the targets, never which ones are wolves, and sends back only what was shot. It also reports the aim and the time of a shot. The time is checked against the server's own clock, less four seconds for reading and the network; the aim cannot be checked, so a cheater could win about 130 points a call. A run that is left does not reach the board. There are no accounts, and every run asks something else. The player's id is a random secret of the browser and never leaves the server in an answer.
+This is about the five modes with questions; the drills are explained under [Ten skills](#ten-skills). The server holds the answers, the clock and the score. The browser gets the question and the targets, never which ones are wolves, and sends back only what was shot. It also reports the aim and the time of a shot. The time is checked against the server's own clock, less four seconds for reading and the network; the aim cannot be checked, so a cheater could win about 130 points a call. A run that is left does not reach the board. There are no accounts, and every run asks something else. The player's id is a random secret of the browser and never leaves the server in an answer.
 
 ## Look and sound
 

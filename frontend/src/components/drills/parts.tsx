@@ -76,6 +76,7 @@ type MarkProps = {
   y: number
   size?: number // of a cell
   of?: 'wolf' | 'sheep' | 'you'
+  plate?: boolean
   className?: string
   children?: ReactNode
   onHit?: () => void
@@ -86,6 +87,7 @@ export const Mark = ({
   y,
   size = 4,
   of = 'wolf',
+  plate,
   className = '',
   children,
   onHit,
@@ -109,7 +111,7 @@ export const Mark = ({
       type="button"
       data-target={of}
       aria-label={of}
-      className={`absolute p-1.5 ${className}`}
+      className={`absolute p-1.5 ${plate ? 'plate' : ''} ${className}`}
       style={style}
       onPointerDown={(e) => {
         e.stopPropagation()
