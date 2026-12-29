@@ -15,7 +15,11 @@ export const headcount = (shares: number[], flock = FLOCK): number[] => {
   return counts
 }
 
-export type Herd = { chips: (Spot & { w: number })[]; sheep: Spot[] }
+/** `rows`: too many answers for the width, so each one has a line with its sheep behind it. */
+export type Herd = { chips: (Spot & Size)[]; sheep: Spot[]; rows: boolean }
+
+const NARROW = 118 // a column needs this much for a word
+const WOLF_ROOM = 118
 
 /** The most picked answer stands left, the rarest right; the wolves wait above. */
 export const gather = (
@@ -30,26 +34,40 @@ export const gather = (
   const wolves = all.filter((a) => a.bait)
   const counts = headcount(right.map((a) => a.share))
   const step = Math.min(field.w / right.length, 250)
+  const rows = step < NARROW && right.length > 4
   const from = (field.w - step * (right.length - 1)) / 2
   const chips: Herd['chips'] = []
   const spots: Spot[] = []
   right.forEach((a, col) => {
+    if (rows) {
+      const high = Math.min(chip.h + 8, (field.h + 30) / right.length)
+      const y = ground - high * (right.length - col - 0.5)
+      const w = Math.min(172, field.w * 0.48)
+      chips[a.i] = { x: 10 + w / 2, y, w, h: high - 6 }
+      const room = field.w - w - 112 // the share stands before the sheep, you at the end
+      const gap = Math.min(sheep.w * 0.8, room / counts[col])
+      for (let n = 0; n < counts[col]; n++) spots.push({ x: 66 + w + n * gap, y: y + sheep.h / 2 })
+      return
+    }
     const x = from + col * step
-    const rows = Math.ceil(counts[col] / PER_ROW)
+    const stack = Math.ceil(counts[col] / PER_ROW)
     for (let n = 0; n < counts[col]; n++) {
       const row = Math.floor(n / PER_ROW)
       const inRow = Math.min(PER_ROW, counts[col] - row * PER_ROW)
       const across = (n % PER_ROW) - (inRow - 1) / 2
       spots.push({ x: x + across * sheep.w * 0.86, y: ground - row * sheep.h * 0.72 })
     }
-    const y = ground - rows * sheep.h * 0.72 - sheep.h * 0.6 - chip.h / 2 - 22
-    chips[a.i] = { x, y, w: Math.min(chip.w, step - 8) }
+    const y = ground - stack * sheep.h * 0.72 - sheep.h * 0.6 - chip.h / 2 - 22
+    chips[a.i] = { x, y, w: Math.min(chip.w, step - 8), h: chip.h }
   })
-  const gap = field.w / wolves.length
+  const most = Math.max(3, Math.floor(field.w / WOLF_ROOM / 1.5))
   wolves.forEach((a, n) => {
-    const w = Math.min(chip.w * 0.86, gap - 8)
-    const wide = Math.min(gap, 230)
-    chips[a.i] = { x: field.w / 2 + (n - (wolves.length - 1) / 2) * wide, y: chip.h / 2 + 26, w }
+    const line = Math.floor(n / most)
+    const across = Math.min(most, wolves.length - line * most)
+    const wide = Math.min(field.w / across, 230)
+    const x = field.w / 2 + ((n % most) - (across - 1) / 2) * wide
+    const w = Math.min(chip.w * 0.86, wide - 8)
+    chips[a.i] = { x, y: chip.h / 2 + 26 + line * (chip.h + 30), w, h: chip.h }
   })
-  return { chips, sheep: spots }
+  return { chips, sheep: spots, rows }
 }

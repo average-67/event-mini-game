@@ -1,21 +1,56 @@
-import type { Result, Reveal } from '@/lib/api'
+import type { Mode, Result, Reveal, Shown } from '@/lib/api'
 
 export type Tone = 'offmeta' | 'rare' | 'good' | 'flock' | 'wolf' | 'slow'
 
+export const MODE_NAMES: Record<Mode, string> = {
+  mix: 'Mix',
+  type: 'Type it',
+  climb: 'Shoot',
+  hunt: 'Wolf hunt',
+  hide: 'Hide',
+  survival: 'Chase',
+  daily: 'Daily',
+  duel: 'Two players',
+}
+
+/** In a duel both sides are the sheep in turn; the left one starts. */
+export const sheepSide = (call: number) => call % 2
+
+/** Where most of the flock goes: the three places to hide in. */
+export const favourites = (answers: Shown[]) =>
+  [...answers].sort((a, b) => b.share - a.share).slice(0, 3)
+
 /** What the player hears about a pick. */
 export const verdict = (reveal: Reveal): { tone: Tone; title: string } => {
+  const { base } = reveal.scores[0]
   const at = reveal.picks[0]
   if (at === null) return { tone: 'slow', title: 'Too slow' }
   const hit = reveal.answers[at]
+  if (reveal.kind === 'hunt') {
+    const found = reveal.picks.filter((i) => i !== null && reveal.answers[i].bait).length
+    if (found === reveal.need) return { tone: 'offmeta', title: 'All wolves found' }
+    if (!found) return { tone: 'wolf', title: 'The wolves got away' }
+    return { tone: 'good', title: `${found} of ${reveal.need} wolves` }
+  }
+  if (reveal.kind === 'hide') {
+    if (base >= 900) return { tone: 'offmeta', title: 'Perfectly hidden' }
+    if (base >= 600) return { tone: 'rare', title: 'Well hidden' }
+    if (base > 0) return { tone: 'good', title: 'Half hidden' }
+    return { tone: 'wolf', title: 'The wolf sees you' }
+  }
   if (hit.bait) return { tone: 'wolf', title: 'That was a wolf' }
   if (reveal.herd) return { tone: 'flock', title: 'With the flock' }
-  if (hit.points >= 900) return { tone: 'offmeta', title: 'Offmeta!' }
-  if (hit.points >= 600) return { tone: 'rare', title: 'Rare pick' }
+  if (reveal.kind === 'take') return { tone: 'rare', title: 'The brave side' }
+  if (base >= 900) return { tone: 'offmeta', title: 'Offmeta!' }
+  if (base >= 600) return { tone: 'rare', title: reveal.need > 1 ? 'Rare words' : 'Rare pick' }
+  if (reveal.kind === 'type' && base < 250) return { tone: 'flock', title: 'With the flock' }
   return { tone: 'good', title: 'Off the path' }
 }
 
 export const percent = (v: number) => (v > 0 && v < 0.01 ? '<1%' : `${Math.round(v * 100)}%`)
 export const number = (v: number) => v.toLocaleString('en-US')
+export const list = (words: string[]) =>
+  words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : (words[0] ?? '')
 
 /** A result to paste in a chat: it shows how the run went and gives no answer away. */
 export const shareText = (world: string, name: string, result: Result, url: string) => {
@@ -23,4 +58,24 @@ export const shareText = (world: string, name: string, result: Result, url: stri
     x.answer === null ? '⏱️' : x.bait ? '🐺' : x.worth >= 900 ? '🖤' : x.worth >= 350 ? '🩶' : '🐑',
   )
   return `Offmeta · ${world}\n${name}: ${number(result.score[0])}\n${marks.join('')}\n${url}`
+}
+
+/** The largest font size at which a label breaks into lines that fit its box. The font is monospaced. */
+export const fitText = (text: string, most: number, width: number, height: number): number => {
+  for (let size = most; size > 9; size--) {
+    const room = Math.floor(width / (size * 0.61))
+    let lines = 1
+    let used = 0
+    let widest = 0
+    for (const word of text.split(/(?<=-)| /)) {
+      if (used && used + 1 + word.length > room) {
+        lines++
+        used = 0
+      }
+      used += (used ? 1 : 0) + word.length
+      widest = Math.max(widest, used)
+    }
+    if (widest <= room && lines * size * 1.1 <= height) return size
+  }
+  return 9
 }

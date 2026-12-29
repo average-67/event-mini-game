@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Sprite } from '@/components/sprite'
-import { CROWNED, type Fills, SHEEP } from '@/art/sprites'
+import { CROWNED, dressed, type Fills, SHEEP } from '@/art/sprites'
 import { FLOCK } from '@/lib/herd'
+import type { WorldId } from '@/lib/api'
 import type { Spot } from '@/lib/drift'
 import { calm } from '@/lib/motion'
 
@@ -33,6 +34,7 @@ const scatter = (width: number, ground: number, deep: number, turn: number): Spo
   })
 
 type FlockProps = {
+  world: WorldId
   width: number
   ground: number // the feet of the sheep at the back
   deep: number // how far to the front they may stand
@@ -41,7 +43,7 @@ type FlockProps = {
 }
 
 /** The flock: it grazes, and at the end of a call it runs to what it would have picked. */
-export const Flock = ({ width, ground, deep, cell, spots }: FlockProps) => {
+export const Flock = ({ world, width, ground, deep, cell, spots }: FlockProps) => {
   const [turn, setTurn] = useState(0)
   useEffect(() => {
     if (spots || calm()) return
@@ -60,7 +62,7 @@ export const Flock = ({ width, ground, deep, cell, spots }: FlockProps) => {
           key={i}
           className="walker"
           style={{
-            transform: `translate(${spot.x - w / 2}px, ${spot.y - h}px)`,
+            transform: `translate(${spot.x - w / 2}px, ${spot.y - h - (i % 4 === 1 ? 2 * cell : 0)}px)`,
             transitionDelay: spots ? `${i * 22}ms` : `${(i % 7) * 260}ms`,
             transitionDuration: spots ? '520ms' : '2400ms',
             zIndex: spots ? 3 : 1 + Math.round((spot.y - ground) / 12),
@@ -71,7 +73,11 @@ export const Flock = ({ width, ground, deep, cell, spots }: FlockProps) => {
             className={spots ? 'hop' : 'graze'}
             style={{ animationDelay: spots ? `${i * 22}ms` : `${(i % 9) * -0.9}s` }}
           >
-            <Sheep cell={cell} className={i % 3 === 0 && !spots ? '-scale-x-100' : undefined} />
+            <Sprite
+              {...(i % 4 === 1 ? dressed[world] : { rows: SHEEP })}
+              cell={cell}
+              className={i % 3 === 0 && !spots ? '-scale-x-100' : undefined}
+            />
           </div>
         </div>
       ))}

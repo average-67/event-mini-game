@@ -92,6 +92,7 @@ export const sfx = {
   },
   hop: (i: number) =>
     tone({ f: 340 + (i % 6) * 34, to: 500, at: i * 0.022, long: 0.05, type: 'sine', loud: 0.1 }),
+  dud: () => tone({ f: 190, to: 140, long: 0.1, loud: 0.08 }),
   dog: () => {
     tone({ f: 420, to: 190, long: 0.1, type: 'sawtooth', loud: 0.2 })
     tone({ f: 460, to: 200, at: 0.15, long: 0.12, type: 'sawtooth', loud: 0.2 })

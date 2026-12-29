@@ -3,6 +3,7 @@ import type { Shown, WorldId } from '@/lib/api'
 import { parts, SHEEP } from '@/art/sprites'
 import { aimOf, chipSize, drift } from '@/lib/drift'
 import { FLOCK, gather, headcount } from '@/lib/herd'
+import { fitText } from '@/lib/words'
 
 const WORLDS: WorldId[] = ['lanes', 'site', 'avenue', 'drop', 'house']
 const FIELDS = [
@@ -71,6 +72,29 @@ describe('herd', () => {
     expect(chips[2].y).toBeLessThan(chips[0].y)
     expect(sheep).toHaveLength(FLOCK)
   })
+
+  it('keeps many answers and wolves on a phone and apart', () => {
+    const answers = Array.from({ length: 11 }, (_, i) => ({
+      answer: `${i}`,
+      share: i < 6 ? 1 / 6 : 0,
+      bait: i > 5,
+      points: 0,
+      picked: 0,
+      shown: 0,
+    }))
+    const chip = { w: 160, h: 60 }
+    const { chips, rows, sheep } = gather(answers, { w: 375, h: 380 }, 640, chip, { w: 27, h: 18 })
+    expect(rows).toBe(true)
+    for (const s of sheep) expect(s.x).toBeLessThan(375)
+    chips.forEach((a, i) => {
+      expect(a.x - a.w / 2).toBeGreaterThanOrEqual(0)
+      expect(a.x + a.w / 2).toBeLessThanOrEqual(375)
+      for (const b of chips.slice(i + 1).filter((_, n) => i > 5 === n + i + 1 > 5))
+        expect(
+          Math.abs(a.x - b.x) >= (a.w + b.w) / 2 || Math.abs(a.y - b.y) >= (a.h + b.h) / 2,
+        ).toBe(true)
+    })
+  })
 })
 
 it('draws every cell of a sprite once', () => {
@@ -79,4 +103,14 @@ it('draws every cell of a sprite once', () => {
     [...d.matchAll(/h(\d+)v1/g)].map((m) => Number(m[1])),
   )
   expect(drawn.reduce((a, b) => a + b)).toBe(cells)
+})
+
+describe('fitText', () => {
+  it('is large for a short word and shrinks for long and many words', () => {
+    expect(fitText('dam', 22, 130, 44)).toBe(22)
+    expect(fitText('unbelievable', 22, 64, 30)).toBeLessThan(10)
+    const three = fitText('are you kidding me', 22, 64, 34)
+    expect(three).toBeLessThan(fitText('kidding', 22, 64, 34))
+    expect(three).toBeGreaterThanOrEqual(9)
+  })
 })

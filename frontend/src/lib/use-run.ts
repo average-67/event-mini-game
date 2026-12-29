@@ -1,15 +1,36 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api, ApiError, type Call, type Mode, type Reveal, type Run, type WorldId } from '@/lib/api'
+import {
+  api,
+  ApiError,
+  type Call,
+  type Kind,
+  type Mode,
+  type Reveal,
+  type Run,
+  type Said,
+  type WorldId,
+} from '@/lib/api'
 import { savePlayer } from '@/lib/player'
 import { sfx } from '@/lib/sound'
 import { verdict } from '@/lib/words'
 
-const READ_MS = 1300 // the question alone, before the targets start to move
+// the question alone, before the clock starts: longer where the player does something else
+const READ_MS: Record<Kind, number> = {
+  shoot: 1300,
+  take: 1300,
+  type: 1700,
+  hunt: 2000,
+  hide: 2000,
+}
 const SHOW_MS = 3600 // the opened answer
+const SHOW_MORE_MS = 5000 // more than one pick to look at
 const HOLD_MS = 700 // a press this soon after the shot does not skip it
 
 /** ask: read the question; aim: the clock runs; sent: waiting for the server; open: the answer. */
 export type Phase = 'load' | 'ask' | 'aim' | 'sent' | 'open' | 'over'
+
+export type Word = { answer: string; points: number | null }
+export type Miss = { word: string; why: Extract<Said, { miss: string }>['miss']; n: number }
 
 type Setup = { mode: Mode; world: WorldId; player: string; name: string }
 
@@ -25,6 +46,12 @@ export const useRun = ({ mode, world, player, name }: Setup) => {
   const [sniffed, setSniffed] = useState<number | null>(null)
   const [scout, setScout] = useState(mode !== 'duel')
   const [locked, setLocked] = useState<(number | null)[]>([null, null])
+  const [shots, setShots] = useState<number[]>([]) // of a call that wants more than one
+  const [words, setWords] = useState<Word[]>([])
+  const [miss, setMiss] = useState<Miss | null>(null)
+  const shotsRef = useRef<{ at: number[]; aim: number[] }>({ at: [], aim: [] })
+  const saying = useRef<Promise<unknown> | null>(null) // one word at a time
+  const have = useRef(0) // words that were right
   const began = useRef(0)
   const opened = useRef(0)
   const started = useRef(false)
@@ -45,6 +72,14 @@ export const useRun = ({ mode, world, player, name }: Setup) => {
         setSniffed(null)
         lockedRef.current = [null, null]
         setLocked(lockedRef.current)
+        shotsRef.current = { at: [], aim: [] }
+        setShots([])
+        setWords(next.found.map((answer) => ({ answer, points: null })))
+        have.current = next.found.length
+        // what is still on its way belongs to the call before
+        saying.current = null
+        began.current = 0
+        setMiss(null)
         setLeft(1)
         setCall(next)
         setScout(next.scout)
@@ -72,11 +107,11 @@ export const useRun = ({ mode, world, player, name }: Setup) => {
 
   const send = useCallback(
     async (picks: (number | null)[], aim: number) => {
-      if (!run || now.current !== 'aim') return
+      if (!run || !call || now.current !== 'aim') return
       go('sent')
-      const ms = performance.now() - began.current
+      const ms = Math.min(performance.now() - began.current, 60_000)
       try {
-        const out = await api.pick(run.run, picks, ms, aim)
+        const out = await api.pick(run.run, { number: call.number, picks, ms, aim })
         setReveal(out)
         setLog((rows) => [...rows, out])
         opened.current = performance.now()
@@ -88,17 +123,28 @@ export const useRun = ({ mode, world, player, name }: Setup) => {
         fail(e)
       }
     },
-    [run, go, fail],
+    [run, call, go, fail],
   )
+
+  /** Ends the call with what there is: the clock ran out, or the player wants no more. */
+  const close = useCallback(async () => {
+    await saying.current // a word sent in time counts
+    const { at, aim } = shotsRef.current
+    if (mode === 'duel') return send(lockedRef.current, 0)
+    return at.length ? send(at, aim.reduce((a, b) => a + b, 0) / at.length) : send([null], 0)
+  }, [mode, send])
 
   // the question stands alone, then the clock starts
   useEffect(() => {
     if (phase !== 'ask') return
     const spent = call?.spent ?? 0
-    const id = window.setTimeout(() => {
-      began.current = performance.now() - spent * 1000
-      go('aim')
-    }, READ_MS)
+    const id = window.setTimeout(
+      () => {
+        began.current = performance.now() - spent * 1000
+        go('aim')
+      },
+      READ_MS[call?.kind ?? 'shoot'],
+    )
     return () => window.clearTimeout(id)
   }, [phase, call, go])
 
@@ -112,18 +158,64 @@ export const useRun = ({ mode, world, player, name }: Setup) => {
         second = Math.ceil(rest)
         if (second > 0) sfx.tick()
       }
-      if (rest <= 0) void send(mode === 'duel' ? lockedRef.current : [null], 0)
+      if (rest <= 0) void close()
     }, 80)
     return () => window.clearInterval(id)
-  }, [phase, call, mode, send])
+  }, [phase, call, close])
 
   const fire = useCallback(
     (index: number, aim: number) => {
-      if (now.current !== 'aim') return
+      const mine = shotsRef.current
+      if (now.current !== 'aim' || !call || mine.at.includes(index)) return
       sfx.shot()
-      void send([index], aim)
+      mine.at.push(index)
+      mine.aim.push(aim)
+      setShots([...mine.at])
+      if (mine.at.length === call.need) void close()
     },
-    [send],
+    [call, close],
+  )
+
+  /** False if the word was not taken, so the line keeps it. */
+  const say = useCallback(
+    (text: string): boolean => {
+      const word = text.trim()
+      if (!word || !run || !call || now.current !== 'aim' || saying.current) return false
+      const clock = began.current
+      const send = async () => {
+        try {
+          const said = await api.type(run.run, {
+            number: call.number,
+            text: word,
+            have: have.current,
+          })
+          if (clock !== began.current) return false
+          if ('miss' in said) {
+            sfx.dud()
+            setMiss((old) => ({ word, why: said.miss, n: (old?.n ?? 0) + 1 }))
+            return false
+          }
+          have.current++
+          sfx.good()
+          setMiss(null)
+          setWords((all) => [...all, { answer: said.answer, points: said.points }])
+          return said.done
+        } catch (e) {
+          // the clock closes a call that is too late for one more word
+          if (!(e instanceof ApiError && ['too_late', 'no_call', 'run_over'].includes(e.code)))
+            fail(e)
+          return false
+        }
+      }
+      const mine = send()
+      saying.current = mine
+      void mine.then((done) => {
+        if (saying.current === mine) saying.current = null
+        if (done) void close()
+      })
+      return true
+    },
+    [run, call, close, fail],
   )
 
   const lock = useCallback(
@@ -141,17 +233,17 @@ export const useRun = ({ mode, world, player, name }: Setup) => {
   )
 
   const sniff = useCallback(async () => {
-    if (!run || !scout || now.current !== 'aim') return
+    if (!run || !call || !scout || now.current !== 'aim') return
     setScout(false)
     sfx.dog()
     const clock = began.current
     try {
-      const { bait } = await api.scout(run.run)
+      const { bait } = await api.scout(run.run, call.number)
       if (clock === began.current) setSniffed(bait) // a slow dog must not mark the next call
     } catch {
       // the pick was faster than the dog
     }
-  }, [run, scout])
+  }, [run, call, scout])
 
   const onward = useCallback(
     (early = true) => {
@@ -167,9 +259,10 @@ export const useRun = ({ mode, world, player, name }: Setup) => {
   )
   useEffect(() => {
     if (phase !== 'open') return
-    const id = window.setTimeout(() => onward(false), SHOW_MS)
+    const wait = reveal && reveal.need > 1 ? SHOW_MORE_MS : SHOW_MS
+    const id = window.setTimeout(() => onward(false), wait)
     return () => window.clearTimeout(id)
-  }, [phase, onward])
+  }, [phase, reveal, onward])
 
   return {
     phase,
@@ -182,7 +275,12 @@ export const useRun = ({ mode, world, player, name }: Setup) => {
     sniffed,
     scout,
     locked,
+    shots,
+    words,
+    miss,
     fire,
+    say,
+    close,
     lock,
     sniff,
     onward,

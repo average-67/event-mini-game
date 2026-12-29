@@ -2,8 +2,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Check, Dices, Pencil, Trophy } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { RANK_WOOL, WOLF, YOU } from '@/art/sprites'
+import { HUNTER, ICONS, RANK_WOOL, WOLF, YOU } from '@/art/sprites'
 import { Flock, Sheep } from '@/components/flock'
+import { Halftone } from '@/components/halftone'
 import { Scene } from '@/components/scene'
 import { SoundButton } from '@/components/sound-button'
 import { Sprite } from '@/components/sprite'
@@ -11,17 +12,17 @@ import { useStage } from '@/components/use-size'
 import { api, type Mode, type WorldId, type Worlds } from '@/lib/api'
 import { getPlayer, isBooth, newPlayer, savePlayer } from '@/lib/player'
 import { sfx, wake } from '@/lib/sound'
-import { number } from '@/lib/words'
+import { MODE_NAMES, number } from '@/lib/words'
 
-const MODES: { id: Mode; name: string; note: string }[] = [
-  { id: 'climb', name: 'Climb', note: 'Seven calls, easy to hard. Moves your rank.' },
-  { id: 'daily', name: 'Daily', note: 'The same seven calls for everyone, once a day.' },
-  {
-    id: 'survival',
-    name: 'Survival',
-    note: 'Three lives, twenty calls. A wolf, the flock’s favourite or the clock takes a life.',
-  },
-  { id: 'duel', name: 'Duel', note: 'Two players, one keyboard. The same pick pays nobody.' },
+const MODES: { id: Mode; note: string; rated: boolean }[] = [
+  { id: 'mix', note: 'A bit of everything, harder every call', rated: true },
+  { id: 'type', note: 'Name what nobody else would name', rated: true },
+  { id: 'climb', note: 'Hit the rare answer while it moves', rated: true },
+  { id: 'daily', note: 'One mix a day, the same for everyone', rated: true },
+  { id: 'survival', note: 'A wolf runs behind you, faster every call', rated: false },
+  { id: 'hunt', note: 'Find the wolves that hide among sheep', rated: false },
+  { id: 'hide', note: 'Pick what the whole flock would pick', rated: false },
+  { id: 'duel', note: 'Sheep against wolf on one keyboard', rated: false },
 ]
 const ATTRACT_MS = 7000 // a booth without a player shows the next world
 
@@ -72,7 +73,7 @@ const PlayerCard = ({ ranks }: { ranks: Worlds['ranks'] }) => {
           </form>
         )}
         <p className="num text-sm text-muted">
-          {data?.games ? `${ranks[rank].name}, ${data.rating}` : 'Play a climb to get your rank'}
+          {data?.games ? `${ranks[rank].name}, ${data.rating}` : 'Play a mix to get your rank'}
         </p>
       </div>
       <button
@@ -98,8 +99,8 @@ const PlayerCard = ({ ranks }: { ranks: Worlds['ranks'] }) => {
 
 const TodayTop = () => {
   const { data } = useQuery({
-    queryKey: ['board', 'climb', '', 'today'],
-    queryFn: () => api.board('climb', '', 'today'),
+    queryKey: ['board', 'mix', '', 'today'],
+    queryFn: () => api.board('mix', '', 'today'),
     refetchInterval: 10_000,
   })
   return (
@@ -133,7 +134,7 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
   const navigate = useNavigate()
   const queries = useQueryClient()
   const [world, setWorld] = useState<WorldId>(first ?? about.worlds[0].id)
-  const [mode, setMode] = useState<Mode>('climb')
+  const [mode, setMode] = useState<Mode>('mix')
   useState(() => isBooth() && newPlayer()) // at a booth whoever comes to the start is somebody new
   const daily = mode === 'daily'
   const { id } = getPlayer()
@@ -175,83 +176,87 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
       <div className="fixed inset-0">
         <Scene key={shown} world={shown} className="rise size-full object-cover object-bottom" />
         {w > 0 && (
-          <Flock width={w} ground={ground + 10} deep={Math.max(16, h - ground - 40)} cell={cell} />
+          <Flock
+            world={shown}
+            width={w}
+            ground={ground + 10}
+            deep={Math.max(16, h - ground - 40)}
+            cell={cell}
+          />
         )}
+        {w > 0 && <Halftone w={w} h={h} />}
       </div>
 
       <div className="relative mx-auto flex min-h-full max-w-6xl flex-col gap-5 p-4 sm:p-6">
-        <header className="flex justify-end gap-2">
+        <header className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <Sheep fills={YOU} cell={w < 640 ? 3 : 4} />
+            <div>
+              <h1 className="title text-4xl font-extrabold sm:text-5xl">Offmeta</h1>
+              <p className="mt-1 text-base text-muted sm:text-lg">
+                Say what nobody else would. The crowd is worth nothing.
+              </p>
+            </div>
+          </div>
           <SoundButton />
         </header>
 
-        <div className="grid flex-1 grid-cols-1 items-center gap-6 lg:grid-cols-[1.35fr_1fr]">
+        <div className="grid flex-1 grid-cols-1 items-start gap-5 lg:grid-cols-[1.7fr_1fr]">
           <div>
-            <div className="flex items-end gap-4">
-              <h1 className="title text-6xl font-extrabold tracking-tighter sm:text-8xl">
-                Offmeta
-              </h1>
-              <span className="float mb-2 hidden sm:block">
-                <Sheep fills={YOU} cell={5} />
-              </span>
-            </div>
-            <p className="mt-4 w-fit rounded-md bg-card px-3 py-1.5 text-lg font-semibold text-balance sm:text-2xl">
-              Shoot the answer nobody else would pick.
-            </p>
-
-            <ul className="panel mt-5 grid max-w-xl grid-cols-3 gap-2 p-3 text-center text-sm">
-              <li className="grid justify-items-center gap-1.5">
-                <span className="flex -space-x-3">
-                  <Sheep /> <Sheep /> <Sheep />
-                </span>
-                <span>
-                  <b className="block">Flock</b>
-                  <span className="text-muted">what all pick, few points</span>
-                </span>
-              </li>
-              <li className="grid justify-items-center gap-1.5">
-                <Sheep fills={YOU} />
-                <span>
-                  <b className="block">You</b>
-                  <span className="text-muted">the rarest pays most</span>
-                </span>
-              </li>
-              <li className="grid justify-items-center gap-1.5">
-                <Sprite rows={WOLF} />
-                <span>
-                  <b className="block">Wolf</b>
-                  <span className="text-muted">a wrong answer, zero</span>
-                </span>
-              </li>
-            </ul>
-
-            <div className="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label="Mode">
+            <div
+              className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3"
+              role="group"
+              aria-label="Game"
+            >
               {MODES.map((m) => (
                 <button
                   key={m.id}
                   type="button"
                   aria-pressed={mode === m.id}
-                  className={`btn ${m.id === 'duel' ? 'pointer-coarse:hidden!' : ''}`}
+                  className={`tile flex flex-col gap-1.5 p-3 ${m.id === 'duel' ? 'pointer-coarse:hidden!' : ''}`}
                   onClick={() => {
                     wake()
                     sfx.tap()
                     setMode(m.id)
                   }}
                 >
-                  {m.name}
+                  <span className="flex w-full items-center gap-2.5 sm:flex-wrap sm:justify-between">
+                    <Sprite
+                      rows={ICONS[m.id]}
+                      cell={w < 640 ? 3 : 4}
+                      fills={{ x: 'var(--brand)' }}
+                      className="shrink-0"
+                    />
+                    {m.rated && (
+                      <span className="num rounded bg-raised px-1.5 text-xs text-muted max-sm:hidden">
+                        ranked
+                      </span>
+                    )}
+                    <b className="num sm:w-full sm:text-lg">{MODE_NAMES[m.id]}</b>
+                  </span>
+                  <span className="text-sm text-muted">{m.note}</span>
                 </button>
               ))}
             </div>
-            <p className="mt-2 w-fit rounded bg-card px-2 py-1 text-sm">
-              {done ? 'A new daily opens tomorrow.' : MODES.find((m) => m.id === mode)?.note}
-            </p>
-            <button
-              type="button"
-              className="btn btn-main mt-4"
-              disabled={done}
-              onClick={() => void play()}
-            >
-              {done ? 'Done for today' : `Play ${now.name}`}
-            </button>
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <button
+                type="button"
+                className="btn btn-main"
+                disabled={done}
+                onClick={() => void play()}
+              >
+                {done ? 'Done for today' : `Play ${now.name}`}
+              </button>
+              <ul className="panel grid gap-0.5 px-3 py-1.5 text-sm">
+                <li className="flex items-center gap-2">
+                  <Sheep cell={1.5} /> What all say: few points
+                </li>
+                <li className="flex items-center gap-2">
+                  <Sprite rows={WOLF} cell={1.5} /> {HUNTER[shown].replace('the', 'The')}: wrong,
+                  zero
+                </li>
+              </ul>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4">
@@ -268,7 +273,7 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
               data-world={x.id}
               aria-pressed={shown === x.id}
               disabled={daily}
-              className="panel group overflow-hidden p-0! text-left transition-transform duration-150 hover:-translate-y-1 active:translate-y-0 disabled:hover:translate-y-0 aria-pressed:border-brand aria-pressed:outline-2 aria-pressed:outline-brand disabled:not-aria-pressed:brightness-50"
+              className="tile overflow-hidden disabled:not-aria-pressed:brightness-50"
               onClick={() => {
                 wake()
                 sfx.tap()

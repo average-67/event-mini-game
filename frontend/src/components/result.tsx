@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Check, RotateCcw, Share2, Trophy } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { RANK_WOOL, RIVAL, WOLF, YOU } from '@/art/sprites'
+import { HUNTER, RANK_WOOL, RIVAL, WOLF, YOU } from '@/art/sprites'
 import { Count } from '@/components/count'
 import { Flock, Sheep } from '@/components/flock'
 import { Scene } from '@/components/scene'
@@ -143,7 +143,13 @@ export const ResultView = ({ result, mode, world, about, onAgain }: ResultProps)
       <div className="fixed inset-0">
         <Scene world={world} className="size-full object-cover object-bottom" />
         {w > 0 && (
-          <Flock width={w} ground={ground + 10} deep={Math.max(16, h - ground - 40)} cell={cell} />
+          <Flock
+            world={world}
+            width={w}
+            ground={ground + 10}
+            deep={Math.max(16, h - ground - 40)}
+            cell={cell}
+          />
         )}
         <SparkField ref={sparks} />
       </div>
@@ -176,17 +182,21 @@ export const ResultView = ({ result, mode, world, about, onAgain }: ResultProps)
               </p>
               {mode === 'survival' ? (
                 <p className="num text-xl font-bold">
-                  {result.log.length} calls, {result.log.length - 3 + result.lives} of them safe
+                  {result.lives > 0
+                    ? `You outran ${HUNTER[world]}, all ${result.log.length} calls`
+                    : `${HUNTER[world].replace('the', 'The')} got you on call ${result.log.length}`}
                 </p>
-              ) : (
+              ) : result.rated ? (
                 <RankBar result={result} ranks={about.ranks} />
+              ) : (
+                <p className="text-muted">Practice: your rating stays at {result.after.rating}.</p>
               )}
             </>
           )}
           <div className="mt-6 flex flex-wrap gap-2.5">
             {mode === 'daily' ? (
-              <Link to="/play" search={{ mode: 'climb', world }} className="btn btn-main">
-                Play a climb
+              <Link to="/play" search={{ mode: 'mix', world }} className="btn btn-main">
+                Play a mix
               </Link>
             ) : booth && !duel ? (
               <button type="button" className="btn btn-main" onClick={leave}>
@@ -198,7 +208,7 @@ export const ResultView = ({ result, mode, world, about, onAgain }: ResultProps)
               </button>
             )}
             <button type="button" className="btn min-h-15!" onClick={leave}>
-              Change world
+              Change game
             </button>
             {!duel && !booth && (
               <button type="button" className="btn min-h-15!" onClick={() => void share()}>
@@ -216,26 +226,32 @@ export const ResultView = ({ result, mode, world, about, onAgain }: ResultProps)
         <section className="panel rise p-5 sm:p-7" style={{ animationDelay: '0.12s' }}>
           {!duel && (
             <div className="mb-5 grid grid-cols-2 gap-2.5">
+              <Fact name="Answers" value={percent(result.read)} note="of the points on offer" />
               <Fact
-                name="Reading the crowd"
-                value={percent(result.read)}
-                note="of the rarity on offer"
+                name="Calls that paid"
+                value={`${result.paid}/${result.log.length}`}
+                note="worth more than nothing"
               />
-              <Fact name="Aim" value={percent(result.aim)} note="to the centre" />
               <Fact
-                name="Time to shoot"
+                name="Time per call"
                 value={result.ms ? `${(result.ms / 1000).toFixed(1)} s` : 'none'}
                 note="on average"
               />
-              <Fact
-                name="Wolves avoided"
-                value={`${result.dodged}/${result.log.length}`}
-                note="calls without a wolf"
-              />
+              {result.aim !== null ? (
+                <Fact name="Aim" value={percent(result.aim)} note="to the centre" />
+              ) : (
+                <Fact
+                  name="Rarest"
+                  value={
+                    <span className="text-xl break-words">{result.rarest?.answer ?? 'none'}</span>
+                  }
+                  note={result.rarest ? `${percent(result.rarest.share)} say it` : 'next time'}
+                />
+              )}
             </div>
           )}
           <h2 className="mb-2 text-lg font-bold">{duel ? 'The calls' : 'Your calls'}</h2>
-          <ol className="grid max-h-[46svh] grid-cols-1 gap-1.5 overflow-y-auto pr-1" tabIndex={0}>
+          <ol className="grid max-h-[56svh] grid-cols-1 gap-1.5 overflow-y-auto pr-1" tabIndex={0}>
             {result.log.slice(-10).map((x, i) =>
               duel ? (
                 <li key={i} className="rounded-lg bg-raised px-3 py-2">
@@ -262,7 +278,7 @@ export const ResultView = ({ result, mode, world, about, onAgain }: ResultProps)
                     )}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <b className="num block truncate">{x.answer ?? 'No shot'}</b>
+                    <b className="num block truncate">{x.answer ?? 'No answer'}</b>
                     <span className="block truncate text-sm text-faint">{x.text}</span>
                   </span>
                   <span className="num text-right font-bold">

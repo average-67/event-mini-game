@@ -5,14 +5,11 @@ import { RANK_WOOL } from '@/art/sprites'
 import { Flock, Sheep } from '@/components/flock'
 import { Scene } from '@/components/scene'
 import { useStage } from '@/components/use-size'
-import { api, type Mover, type WorldId, type Worlds } from '@/lib/api'
-import { number } from '@/lib/words'
+import { Halftone } from '@/components/halftone'
+import { api, type Mode, type Mover, type WorldId, type Worlds } from '@/lib/api'
+import { MODE_NAMES, number } from '@/lib/words'
 
-const MODES = [
-  { id: 'climb', name: 'Climb' },
-  { id: 'daily', name: 'Daily' },
-  { id: 'survival', name: 'Survival' },
-]
+const MODES: Mode[] = ['mix', 'type', 'climb', 'hunt', 'hide', 'survival', 'daily']
 const FRESH_MS = 3000 // a second screen shows a new score about as fast as the player sees it
 
 const Movers = ({
@@ -54,7 +51,7 @@ const Movers = ({
 
 export const BoardView = ({ about }: { about: Worlds }) => {
   const { ref, w, h, ground, cell } = useStage<HTMLDivElement>()
-  const [mode, setMode] = useState('climb')
+  const [mode, setMode] = useState<Mode>('mix')
   const [world, setWorld] = useState<WorldId | ''>('')
   const [days, setDays] = useState('today')
   const { data, isError } = useQuery({
@@ -70,8 +67,15 @@ export const BoardView = ({ about }: { about: Worlds }) => {
       <div className="fixed inset-0">
         <Scene key={scene} world={scene} className="size-full object-cover object-bottom" />
         {w > 0 && (
-          <Flock width={w} ground={ground + 10} deep={Math.max(16, h - ground - 40)} cell={cell} />
+          <Flock
+            world={scene}
+            width={w}
+            ground={ground + 10}
+            deep={Math.max(16, h - ground - 40)}
+            cell={cell}
+          />
         )}
+        {w > 0 && <Halftone w={w} h={h} />}
       </div>
       <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-4 p-4 sm:p-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
@@ -83,13 +87,13 @@ export const BoardView = ({ about }: { about: Worlds }) => {
         <div className="flex flex-wrap gap-2">
           {MODES.map((m) => (
             <button
-              key={m.id}
+              key={m}
               type="button"
               className="btn"
-              aria-pressed={mode === m.id}
-              onClick={() => setMode(m.id)}
+              aria-pressed={mode === m}
+              onClick={() => setMode(m)}
             >
-              {m.name}
+              {MODE_NAMES[m]}
             </button>
           ))}
           <button

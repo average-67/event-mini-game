@@ -1,6 +1,9 @@
 /** The shapes of `backend/src/offmeta/app.py`. */
 export type WorldId = 'lanes' | 'site' | 'avenue' | 'drop' | 'house'
-export type Mode = 'climb' | 'daily' | 'survival' | 'duel'
+export type Mode = 'mix' | 'daily' | 'type' | 'climb' | 'hunt' | 'hide' | 'survival' | 'duel'
+/** What a call asks for: one rare answer to shoot or answers to type, all the wolves, the favourites
+ * of the flock, or a side in a question without a right answer. */
+export type Kind = 'shoot' | 'type' | 'hunt' | 'hide' | 'take'
 
 export type World = { id: WorldId; name: string; genre: string; blurb: string; questions: number }
 export type Worlds = {
@@ -14,6 +17,11 @@ export type Profile = Standing & { games: number; daily_done: boolean }
 export type Run = { run: string; world: WorldId; calls: number | null; name: string }
 export type Call = {
   number: number
+  kind: Kind
+  need: number // shots or words
+  line: number // in a chase: what the call must be worth
+  fits: number // answers that count
+  found: string[] // typed before a reload
   text: string
   level: number
   seconds: number
@@ -33,6 +41,7 @@ export type Shown = {
   shown: number
 }
 export type LogRow = {
+  kind: Kind
   answer: string | null
   text: string
   bait: boolean
@@ -50,24 +59,31 @@ export type Result = {
   before: Standing
   after: Standing
   games: number
+  rated: boolean
   read: number
-  aim: number
+  aim: number | null
   ms: number | null
-  dodged: number
+  paid: number
   rarest: { answer: string; share: number; text: string } | null
   log: LogRow[]
 }
 export type Reveal = {
   number: number
+  kind: Kind
+  need: number
+  line: number
   answers: Shown[]
   picks: (number | null)[]
-  scores: { points: number; flick: number }[]
-  mirror: boolean
+  scores: { points: number; flick: number; base: number }[]
+  caught: boolean // in a duel: the wolf guessed the pick of the sheep
   herd: boolean
   total: number[]
   lives: number | null
   result: Result | null
 }
+export type Said =
+  | { miss: 'unknown' | 'taken' | 'wrong' }
+  | { answer: string; points: number; done: boolean }
 export type Mover = {
   world: WorldId
   topic: string
@@ -119,7 +135,11 @@ export const api = {
   start: (body: { mode: Mode; world: WorldId; player: string; name: string }) =>
     call<Run>('/runs', body),
   next: (run: string) => call<Call>(`/runs/${run}/next`, {}),
-  scout: (run: string) => call<{ bait: number }>(`/runs/${run}/scout`, {}),
-  pick: (run: string, picks: (number | null)[], ms: number, aim: number) =>
-    call<Reveal>(`/runs/${run}/pick`, { picks, ms: Math.min(ms, 60_000), aim }),
+  scout: (run: string, number: number) => call<{ bait: number }>(`/runs/${run}/scout`, { number }),
+  type: (run: string, body: { number: number; text: string; have: number }) =>
+    call<Said>(`/runs/${run}/type`, body),
+  pick: (
+    run: string,
+    body: { number: number; picks: (number | null)[]; ms: number; aim: number },
+  ) => call<Reveal>(`/runs/${run}/pick`, body),
 }

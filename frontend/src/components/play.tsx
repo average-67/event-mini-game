@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { X } from 'lucide-react'
 import { useEffect } from 'react'
-import { DOG, YOU } from '@/art/sprites'
+import { DOG, HUNTER, YOU } from '@/art/sprites'
 import { Arena } from '@/components/arena'
 import { Count } from '@/components/count'
 import { Sheep } from '@/components/flock'
@@ -9,12 +9,13 @@ import { ResultView } from '@/components/result'
 import { Scene } from '@/components/scene'
 import { SoundButton } from '@/components/sound-button'
 import { Sprite } from '@/components/sprite'
-import type { Mode, Reveal, WorldId, Worlds } from '@/lib/api'
+import { TypePanel } from '@/components/type-panel'
+import type { Call, Mode, Reveal, WorldId, Worlds } from '@/lib/api'
 import { LEFT, RIGHT } from '@/lib/keys'
 import { getPlayer } from '@/lib/player'
 import { music } from '@/lib/sound'
 import { useRun } from '@/lib/use-run'
-import { number, percent, type Tone, verdict } from '@/lib/words'
+import { favourites, list, number, percent, sheepSide, type Tone, verdict } from '@/lib/words'
 
 const ERRORS: Record<string, string> = {
   daily_done: 'You have already played today’s daily. A new one opens tomorrow.',
@@ -54,49 +55,85 @@ const Pips = ({ log, at, calls }: { log: Reveal[]; at: number; calls: number }) 
   </ol>
 )
 
-const Verdict = ({ reveal, double, duel }: { reveal: Reveal; double: boolean; duel: boolean }) => {
+const task = ({ kind, need }: Call) => {
+  switch (kind) {
+    case 'type':
+      return need > 1
+        ? `Type ${need} answers nobody else would`
+        : 'Type an answer nobody else would'
+    case 'hunt':
+      return `${need} answers are wolves. Shoot the ones that do not fit`
+    case 'hide':
+      return `The wolf is near. Shoot the ${need} most sheep would pick`
+    case 'take':
+      return 'No right answer. The smaller side gets more'
+    default:
+      return 'Shoot the one nobody else would pick'
+  }
+}
+
+const after = (reveal: Reveal) => {
+  const { answers, kind, picks } = reveal
+  const hits = picks.flatMap((i) => (i === null ? [] : [answers[i]]))
+  if (kind === 'hunt') {
+    const missed = answers.filter((a) => a.bait && !hits.includes(a)).map((a) => a.answer)
+    return missed.length ? `Still out there: ${list(missed)}` : 'Not one sheep was hurt'
+  }
+  if (kind === 'hide') return `Most sheep went to ${list(favourites(answers).map((a) => a.answer))}`
+  const best = answers.reduce((a, b) => (b.points > a.points ? b : a))
+  const rarest = `the rarest was ${best.answer} with ${percent(best.share)}`
+  if (kind === 'type')
+    return hits.length
+      ? `${reveal.need > 1 ? `${hits.length} of ${reveal.need} answers, ` : ''}${rarest}`
+      : `Nothing typed, ${rarest}`
+  if (hits[0]?.bait) return `${hits[0].answer} does not fit, ${rarest}`
+  if (!hits.length) return kind === 'take' ? 'No side taken' : `No shot, ${rarest}`
+  return `${percent(hits[0].share)} of the flock went there`
+}
+
+type VerdictProps = { reveal: Reveal; double: boolean; duel: boolean; world: WorldId }
+const Verdict = ({ reveal, double, duel, world }: VerdictProps) => {
   if (duel) {
-    const names = ['Left', 'Right']
-    const [a, b] = reveal.scores.map((s) => s.points)
-    const title = reveal.mirror
-      ? 'Same pick, no points'
-      : a === b
-        ? 'Even'
-        : `${names[a > b ? 0 : 1]} takes it`
+    const prey = sheepSide(reveal.number)
+    const at = reveal.picks[prey]
+    const [sheep, wolf] = [reveal.scores[prey].points, reveal.scores[1 - prey].points]
+    const eaten = reveal.caught && wolf > 0
+    const title = eaten
+      ? 'The wolf guessed it'
+      : sheep > 0
+        ? 'The sheep got away'
+        : at === null
+          ? 'The sheep fell asleep'
+          : 'A wrong answer'
+    const side = (n: number) => (n ? 'text-brand-2' : 'text-brand')
     return (
       <>
         <h2 className="text-3xl font-extrabold sm:text-4xl">{title}</h2>
-        <p className="num mt-1 text-lg">
-          <span className="text-brand">+{number(a)}</span> <span className="text-faint">and</span>{' '}
-          <span className="text-brand-2">+{number(b)}</span>
+        <p className={`num mt-1 text-lg ${side(eaten ? 1 - prey : prey)}`}>
+          {(eaten ? 1 - prey : prey) ? 'Right' : 'Left'} +{number(eaten ? wolf : sheep)}
         </p>
       </>
     )
   }
   const { tone, title } = verdict(reveal)
-  const at = reveal.picks[0]
-  const hit = at === null ? null : reveal.answers[at]
-  const best = reveal.answers.reduce((a, b) => (b.points > a.points ? b : a))
-  const { points, flick } = reveal.scores[0]
+  const { points, flick, base } = reveal.scores[0]
+  const short = reveal.line > 0 && base < reveal.line
   return (
     <>
-      <h2 className={`text-3xl font-extrabold sm:text-4xl ${TONES[tone]}`}>
+      <h2 className={`text-2xl font-extrabold sm:text-4xl ${TONES[tone]}`}>
         {title} {points > 0 && <span className="num text-foreground">+{number(points)}</span>}
       </h2>
-      <p className="mt-1 text-sm text-muted sm:text-base">
-        {hit && !hit.bait ? (
-          <>
-            {percent(hit.share)} of the flock went there
-            {flick > 0 && `, +${flick} for aim and speed`}
-            {double && ', counts double'}
-          </>
-        ) : (
-          <>
-            {hit && `${hit.answer} does not fit. `}The rarest was{' '}
-            <b className="text-foreground">{best.answer}</b> with {percent(best.share)}
-          </>
-        )}
+      <p className="mt-1 text-sm text-balance text-muted sm:text-base">
+        {after(reveal)}
+        {flick > 0 && `. +${flick} for speed and aim`}
+        {double && '. Counts double'}
       </p>
+      {reveal.line > 0 && (
+        <p className={`num text-sm ${short ? 'text-negative' : 'text-positive'}`}>
+          {number(base)} of {number(reveal.line)} needed
+          {short ? `, ${HUNTER[world]} gets closer` : ', you keep your lead'}
+        </p>
+      )}
     </>
   )
 }
@@ -107,6 +144,7 @@ export const Play = ({ mode, world: asked, about, onAgain }: PlayProps) => {
   const { id, name } = getPlayer()
   const game = useRun({ mode, world: asked, player: id, name })
   const { phase, run, call, reveal, log, left, scout, locked, fire, lock, sniff, onward } = game
+  const { shots, words, miss, say, close } = game
   const world = run?.world ?? asked
   const duel = mode === 'duel'
   const title = about.worlds.find((w) => w.id === world)?.name ?? ''
@@ -133,6 +171,7 @@ export const Play = ({ mode, world: asked, about, onAgain }: PlayProps) => {
         if (r >= 0) lock(1, r)
         return
       }
+      if (call?.kind === 'type') return // letters belong to the answer
       const digit = Number(e.key)
       if (digit >= 1 && call && digit <= call.answers.length) fire(digit - 1, 0.5)
       if (e.code === 'KeyD') void sniff()
@@ -188,6 +227,9 @@ export const Play = ({ mode, world: asked, about, onAgain }: PlayProps) => {
           sniffed={game.sniffed}
           duel={duel}
           locked={locked.map((v) => v !== null)}
+          shots={shots}
+          said={words.length}
+          lives={mode === 'survival' ? lives : null}
           onFire={fire}
         />
       </div>
@@ -204,6 +246,9 @@ export const Play = ({ mode, world: asked, about, onAgain }: PlayProps) => {
                 <Sheep key={i} cell={1.5} fills={YOU} className={i < lives ? '' : 'opacity-20'} />
               ))}
               <span className="num ml-2 text-sm text-muted">Call {(call?.number ?? 0) + 1}</span>
+              {call && call.line > 0 && (
+                <b className="num ml-1 text-sm max-sm:hidden">needs {call.line}</b>
+              )}
             </span>
           ) : (
             <Pips log={log} at={call?.number ?? 0} calls={run?.calls ?? 7} />
@@ -244,18 +289,21 @@ export const Play = ({ mode, world: asked, about, onAgain }: PlayProps) => {
         >
           <div className="grid min-h-[96px] place-content-center px-4 py-3 sm:min-h-[112px]">
             {reveal ? (
-              <Verdict reveal={reveal} double={call.double} duel={duel} />
+              <Verdict reveal={reveal} double={call.double} duel={duel} world={world} />
             ) : (
               <>
                 <h1
-                  className="text-xl font-extrabold text-balance sm:text-3xl"
+                  className={`font-extrabold text-balance sm:text-3xl ${call.text.length > 44 ? 'text-base' : 'text-xl'}`}
                   data-testid="question"
                 >
                   {call.text}
                 </h1>
-                <p className="mt-1.5 text-sm text-muted sm:text-base">
-                  {call.double ? 'Last call, counts double. ' : ''}Shoot the one nobody else would
-                  pick
+                <p className="mt-1.5 text-sm text-balance text-muted sm:text-base">
+                  {call.double && 'Counts double. '}
+                  {duel ? 'The sheep picks a rare answer, the wolf guesses which one' : task(call)}
+                  {call.line > 0 && (
+                    <b className="num whitespace-nowrap text-brand"> Needs {call.line}</b>
+                  )}
                 </p>
               </>
             )}
@@ -271,13 +319,24 @@ export const Play = ({ mode, world: asked, about, onAgain }: PlayProps) => {
         </section>
       )}
 
+      {call?.kind === 'type' && phase === 'aim' && (
+        <TypePanel
+          key={call.number}
+          call={call}
+          words={words}
+          miss={miss}
+          onSay={say}
+          onClose={() => void close()}
+        />
+      )}
+
       {phase === 'load' && !call && (
         <div className="absolute inset-0 grid place-items-center">
           <h1 className="title rise text-5xl font-extrabold sm:text-7xl">{title}</h1>
         </div>
       )}
 
-      {!duel && !reveal && call && (
+      {!duel && !reveal && call?.kind === 'shoot' && (
         <div
           className="absolute right-3 bottom-3 z-10 sm:right-4 sm:bottom-4"
           onPointerDown={(e) => e.stopPropagation()}

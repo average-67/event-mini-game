@@ -1,3 +1,5 @@
+import type { Mode, WorldId } from '@/lib/api'
+
 /** Original pixel art. One letter is one cell; `.` is empty. Every animal looks to the right. */
 export type Fills = Record<string, string>
 
@@ -22,6 +24,51 @@ export const CROWNED = [
   '.............ggggg',
   ...SHEEP.map((row, i) => (i === 0 ? '.....wwwwww..ggggg' : row)),
 ]
+
+const HAT: Record<WorldId, { rows: [string, string, string]; m: string; n: string }> = {
+  lanes: {
+    rows: ['..............m...', '.............mmm..', '.....wwwwww.nnnnn.'],
+    m: '#5b3fa0',
+    n: '#dfc590',
+  },
+  site: {
+    rows: ['..................', '............mmmm..', '.....wwwwww.mmmmm.'],
+    m: '#c23b45',
+    n: '#8c2630',
+  },
+  avenue: {
+    rows: ['.............mmm..', '.............nnn..', '.....wwwwwwmmmmmmm'],
+    m: '#4b3a2f',
+    n: '#ffb454',
+  },
+  drop: {
+    rows: ['..................', '............mmmm..', '.....wwwwwwmmmmmm.'],
+    m: '#5f7337',
+    n: '#46552a',
+  },
+  house: {
+    rows: ['.............mm...', '............mmmm..', '.....wwwwwwnnnnnn.'],
+    m: '#ffd23f',
+    n: '#c79a1c',
+  },
+}
+type Outfit = { rows: string[]; fills: Fills }
+/** A sheep in the gear of its world. */
+export const dressed = Object.fromEntries(
+  Object.entries(HAT).map(([world, { rows, m, n }]) => [
+    world,
+    { rows: [...rows, ...SHEEP.slice(1)], fills: { m, n } },
+  ]),
+) as unknown as Record<WorldId, Outfit>
+
+/** The wolf that hunts in each world. */
+export const HUNTER: Record<WorldId, string> = {
+  lanes: 'the Stalker',
+  site: 'the Duelist',
+  avenue: 'the Night Count',
+  drop: 'the Bounty Hunter',
+  house: 'the Tracker',
+}
 
 export const WOLF = [
   '...........d...d..',
@@ -109,4 +156,96 @@ export const parts = (rows: readonly string[]): Part[] => {
     }
   })
   return [...paths].map(([ink, d]) => ({ ink, d }))
+}
+
+/** Icons for the start screen, nine cells a side. */
+export const ICONS: Record<Mode, string[]> = {
+  mix: [
+    'x.x...xxx',
+    '.x....x.x',
+    'x.x...xxx',
+    '.........',
+    '....x....',
+    '.........',
+    'xxx...x..',
+    'xxx..xxx.',
+    'xxx.xxxxx',
+  ],
+  type: [
+    '.........',
+    'xxxxxxxxx',
+    'x.......x',
+    'x.x.x.x.x',
+    'x.......x',
+    'x.xxxxx.x',
+    'x.......x',
+    'xxxxxxxxx',
+    '.........',
+  ],
+  climb: [
+    '....x....',
+    '....x....',
+    '..xxxxx..',
+    '..x...x..',
+    'xxx.x.xxx',
+    '..x...x..',
+    '..xxxxx..',
+    '....x....',
+    '....x....',
+  ],
+  hunt: [
+    'x.......x',
+    'xx.....xx',
+    'xxxxxxxxx',
+    'x..xxx..x',
+    'x.xxxxx.x',
+    'xxxxxxxxx',
+    '.xxxxxxx.',
+    '..xx.xx..',
+    '...xxx...',
+  ],
+  hide: [
+    '..xx.xx..',
+    '.xxxxxxx.',
+    'xxxxxxxxx',
+    'xx..x..xx',
+    'xxxxxxxxx',
+    'xxxxxxxxx',
+    '.xxxxxxx.',
+    '..x...x..',
+    '..x...x..',
+  ],
+  survival: [
+    '.........',
+    'x..x..x..',
+    '.x..x..x.',
+    '..x..x..x',
+    '...x..x..',
+    '..x..x..x',
+    '.x..x..x.',
+    'x..x..x..',
+    '.........',
+  ],
+  daily: [
+    '.x.....x.',
+    'xxxxxxxxx',
+    'x.......x',
+    'xxxxxxxxx',
+    'x.x.x.x.x',
+    'x.......x',
+    'x.x.xxx.x',
+    'x...xxx.x',
+    'xxxxxxxxx',
+  ],
+  duel: [
+    'xx.....xx',
+    'xx.....xx',
+    '.........',
+    'xxx...xxx',
+    'xxx.x.xxx',
+    'xxx...xxx',
+    '.x.....x.',
+    '.x.....x.',
+    '.x.....x.',
+  ],
 }
