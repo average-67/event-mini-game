@@ -14,6 +14,7 @@ from pathlib import Path
 from string import ascii_uppercase
 
 from offmeta import facts
+from offmeta.ladder import OURS, Ladder
 
 WORLDS = Path(__file__).parent / "worlds"
 ORDER = ("lanes", "site", "avenue", "drop", "house")
@@ -40,6 +41,7 @@ class Question:
     valid: tuple[str, ...]  # the most obvious answer first
     bait: tuple[str, ...]
     typed: tuple[str, ...]  # what counts when it is typed; empty: the lists are too short for it
+    hard: float  # 0 is the easiest of its world, 1 the hardest
 
 
 @dataclass(frozen=True)
@@ -60,6 +62,7 @@ class World:
     # by topic, then answer: 1 is the first answer people say, 0 the last
     fame: dict[str, dict[str, float]]
     alias: dict[str, dict[str, str]]  # by topic: how players shorten an answer
+    ladder: Ladder
 
 
 def _split(text: str) -> list[str]:
@@ -183,6 +186,7 @@ def _questions(world: str, topic: dict, rules: list[Rule]) -> list[Question]:
                 tuple(wrong),
                 # nobody said which part of the topic the wider list belongs to
                 (*answers, *also) if also and not kind else (),
+                (level - 1) / LEVELS,
             )
         )
         for family, words, hard, ok in rules:
@@ -204,6 +208,7 @@ def _questions(world: str, topic: dict, rules: list[Rule]) -> list[Question]:
                         tuple(valid),
                         tuple(broken),
                         (*valid, *filter(ok, also)) if also and not kind else (),
+                        (hardness - 1) / LEVELS,
                     )
                 )
     return [q for q in found if len(q.valid) >= MIN_VALID and len(q.bait) >= MIN_BAIT]
@@ -220,7 +225,7 @@ def worlds() -> dict[str, World]:
         questions = []
         tables = [facts.Table(table) for table in raw.get("table", [])]
         questions += [
-            Question(name, q.topic, q.family, q.text, q.level, q.valid, q.bait, q.valid)
+            Question(name, q.topic, q.family, q.text, q.level, q.valid, q.bait, q.valid, q.hard)
             for q in facts.pick(tables, name)
         ]
         for topic in raw.get("topic", []):
@@ -234,7 +239,8 @@ def worlds() -> dict[str, World]:
         takes = tuple(Take(**take) for take in raw["take"])
         fame |= {table.ask: table.fame() for table in tables}
         alias = {table.ask: table.alias for table in tables}
-        loaded[name] = World(name, *about, tuple(questions), takes, dict(fame), alias)
+        ladder = Ladder.of(raw["ladder"]) if "ladder" in raw else OURS
+        loaded[name] = World(name, *about, tuple(questions), takes, dict(fame), alias, ladder)
     return loaded
 
 

@@ -89,15 +89,6 @@ SEEN_BEFORE = 12  # how many showings our own starting guess is worth against re
 FADE = 0.98  # each showing makes the older ones count a little less, so the meta keeps moving
 
 START_RATING = 1000
-RANKS = (
-    ("Flock", 0),
-    ("Stray", 900),
-    ("Drifter", 1050),
-    ("Maverick", 1200),
-    ("Outlaw", 1350),
-    ("Black sheep", 1500),
-    ("Offmeta", 1650),
-)
 
 
 def step(mode: Mode, number: int) -> Step | None:
@@ -193,7 +184,3 @@ def new_rating(rating: float, games: int, share: float) -> float:
     played = 600 + 1400 * share
     pull = 0.5 if games == 0 else 0.3 if games < 3 else 0.15  # noqa: PLR2004
     return rating + pull * (played - rating)
-
-
-def rank(rating: float) -> int:
-    return sum(rating >= floor for _, floor in RANKS) - 1

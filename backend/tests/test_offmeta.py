@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from offmeta import app as app_module
 from offmeta import bank, facts, game, names
 from offmeta.app import create_app
+from offmeta.ladder import Ladder
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -154,11 +155,46 @@ def test_rare_answers_are_worth_more_and_picks_move_them() -> None:
     assert crowded["selkie"] < points["selkie"]
 
 
-def test_rating_moves_towards_the_run_and_ranks_follow() -> None:
+def test_rating_moves_towards_the_run() -> None:
     assert game.new_rating(1000, 0, 1) > game.new_rating(1000, 5, 1) > 1000
     assert game.new_rating(1000, 5, 0) < 1000
-    assert game.rank(0) == 0
-    assert game.rank(1650) == len(game.RANKS) - 1
+
+
+LADDER = Ladder.of(
+    {
+        "ranks": [["Tin", "#aaaaaa"], ["Copper", "#cc8844"], ["Star", "#ffffff"]],
+        "divisions": 2,
+        "down": True,
+        "unit": "TP",
+    }
+)
+
+
+@pytest.mark.parametrize(
+    ("rating", "name", "rank", "after"),
+    [
+        (0, "Tin II", 0, "Tin I"),
+        (870, "Tin I", 0, "Copper II"),
+        (1050, "Copper II", 1, "Copper I"),
+        (1250, "Copper I", 1, "Star"),
+        (1999, "Star", 2, None),
+    ],
+)
+def test_a_rating_has_a_place_on_the_ladder(
+    rating: float, name: str, rank: int, after: str | None
+) -> None:
+    found = LADDER.standing(rating)
+    assert (found["name"], found["rank"], found["next"]) == (name, rank, after)
+    assert 0 <= found["points"] < 100 or after is None  # the last rank has no end
+
+
+def test_each_world_has_its_own_rank_and_ranks_its_questions(client: TestClient) -> None:
+    for world in bank.worlds().values():
+        ranks = {int(q.hard * len(world.ladder.ranks)) for q in world.questions}
+        assert max(ranks) < len(world.ladder.ranks)
+    play(client, start(client)["run"], first(bait=False))
+    worlds = client.get(f"/api/players/{PLAYER}").json()["worlds"]
+    assert [w for w, at in worlds.items() if at["games"]] == ["lanes"]
 
 
 def test_names() -> None:
@@ -358,16 +394,21 @@ def test_leaving_a_bad_climb_still_costs_rating(client: TestClient) -> None:
     client.post(f"/api/runs/{run}/next")
     post(client, run, "pick", picks=[None])
     start(client)
-    after = client.get(f"/api/players/{PLAYER}").json()
+    after = client.get(f"/api/players/{PLAYER}").json()["worlds"]["lanes"]
     assert (after["games"], after["rating"]) == (1, 800)
     assert client.post(f"/api/runs/{run}/next").json() == {"detail": "run_over"}
+
+
+def games(client: TestClient) -> int:
+    worlds = client.get(f"/api/players/{PLAYER}").json()["worlds"]
+    return sum(at["games"] for at in worlds.values())
 
 
 def test_a_run_nobody_played_cannot_be_kept_for_later(client: TestClient) -> None:
     kept = start(client)["run"]
     start(client)
     assert client.post(f"/api/runs/{kept}/next").status_code == 404
-    assert client.get(f"/api/players/{PLAYER}").json()["games"] == 0
+    assert games(client) == 0
 
 
 def test_a_daily_left_yesterday_counts(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -375,10 +416,10 @@ def test_a_daily_left_yesterday_counts(client: TestClient, monkeypatch: pytest.M
     client.post(f"/api/runs/{run}/next")
     post(client, run, "pick", picks=[None])
     start(client)
-    assert client.get(f"/api/players/{PLAYER}").json()["games"] == 0  # it can still go on today
+    assert games(client) == 0  # it can still go on today
     monkeypatch.setattr(app_module, "_today", lambda: "2999-01-01")
     start(client)
-    assert client.get(f"/api/players/{PLAYER}").json()["games"] == 1
+    assert games(client) == 1
 
 
 def test_a_pick_sent_twice_counts_once_and_never_for_the_next_call(client: TestClient) -> None:

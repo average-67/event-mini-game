@@ -66,17 +66,6 @@ def _daily_world(day: str) -> str:
     return bank.ORDER[datetime.fromisoformat(day).toordinal() % len(bank.ORDER)]
 
 
-def _rank(rating: float) -> dict[str, Any]:
-    at = game.rank(rating)
-    top = at + 1 == len(game.RANKS)
-    return {
-        "rating": round(rating),
-        "rank": at,
-        "floor": game.RANKS[at][1],
-        "next": None if top else game.RANKS[at + 1][1],
-    }
-
-
 def _fail(code: str, http: int = status.HTTP_409_CONFLICT) -> HTTPException:
     return HTTPException(http, code)
 
@@ -184,7 +173,7 @@ class Play:
             return {
                 "text": take.ask,
                 "topic": take.ask,
-                "level": 1,
+                "rank": None,
                 "answers": sides,
                 "bait": [False, False],
                 "valid": sides,
@@ -193,7 +182,7 @@ class Play:
         return {
             "text": question.text,
             "topic": question.topic,
-            "level": question.level,
+            "rank": int(question.hard * len(world.ladder.ranks)),
             "answers": shown,
             "bait": [a in question.bait for a in shown],
             "valid": question.typed
@@ -396,15 +385,13 @@ class Play:
 
     def _finish(self, row: dict[str, Any], state: dict[str, Any], calls: int) -> dict[str, Any]:
         mode, score, log = row["mode"], state["score"][0], state["log"]
-        player = self.store.player(row["player"])
-        before = after = player["rating"]
-        games = player["games"]
+        before, games = self.store.standing(row["player"], row["world"])
+        after, ladder = before, bank.worlds()[row["world"]].ladder
         share = score / game.perfect(mode, calls)
         if mode in game.RATED:
             after = game.new_rating(before, games, share)
             games += 1
-        if mode != "duel":
-            self.store.save_player(row["player"], row["name"], after, games)
+            self.store.save_standing(row["player"], row["world"], after, games)
         self.store.save_run(row["id"], state, score, after)
         place, runs = self.store.place(mode, row["day"], score)
 
@@ -417,8 +404,8 @@ class Play:
             "lives": state["lives"],
             "place": place,
             "runs": runs,
-            "before": _rank(before),
-            "after": _rank(after),
+            "before": ladder.standing(before),
+            "after": ladder.standing(after),
             "games": games,
             "rated": mode in game.RATED,
             "read": sum(x["worth"] for x in log) / (len(log) * game.TOP),
@@ -502,11 +489,18 @@ def create_app(db: Path | str, web: Path | None = None) -> FastAPI:
         day = _today()
         return {
             "worlds": [
-                {"id": w.id, "name": w.name, "blurb": w.blurb, "questions": len(w.questions)}
+                {
+                    "id": w.id,
+                    "name": w.name,
+                    "blurb": w.blurb,
+                    "questions": len(w.questions),
+                    "ranks": w.ladder.ranks,
+                    "unit": w.ladder.unit,
+                    "unranked": w.ladder.unranked,
+                }
                 for w in bank.worlds().values()
             ],
             "daily": {"day": day, "world": _daily_world(day)},
-            "ranks": [{"name": name, "floor": floor} for name, floor in game.RANKS],
         }
 
     @app.get("/api/name")
@@ -515,10 +509,13 @@ def create_app(db: Path | str, web: Path | None = None) -> FastAPI:
 
     @app.get("/api/players/{player}")
     def player(player: PlayerId) -> dict[str, Any]:
-        found = play.store.player(player)
+        standings = {}
+        for w in bank.worlds().values():
+            rating, games = play.store.standing(player, w.id)
+            standings[w.id] = w.ladder.standing(rating) | {"games": games}
         daily = play.store.daily(player, _today())
         done = daily is not None and daily["score"] is not None
-        return {"games": found["games"], "daily_done": done} | _rank(found["rating"])
+        return {"daily_done": done, "worlds": standings}
 
     @app.post("/api/runs", status_code=status.HTTP_201_CREATED)
     def start(body: Start, request: Request) -> dict[str, Any]:
@@ -549,7 +546,8 @@ def create_app(db: Path | str, web: Path | None = None) -> FastAPI:
     ) -> dict[str, Any]:
         rows = play.store.board(mode, world, _today() if days == "today" else None, 10)
         for row in rows:
-            row["rank"] = game.rank(row.pop("rating"))
+            at = bank.worlds()[row["world"]].ladder.standing(row.pop("rating"))
+            row |= {"rank": at["rank"], "rank_name": at["name"]}
         return {
             "rows": rows,
             "latest": play.store.latest(),

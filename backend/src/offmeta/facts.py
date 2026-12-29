@@ -1,7 +1,7 @@
 """Questions from tables of facts: rows of answers, each with tags that say what is true of it.
 "A map" becomes "A map with three sites", then "A map with three sites added in 2023"."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import combinations
 from random import Random
 from typing import Any
@@ -19,6 +19,7 @@ class Asked:
     level: int
     valid: tuple[str, ...]
     bait: tuple[str, ...]
+    hard: float = 0  # its place among all questions: 0 is the easiest, 1 the hardest
 
 
 @dataclass(frozen=True)
@@ -126,6 +127,5 @@ def pick(tables: list[Table], seed: str) -> list[Asked]:
     chosen = sorted(chosen[: PER_LEVEL * LEVELS], key=lambda x: x[0])
     size = len(chosen) / LEVELS
     return [
-        Asked(q.topic, q.family, q.text, 1 + int(i / size), q.valid, q.bait)
-        for i, (_, q) in enumerate(chosen)
+        replace(q, level=1 + int(i / size), hard=i / len(chosen)) for i, (_, q) in enumerate(chosen)
     ]

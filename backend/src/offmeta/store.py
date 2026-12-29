@@ -14,8 +14,9 @@ if TYPE_CHECKING:
 
 SCHEMA = """
 PRAGMA journal_mode = WAL;
-CREATE TABLE IF NOT EXISTS player (
-  id TEXT PRIMARY KEY, name TEXT NOT NULL, rating REAL NOT NULL, games INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS standing (
+  player TEXT, world TEXT, rating REAL NOT NULL, games INTEGER NOT NULL,
+  PRIMARY KEY (player, world));
 CREATE TABLE IF NOT EXISTS run (
   id TEXT PRIMARY KEY, player TEXT NOT NULL, name TEXT NOT NULL, mode TEXT NOT NULL,
   world TEXT NOT NULL, day TEXT NOT NULL, started REAL NOT NULL, state TEXT NOT NULL,
@@ -57,12 +58,15 @@ class Store:
     def _one(self, sql: str, *args: object) -> dict[str, Any] | None:
         return next(iter(self._all(sql, *args)), None)
 
-    def player(self, player: str) -> dict[str, Any]:
-        new = {"id": player, "name": "", "rating": START_RATING, "games": 0}
-        return self._one("SELECT * FROM player WHERE id = ?", player) or new
+    def standing(self, player: str, world: str) -> tuple[float, int]:
+        """The rating of a player in one world and the rated games behind it."""
+        sql = "SELECT rating, games FROM standing WHERE player = ? AND world = ?"
+        row = self._one(sql, player, world)
+        return (row["rating"], row["games"]) if row else (START_RATING, 0)
 
-    def save_player(self, player: str, name: str, rating: float, games: int) -> None:
-        self._all("INSERT OR REPLACE INTO player VALUES (?, ?, ?, ?)", player, name, rating, games)
+    def save_standing(self, player: str, world: str, rating: float, games: int) -> None:
+        sql = "INSERT OR REPLACE INTO standing VALUES (?, ?, ?, ?)"
+        self._all(sql, player, world, rating, games)
 
     def run(self, run: str) -> dict[str, Any] | None:
         row = self._one("SELECT * FROM run WHERE id = ?", run)
