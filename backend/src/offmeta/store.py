@@ -6,7 +6,7 @@ import threading
 from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any
 
-from offmeta.game import FADE, START_RATING
+from offmeta.game import FADE, RATED, START_RATING
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable
@@ -26,6 +26,8 @@ CREATE TABLE IF NOT EXISTS crowd (
   world TEXT, topic TEXT, answer TEXT, shown REAL NOT NULL, picks REAL NOT NULL,
   shown_n INTEGER NOT NULL, picks_n INTEGER NOT NULL, touched REAL NOT NULL,
   PRIMARY KEY (world, topic, answer));
+CREATE TABLE IF NOT EXISTS wish (
+  world TEXT, topic TEXT, word TEXT, times INTEGER NOT NULL, PRIMARY KEY (world, topic, word));
 """
 
 
@@ -75,16 +77,27 @@ class Store:
     def save_run(
         self, run: str, state: dict[str, Any], score: int | None = None, rating: float | None = None
     ) -> None:
-        sql = "UPDATE run SET state = ?, score = ?, rating = ? WHERE id = ?"
+        sql = """UPDATE run SET state = ?, score = COALESCE(?, score), rating = COALESCE(?, rating)
+          WHERE id = ?"""
         self._all(sql, json.dumps(state), score, rating, run)
 
     def daily(self, player: str, day: str) -> dict[str, Any] | None:
         sql = "SELECT id, score FROM run WHERE player = ? AND mode = 'daily' AND day = ?"
         return self._one(sql, player, day)
 
-    def left_climbs(self, player: str) -> list[dict[str, Any]]:
-        sql = "SELECT * FROM run WHERE player = ? AND mode = 'climb' AND score IS NULL"
-        return [row | {"state": json.loads(row["state"])} for row in self._all(sql, player)]
+    def drop_run(self, run: str) -> None:
+        self._all("DELETE FROM run WHERE id = ?", run)
+
+    def left(self, player: str, day: str) -> list[dict[str, Any]]:
+        """Rated runs nobody finished. The daily of this day can go on, so it is not one of them."""
+        rows = self._all("SELECT * FROM run WHERE player = ? AND score IS NULL", player)
+        rows = [r for r in rows if r["mode"] in RATED and (r["mode"], r["day"]) != ("daily", day)]
+        return [row | {"state": json.loads(row["state"])} for row in rows]
+
+    def wish(self, world: str, topic: str, word: str) -> None:
+        """A typed word that is on no list: the ones many players miss belong in the bank."""
+        sql = "INSERT INTO wish VALUES (?, ?, ?, 1) ON CONFLICT DO UPDATE SET times = times + 1"
+        self._all(sql, world, topic, word)
 
     def crowd(self, world: str, topic: str) -> dict[str, dict[str, Any]]:
         rows = self._all("SELECT * FROM crowd WHERE world = ? AND topic = ?", world, topic)

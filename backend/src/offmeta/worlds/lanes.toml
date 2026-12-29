@@ -1,100 +1,228 @@
 # Answers go from the one everybody says first to the one almost nobody thinks of.
 # `kinds` are parts of the topic that never overlap; "" holds the rest, "=" replaces the words of the
-# topic instead of following them. `bait` looks right and is not.
+# topic instead of following them. `bait` looks right, or silly, and does not fit. `funny` topics have no
+# complete list, so nobody has to type an answer to them.
 name = "Three Lanes"
 genre = "Arena battle"
-blurb = "Towers, monsters and old magic."
-
-[[topic]]
-ask = "a mythical creature"
-bait = "narwhal, okapi, axolotl, pangolin, tapir, dugong, quokka, komodo dragon, aye-aye"
-[topic.kinds]
-"that can fly" = "dragon, phoenix, griffin, pegasus, wyvern, thunderbird, hippogriff, roc"
-"that is part human" = "mermaid, centaur, minotaur, satyr, faun, naga, lamia, triton"
-"" = "unicorn, fairy, troll, leprechaun, goblin, cyclops, ogre, werewolf, gnome, yeti, sphinx, hydra, kraken, golem, cerberus, harpy, basilisk, leviathan, imp, banshee, chimera, manticore, selkie, kelpie"
-
-[[topic]]
-ask = "a medieval weapon"
-bait = "gauntlet, hauberk, chalice, lute, greaves, sabaton, scabbard, doublet, tabard"
-[topic.kinds]
-"that you swing" = "sword, mace, flail, scimitar, morning star, claymore, broadsword, falchion"
-"that shoots or is thrown" = "bow, crossbow, longbow, javelin"
-"" = "spear, axe, dagger, lance, club, war hammer, halberd, pike, sling, throwing axe, longsword, quarterstaff, poleaxe, glaive, billhook, partisan"
-
-[[topic]]
-ask = "a piece of armour"
-bait = "halberd, sandal, scabbard, claymore, tunic, falchion, girdle, quiver, lance, tabard"
-[topic.kinds]
-"for the head" = "helmet, visor, great helm, coif, bascinet, sallet, barbute"
-"for the arms or legs" = "gauntlet, greaves, elbow guard, vambrace, sabaton, cuisse, poleyn, rerebrace"
-"" = "shield, breastplate, chainmail, pauldron, buckler, cuirass, gorget, hauberk, scale mail, aventail, brigandine, gambeson, tassets"
-
-[[topic]]
-ask = "a gemstone"
-bait = "bronze, granite, cobalt, pewter, marble, mercury, chalk, limestone, brass, basalt"
-[topic.kinds]
-"that is usually green" = "emerald, jade, peridot, malachite, aventurine, chrysoprase"
-"that is usually blue" = "sapphire, aquamarine, lapis lazuli, tanzanite, sodalite, larimar"
-"" = "diamond, ruby, amethyst, pearl, opal, topaz, amber, garnet, onyx, turquoise, moonstone, quartz, citrine, agate, obsidian, tourmaline, jasper, carnelian, zircon, spinel"
-
-[[topic]]
-ask = "a name from Greek myth"
-bait = "Thor, Loki, Odin, Anubis, Osiris, Freya, Jupiter, Ra, Baldur, Thoth"
-[topic.kinds]
-"who is a god or goddess" = "Zeus, Poseidon, Hades, Athena, Apollo, Ares, Aphrodite, Hermes, Artemis, Hera, Dionysus, Persephone, Hephaestus, Demeter, Nike, Eros, Hecate, Hestia, Nemesis, Hypnos"
-"who is a hero, not a god" = "Achilles, Odysseus, Perseus, Theseus, Hector, Jason, Orpheus, Ajax, Atalanta, Bellerophon"
-"" = "Heracles, Medusa, Pandora, Icarus, Midas, Atlas, Prometheus, Narcissus, Sisyphus, Daedalus"
-
-[[topic]]
-ask = "an animal with horns or antlers"
-bait = "zebra, hippo, wild boar, walrus, llama, camel, alpaca, tapir, warthog, capybara"
-[topic.kinds]
-"" = "bull, goat, deer, ram, rhino, moose, buffalo, reindeer, antelope, mountain goat, water buffalo, bison, yak, gazelle, wildebeest, ibex, impala, oryx, kudu, muskox, chamois, eland, markhor, springbok, waterbuck, pronghorn, nyala, bongo, addax, dik-dik"
-
-[[topic]]
-ask = "a word for someone who uses magic"
-bait = "squire, blacksmith, jester, cooper, falconer, page, archer, minstrel, vassal, castellan"
-[topic.kinds]
-"" = "wizard, witch, mage, sorcerer, warlock, magician, druid, necromancer, enchanter, shaman, sorceress, conjurer, illusionist, alchemist, enchantress, summoner, spellcaster, oracle, seer, pyromancer, diviner, magus, geomancer, hexer, thaumaturge"
-
-[[topic]]
-ask = "a part of a castle"
-bait = "catapult, halberd, cuirass, galleon, trebuchet, doublet, gondola, chariot, caravel, igloo"
-[topic.kinds]
-"" = "tower, moat, drawbridge, dungeon, gate, wall, throne room, keep, great hall, courtyard, turret, battlements, chapel, gatehouse, portcullis, armoury, rampart, stables, arrow slit, bailey, parapet, murder hole, barbican, postern, garderobe, buttery, motte, machicolation"
+blurb = "Towers, minions and teammates who never ward."
 
 [[topic]]
 ask = "a word from three-lane arena games"
+also = "tower, turret, base, wave, minion wave, creep wave, map, river, bush, brush, assist, kill, death, build, item, gold, level, experience, dive, tower dive, objective, vision, rotation, flank, invade, pick, ban, buff, camp, monster, hero, skill shot, combo, stun, crowd control, burst, damage, assassin, mage, marksman, fighter, bruiser, spell, passive, auto attack, last pick, first blood, double kill, ace, siege, wave clear, scaling, late game, early game, laning, surrender, matchmaking, off-lane, mid, top, bot, fog of war, sustain, dash, blink, trade, all-in, bait, counter pick, meta, mechanics, core, barracks, pull, stack, denying, skirmish, wombo combo"
 bait = "offside, checkmate, touchdown, home run, pit stop, penalty kick, free throw, double fault, bullseye, triple jump"
 [topic.kinds]
 "" = "jungle, gank, lane, carry, support, tank, minion, ward, farm, ultimate, cooldown, mana, push, last hit, feed, roam, draft, creep, teamfight, snowball, poke, engage, split push, kite, peel, backdoor, freeze, zoning, juke, deny"
 
 [[topic]]
-ask = "a herb or spice"
-bait = "quinoa, spinach, couscous, kale, tofu, lentil, hummus, tapioca, polenta, barley"
-[topic.kinds]
-"" = "pepper, basil, mint, cinnamon, parsley, garlic powder, oregano, ginger, thyme, rosemary, paprika, sage, dill, cumin, turmeric, saffron, coriander, nutmeg, chives, cloves, bay leaf, cardamom, tarragon, star anise, fennel seed, sumac, marjoram, chervil, fenugreek, lovage"
-
-[[topic]]
 ask = "a status effect in games"
+also = "wet, chilled, frozen, asleep, stunned, frostbite, bleeding, burning, poisoned, confused, dazed, dizzy, cursed, rage, frenzy, enrage, hex, sap, drain, exhaustion, fatigue, hunger, thirst, wither, rot, plague, disease, infection, corrosion, corruption, madness, insanity, panic, terror, sick, nausea, drunk, crippled, immobile, entangle, web, tangled, grounded, airborne, levitation, knockdown, trip, stagger, shock, electrified, overheat, speed boost, strength, might, protect, reflect, barrier, stealth, regeneration, immunity, invulnerable, invincible, marked, exposed, doomed, zombie, stone, sleepwalking, silenced, suppressed, nearsight, disarmed, oil, radiation, hypothermia, toxic, venom, daze, love, infatuation, berserker, bless, blessed, courage, morale, armour break"
 bait = "respawn, checkpoint, loot box, minimap, hitbox, lobby, tutorial, patch notes, leaderboard, save slot"
 [topic.kinds]
 "" = "poison, stun, burn, freeze, slow, sleep, bleed, blind, silence, shield, haste, root, fear, confusion, charm, curse, invisible, paralysis, taunt, regen, knockback, berserk, snare, weaken, disarm, petrify, vulnerable, doom"
 
 [[topic]]
-ask = "a string instrument"
-bait = "oboe, flute, tambourine, bassoon, clarinet, bagpipes, marimba, ocarina, trombone, castanets"
+ask = "a monster from fantasy games"
+also = "zombie, skeleton, ghost, vampire, orc, giant, demon, devil, slime, mimic, lich, ghoul, wraith, spectre, phantom, wight, gargoyle, gorgon, medusa, dryad, nymph, elf, dwarf, dark elf, kobold, gnoll, hobgoblin, bugbear, giant spider, giant rat, dire wolf, warg, elemental, treant, ent, djinn, genie, succubus, incubus, hellhound, mummy, titan, behemoth, sea serpent, siren, cockatrice, drake, gremlin, pixie, sprite, brownie, bogeyman, wendigo, bigfoot, sasquatch, chupacabra, jackalope, oni, kappa, tengu, kitsune, nue, jiangshi, revenant, poltergeist, shade, shadow, doppelganger, changeling, homunculus, abomination, undead, giant dragonfly, wisp, will-o'-the-wisp, bone dragon, lizardman, fishman, ratman, giant scorpion, sandworm, wyrm, lindworm, amphisbaena, peryton, hag, boggart, ettin, cambion, dullahan, headless horseman, ooze, gelatinous cube, blob"
+bait = "narwhal, okapi, axolotl, pangolin, tapir, dugong, quokka, komodo dragon, aye-aye"
 [topic.kinds]
-"" = "guitar, violin, harp, cello, bass guitar, banjo, ukulele, viola, lute, mandolin, double bass, sitar, lyre, zither, balalaika, dulcimer, koto, oud, bouzouki, shamisen, erhu, hurdy-gurdy, kora, autoharp, theorbo, pipa, bandura"
+"that can fly" = "dragon, phoenix, griffin, pegasus, wyvern, thunderbird, hippogriff, roc, fairy, harpy"
+"that is part human" = "mermaid, centaur, minotaur, satyr, faun, naga, lamia, triton, sphinx"
+"" = "goblin, troll, unicorn, cyclops, ogre, werewolf, gnome, yeti, hydra, kraken, golem, cerberus, basilisk, leviathan, leprechaun, imp, banshee, chimera, manticore, selkie, kelpie"
 
 [[topic]]
-ask = "a bird of prey"
-bait = "heron, raven, crow, magpie, pelican, albatross, toucan, cuckoo, stork, cormorant, jackdaw"
+ask = "a weapon in a fantasy game"
+also = "staff, wand, knife, hammer, whip, scythe, katana, rapier, sabre, cutlass, greatsword, short sword, two-handed sword, battle axe, great axe, hatchet, trident, shuriken, throwing knife, dart, blowgun, blowpipe, slingshot, boomerang, chakram, kunai, nunchucks, sai, dirk, stiletto, machete, cleaver, sickle, maul, cudgel, mallet, war axe, war scythe, shield, magic wand, spellbook, orb, cannon, catapult, ballista, trebuchet, musket, pistol, flintlock, recurve bow, shortbow, arrow, throwing star, bolas, net, claw, claws, fist, brass knuckles, knuckles, pitchfork, estoc, zweihander, gladius, wakizashi, naginata, tomahawk, voulge, ranseur, bardiche, bec de corbin, lucerne hammer, bo staff, cane, sceptre, harpoon, chain, kris, khopesh, bastard sword, magic sword, runeblade"
+bait = "hauberk, chalice, greaves, sabaton, scabbard, doublet, tabard, tapestry, candelabra"
 [topic.kinds]
-"" = "eagle, hawk, falcon, owl, vulture, bald eagle, condor, kite, buzzard, osprey, golden eagle, barn owl, kestrel, snowy owl, harrier, red kite, sparrowhawk, goshawk, merlin, eagle owl, secretary bird, caracara, hobby, lammergeier"
+"that you swing" = "sword, mace, flail, scimitar, morning star, claymore, broadsword, falchion, axe, club, war hammer, halberd, longsword, quarterstaff, poleaxe, glaive, billhook"
+"that shoots or is thrown" = "bow, crossbow, longbow, javelin, sling, throwing axe"
+"" = "spear, dagger, lance, pike, partisan"
 
 [[topic]]
-ask = "a chess word"
-bait = "dartboard, joker, trump, puck, full house, domino, snooker, scrum, bullseye, deuce"
+ask = "a class in a fantasy game"
+also = "wizard, thief, fighter, tank, sorceress, witch, dark knight, black mage, white mage, red mage, blue mage, battle mage, fire mage, ice mage, archmage, elementalist, conjurer, enchanter, illusionist, pyromancer, cryomancer, geomancer, demon hunter, witch doctor, crusader, templar, guardian, defender, gladiator, duelist, swordsman, spearman, lancer, dragoon, samurai, ninja, pirate, gunslinger, musketeer, bowman, sniper, scout, trapper, tamer, dancer, minstrel, jester, tinkerer, blacksmith, artificer, warden, mystic, oracle, seer, prophet, sage, scholar, acolyte, bishop, inquisitor, reaper, shadow knight, blood mage, spellsword, swashbuckler, corsair, brawler, mercenary, champion, warlord, soldier, dragon knight, holy knight, valkyrie, amazon, viking, noble, squire, peasant, merchant, psion, shapeshifter, puppeteer, vampire, support, dps, runemaster, time mage"
+bait = "accountant, dentist, librarian, hairdresser, lifeguard, estate agent, barista, tax inspector, bus driver, optician"
 [topic.kinds]
-"" = "king, queen, pawn, checkmate, knight, rook, bishop, check, board, stalemate, castling, opening, gambit, draw, grandmaster, endgame, sacrifice, fork, pin, promotion, resign, blunder, en passant, skewer, tempo, middlegame, fianchetto, zugzwang"
+"" = "warrior, mage, archer, rogue, paladin, healer, assassin, hunter, priest, necromancer, druid, barbarian, monk, warlock, bard, knight, ranger, berserker, shaman, sorcerer, summoner, cleric, alchemist, death knight, witch hunter, engineer, spellblade, beastmaster"
+
+[[topic]]
+ask = "an excuse after a lost game"
+funny = true
+bait = "my own fault, I played badly, they played better, well deserved, I need practice, I made mistakes, no excuses, I misplayed, we lost fairly, I was the problem"
+[topic.kinds]
+"" = "lag, my teammates, high ping, bad matchmaking, the jungler, I was tired, second accounts, the patch, my mouse, server problems, the support, I was eating, my brother was playing, the cat did it, cold hands, broken hero, I was testing, the wrong skin, low battery, new keyboard, my mum called, the music was bad, the sun was out, my chair squeaked"
+
+[[topic]]
+ask = "something you read in game chat"
+funny = true
+bait = "dear sir or madam, yours sincerely, kind regards, please find attached, as per my last email, to whom it may concern, lovely weather today, see minutes attached, warm wishes, many happy returns"
+[topic.kinds]
+"" = "gg, ez, lol, noob, report, mid, afk, brb, wp, ff, omw, need heal, one sec, nice try, my bad, so bad, uninstall, lag, group up, no wards, gl hf, who asked, jungle diff, delete the game, mum gg, sorry wrong chat"
+
+[[topic]]
+ask = "something you buy in an in-game shop"
+also = "weapon, axe, spear, dagger, knife, staff, wand, gun, helmet, gloves, gauntlets, belt, cloak, cape, robe, necklace, hat, clothes, outfit, costume, mana potion, stamina potion, potion, elixir, food, bread, meat, apple, water, bandage, medkit, bomb, grenade, arrows, bullets, scope, torch, rope, key, lockpick, tent, saddle, horse, pickaxe, shovel, fishing rod, seeds, bait, tools, book, spellbook, rune, gem, crystal, gems, coins, battle pass, season pass, loot box, card pack, character, hero, emotes, spray, sticker, weapon skin, camo, charm, title, banner, extra life, continue, revive, speed boost, double XP, teleport scroll, house, furniture, car, upgrade, ability, talisman, backpack, inventory slot, repair kit, whetstone, ingredients, compass, wood, stone, iron"
+bait = "toilet paper, a mortgage, bus ticket, postage stamps, garden hose, washing powder, cough syrup, printer ink"
+[topic.kinds]
+"" = "health potion, sword, armour, boots, skin, shield, ward, mount, ammo, ring, map, amulet, scroll, bag, emote, XP boost, pet, dye, magic wand, loot key, bow, antidote, name change, horse armour, fireworks, crafting recipe, lucky charm, silly hat"
+
+[[topic]]
+ask = "a role in a team game"
+also = "top, mid, bot, jungle, bottom laner, bot laner, attack damage carry, mage, fighter, damage dealer, dps, medic, attacker, defender, goalkeeper, striker, midfielder, leader, in-game leader, commander, rifler, breacher, trapper, builder, pilot, driver, gunner, spy, impostor, crewmate, detective, seeker, hider, runner, hunter, playmaker, main tank, off healer, main healer, hard support, off-laner, ganker, farmer, warder, splitter, split pusher, defuser, bomb carrier, spotter, point man, rusher, camper, baiter, grenadier, demolition, hacker, trap setter, crowd controller, melee, ranged, pocket healer, objective player, coach"
+bait = "wedding planner, bus driver, dog walker, pastry chef, ticket inspector, florist, gardener, locksmith, weather presenter, chimney sweep"
+[topic.kinds]
+"" = "support, tank, carry, healer, jungler, sniper, captain, mid laner, top laner, marksman, assassin, bruiser, flanker, scout, initiator, entry fragger, lurker, shot caller, roamer, anchor, off-tank, peeler, pusher, engineer, frontliner, second support"
+
+[[topic]]
+ask = "a stat in a role-playing game"
+also = "power, attack, attack power, defense, magic, magic power, magic defence, spell power, speech, constitution, willpower, spirit, energy, focus, max health, hit points, HP, MP, XP, experience, level, critical hit, critical damage, critical rate, dodge, dodge chance, block, parry, hit chance, armor, armour penetration, fire resistance, cold resistance, poison resistance, resistance, health regen, mana regen, regeneration, cooldown reduction, haste, range, damage, damage per second, reputation, karma, honour, fame, hunger, thirst, sanity, stealth, persuasion, lockpicking, crafting, cooking, toughness, initiative, reflexes, body, mind, appeal, beauty, courage, morale, weight, carrying capacity, gold find, magic find, penetration, healing power, threat, tenacity, resolve, resilience, technique, skill, knowledge, arcane"
+bait = "blood type, shoe size, credit score, postcode, star sign, salary, phone number, tyre pressure, dress size, bus route"
+[topic.kinds]
+"" = "strength, health, mana, speed, defence, attack damage, stamina, luck, intelligence, agility, armour, critical chance, charisma, dexterity, wisdom, endurance, vitality, magic resistance, attack speed, accuracy, evasion, lifesteal, movement speed, perception, faith, carry weight, block chance, poise"
+
+[[topic]]
+ask = "something you find in a dungeon"
+also = "monster, chest, gold, coins, loot, door, locked door, wall, stairs, ladder, cell, cage, prisoner, bones, skull, corpse, zombie, ghost, spider, giant spider, orc, dragon, troll, ogre, minotaur, snake, worm, vampire, demon, cultist, wizard, necromancer, bandit, guard, adventurer, blood, water, puddle, pit, hole, bridge, tunnel, corridor, secret passage, tile, trapdoor, arrow trap, boulder, dart trap, saw, fire, candle, campfire, brazier, cobweb, dust, mould, moss, rubble, statue, gargoyle, tomb, sarcophagus, crypt, shrine, book, scroll, spellbook, rune, puzzle, riddle, switch, button, portal, teleporter, sword, shield, armour, weapon, ring, amulet, gem, crystal, artefact, relic, crate, pot, vase, urn, well, throne, throne room, library, armoury, torture chamber, rack, shackles, iron maiden, final boss, mini boss, darkness, food, meat, bread, health potion, compass"
+bait = "ironing board, bus stop, photocopier, escalator, trampoline, hot tub, car park, reception desk, coffee table book"
+[topic.kinds]
+"" = "treasure chest, skeleton, boss, trap, torch, key, spikes, rat, spider web, goblin, secret door, bats, slime, mimic, lever, chains, coffin, potion, lava, prison cell, pressure plate, altar, map, barrel, mushrooms, save point, cursed idol, wandering merchant"
+
+[[topic]]
+ask = "a word from patch notes"
+bait = "sunrise, tablespoon, preheat, amen, knitting, cloudy, stanza, chorus, dressing gown, once upon a time"
+[topic.kinds]
+"" = "nerf, buff, bug fix, balance, rework, hotfix, damage, cooldown, removed, fixed, increased, reduced, new skin, improved, adjusted, exploit, matchmaking, event, base stats, performance, known issues, season, tooltip, rollback, compensation, quality of life, visual clarity, placeholder"
+
+[[topic]]
+ask = "something a teammate does that loses the game"
+funny = true
+bait = "wards the river, says well done, heals you, defends the tower, groups up, calls missing, saves your life, brings good vibes, follows the plan, buys the right items"
+[topic.kinds]
+"" = "feeds, goes afk, steals kills, rage quits, flames, chases kills, never wards, ignores pings, tower dives, spams pings, farms all game, steals the buff, buys wrong items, types all game, blames support, votes surrender, tries a new hero, walks into fog, splits alone, eats soup, answers the phone, fights at level one"
+
+[[topic]]
+ask = "an ability in a fantasy game"
+also = "fire, ice, lightning, thunder, healing, stealth, dash, charge, leap, jump, dodge roll, dodge, parry, block, stun, slow, root, silence, fear, taunt, roar, shout, battle cry, rage, berserk, backstab, sneak attack, double strike, power strike, cleave, bash, shield bash, slash, spin attack, throw, arrow rain, multishot, piercing shot, snipe, trap, turret, summon wolf, summon skeleton, raise dead, revive, regeneration, cleanse, dispel, barrier, reflect, ice wall, fire wall, ice storm, blizzard, firestorm, flamethrower, dragon breath, acid splash, entangle, tsunami, wave, sandstorm, gust, levitate, fly, flight, telekinesis, shapeshift, clone, illusion, sleep, charm, possess, hex, blood ritual, soul steal, life steal, mana burn, haste, speed boost, time warp, rewind, grappling hook, hook, pull, push, knock back, poison, burn, bless, holy shield, divine shield, smoke bomb, night vision, detect magic, unlock"
+bait = "parallel parking, crochet, karaoke, small talk, public speaking, gift wrapping, speed reading, bookkeeping, hedge trimming, flower arranging"
+[topic.kinds]
+"" = "fireball, heal, teleport, invisibility, lightning bolt, shield, summon, freeze, meteor, resurrection, poison cloud, whirlwind, curse, earthquake, chain lightning, mind control, blink, drain life, black hole, tornado, polymorph, time stop, smite, stone skin, shadow step, gravity well, holy light"
+
+[[topic]]
+ask = "a reason to ban a hero"
+funny = true
+bait = "nobody plays it, it is weak, it helps us, I want to face it, it never wins, we counter it, it loses every lane, easy to kill, free points for us, it was removed"
+[topic.kinds]
+"" = "too strong, too annoying, counters me, their best player, I hate it, one-shots me, heals too much, too many stuns, unkillable, it goes invisible, new release, long range, too fast, snowballs, I lost to it, boring to face, splits all game, my brother plays it, it is bugged, loud voice lines, bad memories, an ugly hat"
+
+[[topic]]
+ask = "a place on a three-lane map"
+also = "lane, tier one tower, outer tower, enemy base, home base, core, spawn, minion path, wall, bridge, boss pit, buff camp, wolf camp, enemy jungle, crossroads, entrance, cliff, low ground, middle, top, bot, bottom, mid, rune spot, shrine, outpost, healing well, throne, turret, river bush, lane bush, jungle entrance, corner, wall gap, forest, stairs, objective, spawn platform, watchtower"
+bait = "penalty box, goal line, pit lane, batting cage, home plate, bunker shot, corner flag, centre court, finish line, starting grid"
+[topic.kinds]
+"" = "mid lane, jungle, river, base, top lane, bottom lane, tower, bush, fountain, shop, monster pit, side lane, camp, inner tower, high ground, ward spot, barracks, blind corner, choke point, back door, ramp, brush wall, alcove, lane gate"
+
+[[topic]]
+ask = "a person at an esports event"
+bait = "lifeguard, ball boy, goalkeeper, caddie, jockey, ski instructor, pit crew, line judge, lumberjack, beekeeper"
+[topic.kinds]
+"" = "player, caster, fan, coach, referee, host, analyst, security guard, team manager, cosplayer, camera operator, sponsor, observer, photographer, substitute, stagehand, interpreter, journalist, make-up artist, DJ, producer, sound engineer, statistician, sports psychologist, caterer"
+
+[[topic]]
+ask = "something that heals or protects in a fantasy game"
+bait = "poison dart, bear trap, cursed blade, acid pool, spike pit, bleeding wound, lava bath, plague cloud, weakness hex, rusty nail"
+[topic.kinds]
+"" = "health potion, shield, armour, healer, helmet, bandage, holy light, herbs, magic barrier, food, campfire, fairy, blessing, chain mail, amulet, resting at an inn, stone skin, healing fountain, antidote, elixir, guardian spirit, warding rune, enchanted cloak, phoenix feather, buckler"
+
+[[topic]]
+ask = "an animal to ride in a fantasy game"
+also = "griffon, hippogriff, giant owl, giant wasp, giant bee, giant crow, raven, giant beetle, donkey, mule, pony, zebra, deer, stag, moose, reindeer, bison, buffalo, bull, cow, ox, yak, llama, alpaca, sheep, pig, warthog, panther, leopard, cheetah, jaguar, big cat, sabretooth, hyena, fox, giant fox, dog, giant dog, cat, giant rat, rabbit, giant rabbit, gorilla, ape, kangaroo, giraffe, hippo, crocodile, alligator, snake, giant snake, raptor, dinosaur, T-rex, triceratops, chicken, giant chicken, dolphin, whale, shark, seahorse, manta ray, scorpion, giant scorpion, giant ant, nightmare horse, polar bear, panda, dire wolf, tortoise, salamander, gecko, chameleon, toad, sloth, walrus, penguin, swan, goose, dodo, emu"
+bait = "bicycle, shopping trolley, skateboard, lawn mower, escalator, roller skates, office chair, tram, canoe, pogo stick"
+[topic.kinds]
+"that can fly" = "dragon, griffin, pegasus, giant eagle, giant bat, phoenix, wyvern, giant moth"
+"" = "horse, wolf, unicorn, bear, tiger, lion, elephant, camel, ram, boar, giant spider, elk, lizard, ostrich, rhino, mammoth, turtle, giant frog, crab, goat, giant snail"
+
+# Two sides without a right one. `lean` is our guess of how many of 100 players take side a.
+
+[[take]]
+ask = "Which do you give up?"
+a = "wards"
+b = "your only escape spell"
+lean = 45
+
+[[take]]
+ask = "Your last player alive is"
+a = "the support with a stick"
+b = "the carry with no idea"
+lean = 40
+
+[[take]]
+ask = "Pick a teammate"
+a = "silent but good"
+b = "funny but terrible"
+lean = 58
+
+[[take]]
+ask = "What hurts more?"
+a = "losing by one hit"
+b = "your friend saying 'unlucky'"
+lean = 62
+
+[[take]]
+ask = "You get one buff in real life"
+a = "double speed"
+b = "double gold"
+lean = 25
+
+[[take]]
+ask = "Which animal guards your lane?"
+a = "an angry goose"
+b = "a sleepy dragon"
+lean = 48
+
+[[take]]
+ask = "Worst way to lose"
+a = "a forty-minute comeback"
+b = "a surrender at ten minutes"
+lean = 66
+
+[[take]]
+ask = "Your hero title is"
+a = "the Late"
+b = "the Slightly Confused"
+lean = 42
+
+[[take]]
+ask = "Who gets the blame?"
+a = "the jungler"
+b = "the patch"
+lean = 74
+
+[[take]]
+ask = "Pick a super-power"
+a = "always first pick"
+b = "never lag again"
+lean = 28
+
+[[take]]
+ask = "You may mute one"
+a = "the pinger"
+b = "the singer"
+lean = 68
+
+[[take]]
+ask = "Which boss would you adopt?"
+a = "the lonely lich"
+b = "the needy hydra"
+lean = 52
+
+[[take]]
+ask = "Low health, a wolf in the bush, you"
+a = "run to the tower"
+b = "hide behind the healer"
+lean = 55
+
+[[take]]
+ask = "The small fluffy one in your lane is"
+a = "harmless"
+b = "a trap with ears"
+lean = 30

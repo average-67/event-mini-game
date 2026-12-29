@@ -3,8 +3,9 @@ code can check ("starts with S", "that can fly"), so no question can have a wron
 
 import tomllib
 from collections import defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from difflib import get_close_matches
 from functools import cache
 from itertools import combinations, pairwise
 from pathlib import Path
@@ -18,6 +19,11 @@ VOWELS = "AEIOU"
 COMMON = "AEIORSTN"
 SHORT = 6  # up to here a length rule asks for short answers, above it for long ones
 LEVELS = 6
+PLAIN = ("words", "start")  # the only rules for a funny topic: nobody counts letters in a joke
+CLOSE = 0.84  # how alike a typed word and an answer must be to count as a typo
+NO_TYPO = 5  # shorter words are too close to each other: "fog" is not "frog"
+ALSO = 0.25  # how well known an answer of the wider list is, until players show it
+ARTICLES = ("the ", "a ", "an ", "my ")
 
 
 @dataclass(frozen=True)
@@ -29,6 +35,15 @@ class Question:
     level: int  # 1 is the easiest, LEVELS the hardest
     valid: tuple[str, ...]  # the most obvious answer first
     bait: tuple[str, ...]
+    typed: tuple[str, ...]  # what counts when it is typed; empty: the lists are too short for it
+
+
+@dataclass(frozen=True)
+class Take:
+    ask: str
+    a: str
+    b: str
+    lean: int  # our guess of how many of 100 players take a
 
 
 @dataclass(frozen=True)
@@ -38,9 +53,9 @@ class World:
     genre: str
     blurb: str
     questions: tuple[Question, ...]
-    fame: dict[
-        tuple[str, str], float
-    ]  # (topic, answer): 1 is the first answer people say, 0 the last
+    takes: tuple[Take, ...]
+    # by topic, then answer: 1 is the first answer people say, 0 the last
+    fame: dict[str, dict[str, float]]
 
 
 def _split(text: str) -> list[str]:
@@ -49,6 +64,40 @@ def _split(text: str) -> list[str]:
 
 def letters(answer: str) -> str:
     return "".join(c for c in answer.upper() if c.isalnum())
+
+
+def _key(text: str) -> str:
+    text = text.lower().strip()
+    for article in ARTICLES:
+        text = text.removeprefix(article)
+    key = letters(text)
+    return key[:-1] if len(key) > NO_TYPO and key.endswith("S") else key
+
+
+type Index = dict[str, list[str]]
+
+
+@cache
+def _index(world: str, topic: str) -> tuple[Index, Index]:
+    """The answers of a topic by their exact letters and by their loose key."""
+    exact: Index = defaultdict(list)
+    loose: Index = defaultdict(list)
+    for answer in worlds()[world].fame[topic]:
+        exact[letters(answer)].append(answer)
+        loose[_key(answer)].append(answer)
+    return dict(exact), dict(loose)
+
+
+def match(world: str, topic: str, text: str, valid: Sequence[str] = ()) -> str | None:
+    """The answer a player means: case, spaces, a plural and one typo do not matter. If two
+    answers are that close, the exact spelling wins, then the `valid` one."""
+    exact, loose = _index(world, topic)
+    typed = _key(text)
+    found = exact.get(letters(text)) or loose.get(typed)
+    if not found and len(typed) >= NO_TYPO:
+        near = get_close_matches(typed, [k for k in loose if len(k) >= NO_TYPO], 1, CLOSE)
+        found = loose[near[0]] if near else None
+    return next((a for a in found if a in valid), found[0]) if found else None
 
 
 def _size(answer: str) -> int:
@@ -114,12 +163,25 @@ def _questions(world: str, topic: dict, rules: list[Rule]) -> list[Question]:
         (k, kinds[k], [x for o in named if o != k for x in kinds[o]] + bait, 2) for k in named
     ]
 
+    funny, also = topic.get("funny", False), _split(topic["also"]) if "also" in topic else []
     found = []
     for kind, answers, wrong, level in pools:
         found.append(
-            Question(world, ask, "open", _join(ask, kind), level, tuple(answers), tuple(wrong))
+            Question(
+                world,
+                ask,
+                "open",
+                _join(ask, kind),
+                level,
+                tuple(answers),
+                tuple(wrong),
+                # nobody said which part of the topic the wider list belongs to
+                (*answers, *also) if also and not kind else (),
+            )
         )
         for family, words, hard, ok in rules:
+            if funny and family not in PLAIN:
+                continue
             valid = [a for a in answers if ok(a)]
             # the same topic, but the rule is broken: these catch who does not read to the end
             broken = [a for a in answers if not ok(a)]
@@ -127,7 +189,16 @@ def _questions(world: str, topic: dict, rules: list[Rule]) -> list[Question]:
                 text = _join(ask, kind, words)
                 hardness = min(LEVELS, hard + bool(kind))
                 found.append(
-                    Question(world, ask, family, text, hardness, tuple(valid), tuple(broken))
+                    Question(
+                        world,
+                        ask,
+                        family,
+                        text,
+                        hardness,
+                        tuple(valid),
+                        tuple(broken),
+                        (*valid, *filter(ok, also)) if also and not kind else (),
+                    )
                 )
     return [q for q in found if len(q.valid) >= MIN_VALID and len(q.bait) >= MIN_BAIT]
 
@@ -138,15 +209,18 @@ def worlds() -> dict[str, World]:
     loaded = {}
     for name in ORDER:
         raw = tomllib.loads((WORLDS / f"{name}.toml").read_text(encoding="utf-8"))
-        fame: dict[tuple[str, str], float] = {}
+        fame: dict[str, dict[str, float]] = defaultdict(dict)
         questions = []
         for topic in raw["topic"]:
             for answers in map(_split, topic["kinds"].values()):
                 last = max(len(answers) - 1, 1)
-                fame |= {(topic["ask"], a): 1 - i / last for i, a in enumerate(answers)}
+                fame[topic["ask"]] |= {a: 1 - i / last for i, a in enumerate(answers)}
+            if "also" in topic:
+                fame[topic["ask"]] |= dict.fromkeys(_split(topic["also"]), ALSO)
             questions += _questions(name, topic, rules)
         about = raw["name"], raw["genre"], raw["blurb"]
-        loaded[name] = World(name, *about, tuple(questions), fame)
+        takes = tuple(Take(**take) for take in raw["take"])
+        loaded[name] = World(name, *about, tuple(questions), takes, dict(fame))
     return loaded
 
 

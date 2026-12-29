@@ -1,90 +1,223 @@
+# Answers go from the one everybody says first to the one almost nobody thinks of.
+# `kinds` are parts of the topic that never overlap; "" holds the rest, "=" replaces the words of the
+# topic instead of following them. `bait` looks right, or silly, and does not fit. `funny` topics have no
+# complete list, so nobody has to type an answer to them.
 name = "Breach House"
 genre = "Siege and destroy"
-blurb = "Every wall is a door if you try."
-
-[[topic]]
-ask = "a tool from a toolbox"
-bait = "plywood, grout, hinge, gasket, varnish, dowel, putty, rivet, plaster, washer, bracket"
-[topic.kinds]
-"" = "hammer, screwdriver, saw, drill, wrench, pliers, tape measure, axe, crowbar, sledgehammer, chisel, spirit level, hacksaw, file, mallet, allen key, nail gun, bolt cutter, sander, jigsaw, utility knife, blowtorch, angle grinder, pipe wrench, socket wrench, plane, awl, plumb bob, adze"
-
-[[topic]]
-ask = "a room in a house"
-bait = "chimney, doormat, bannister, gutter, driveway, skylight, letterbox, lawn, doorbell, radiator, fence"
-[topic.kinds]
-"" = "kitchen, bedroom, bathroom, living room, garage, basement, attic, dining room, office, hallway, laundry room, closet, guest room, cellar, pantry, gym, library, playroom, study, nursery, game room, home cinema, utility room, conservatory, den, wine cellar, boiler room, mudroom, sauna, parlour, larder, vestibule, scullery"
-
-[[topic]]
-ask = "a piece of furniture"
-bait = "curtain, kettle, toaster, carpet, doorknob, chandelier, radiator, wallpaper, pillow, vase, bathtub"
-[topic.kinds]
-"" = "chair, table, bed, sofa, desk, wardrobe, bookshelf, stool, armchair, coffee table, cupboard, dresser, bench, nightstand, bunk bed, chest of drawers, rocking chair, bean bag, filing cabinet, recliner, footstool, futon, sideboard, ottoman, loveseat, hat stand, bureau, chaise longue, armoire, pouffe, credenza"
-
-[[topic]]
-ask = "a building material"
-bait = "velvet, tissue paper, silk, wax, denim, candy floss, linen, parchment, butter, cashmere"
-[topic.kinds]
-"" = "brick, wood, concrete, steel, glass, stone, cement, marble, plaster, clay, sand, iron, drywall, tiles, plywood, granite, bamboo, insulation, gravel, slate, copper, asphalt, mortar, thatch, terracotta, limestone, fibreglass, breeze block, rebar, adobe"
-
-[[topic]]
-ask = "a fabric"
-bait = "parchment, enamel, rattan, plywood, ceramic, resin, grout, cardboard, foil, marzipan, porcelain"
-[topic.kinds]
-"" = "cotton, silk, wool, denim, polyester, velvet, linen, nylon, satin, lace, fleece, cashmere, canvas, spandex, felt, corduroy, flannel, tweed, jersey, chiffon, hessian, viscose, tulle, mohair, muslin, taffeta, organza, poplin, damask"
-
-[[topic]]
-ask = "a kitchen utensil"
-bait = "apron, freezer, tap, napkin, oven, dishwasher, tablecloth, fridge magnet, bin, worktop, placemat"
-[topic.kinds]
-"" = "spoon, knife, fork, spatula, whisk, ladle, peeler, grater, tongs, rolling pin, can opener, chopsticks, colander, sieve, masher, pizza cutter, corkscrew, garlic press, ice cream scoop, measuring cup, nutcracker, slotted spoon, pastry brush, zester, melon baller, apple corer, egg slicer, mandoline, honey dipper"
-
-[[topic]]
-ask = "an insect"
-bait = "spider, scorpion, tick, centipede, worm, snail, millipede, slug, woodlouse, tarantula, leech, mite"
-[topic.kinds]
-"" = "ant, bee, fly, butterfly, mosquito, beetle, wasp, ladybird, grasshopper, moth, dragonfly, cockroach, cricket, flea, termite, hornet, praying mantis, firefly, bedbug, locust, stick insect, louse, cicada, earwig, gnat, stag beetle, midge, aphid, weevil, silverfish, mayfly, lacewing, katydid"
-
-[[topic]]
-ask = "a machine you plug in at home"
-bait = "candle, sofa, bucket, ladder, sponge, curtain, dustpan, bookshelf, washboard, clothes peg, plunger"
-[topic.kinds]
-"" = "fridge, TV, microwave, washing machine, toaster, oven, kettle, dishwasher, vacuum cleaner, computer, hairdryer, blender, iron, freezer, fan, coffee machine, tumble dryer, air fryer, heater, mixer, games console, rice cooker, router, food processor, slow cooker, sewing machine, juicer, waffle maker, dehumidifier, bread maker, trouser press"
-
-[[topic]]
-ask = "something that keeps intruders out"
-bait = "doormat, hammock, lampshade, bird bath, coat hanger, welcome sign, trampoline, open window, flower pot, garden gnome"
-[topic.kinds]
-"" = "lock, alarm, guard dog, camera, fence, padlock, wall, security guard, barbed wire, motion sensor, electric fence, deadbolt, keypad, moat, safe door, laser grid, steel shutters, door chain, fingerprint scanner, card reader, tripwire, iron bars, barricade, spike strip, turnstile, portcullis"
-
-[[topic]]
-ask = "a shape"
-bait = "diagonal, radius, vertex, axis, tangent, hypotenuse, perimeter, equator, circumference, fraction"
-[topic.kinds]
-"=a flat shape" = "circle, square, triangle, rectangle, star, hexagon, oval, pentagon, octagon, rhombus, trapezium, parallelogram, semicircle, crescent, heptagon, ellipse, kite, decagon, nonagon"
-"=a 3D shape" = "cube, sphere, pyramid, cylinder, cone, cuboid, prism, torus, tetrahedron, octahedron, dodecahedron, icosahedron"
-
-[[topic]]
-ask = "something you wear"
-bait = "suitcase, mattress, bath mat, pillowcase, hammock, duvet, curtain, tablecloth, tent, carpet"
-[topic.kinds]
-"on your feet" = "shoes, socks, boots, trainers, sandals, slippers, flip-flops, high heels, loafers, clogs, moccasins, brogues, galoshes"
-"on your head" = "hat, beanie, cap, helmet, headband, beret, balaclava, bandana, earmuffs, wig"
-"" = "shirt, jeans, jacket, dress, hoodie, coat, skirt, sweater, gloves, shorts, scarf, tie, suit, leggings, pyjamas, cardigan, waistcoat, poncho, dungarees, kimono, kilt, sarong, culottes, cummerbund, jodhpurs"
-
-[[topic]]
-ask = "a noise word"
-bait = "glow, wobble, sparkle, melt, stretch, lurk, dangle, blink, shiver, fade, twirl"
-[topic.kinds]
-"" = "bang, boom, pop, crash, click, buzz, beep, splash, knock, crack, thud, whoosh, ring, squeak, creak, hiss, sizzle, rattle, clang, thump, screech, crunch, clink, fizz, rustle, clatter, twang, plop, gurgle, whirr"
+blurb = "Bases, bugs and the people who make games."
 
 [[topic]]
 ask = "a word from programming"
+also = "code, coding, program, computer, script, server, client, database, data, API, app, software, terminal, console, command, keyboard, editor, IDE, git, merge, branch, push, pull, pull request, merge conflict, repository, deploy, build, test, unit test, crash, error, stack trace, log, print, hello world, debug, debugging, patch, version, release, comment, documentation, README, package, module, import, dependency, parameter, argument, return, constant, type, char, float, double, byte, bit, binary, hexadecimal, decimal, number, true, false, operator, assignment, comparison, condition, conditional, else, switch, case, for loop, while loop, infinite loop, iterator, break, continue, try, catch, throw, async, await, promise, callback, thread, process, lock, deadlock, race condition, memory, memory leak, heap, garbage collector, cache, index, list, dictionary, map, set, tree, binary tree, graph, node, linked list, tuple, enum, struct, interface, inheritance, polymorphism, encapsulation, abstraction, constructor, instance, property, field, private, public, static, global, scope, lambda, functional, object-oriented, regex, regular expression, semicolon, bracket, brackets, indentation, tab, space, whitespace, syntax error, null pointer, segmentation fault, overflow, off-by-one, buffer, socket, port, request, response, JSON, XML, HTML, CSS, SQL, Python, Java, JavaScript, TypeScript, Rust, Go, Ruby, PHP, Kotlin, Swift, C, assembly, bash, frontend, backend, full stack, agile, sprint, scrum, technical debt, legacy code, spaghetti code, rubber duck, generics, template, decorator, macro, parser, lexer, interpreter, bytecode, runtime, virtual machine, container, Docker, Linux, kernel, endpoint, webhook, token, encryption, hash, sort, search, bubble sort, quicksort, pseudocode, flowchart, singleton, factory, middleware, assert, snippet"
 bait = "sonnet, gerund, carburettor, metronome, adverb, limerick, gearstick, cutlery, piston, casserole, trombone"
 [topic.kinds]
 "" = "bug, loop, function, variable, array, string, class, object, algorithm, boolean, compiler, syntax, debugger, integer, method, null, commit, if statement, recursion, library, pointer, framework, exception, stack, queue, breakpoint, refactor, hash map, linter, closure, mutex, monad"
 
 [[topic]]
-ask = "a vegetable"
-bait = "mango, lychee, apricot, guava, fig, papaya, quince, kumquat, tangerine, plum, nectarine"
+ask = "something that keeps attackers out of a base"
+also = "fence, walls, stone wall, brick wall, wooden wall, gates, iron gate, metal door, locked door, lock, padlock, portcullis, bars, window bars, shutters, ditch, trench, pit, spike pit, pit trap, bear trap, spike trap, trapdoor, mines, minefield, bombs, explosives, machine gun, sniper, snipers, soldiers, army, knights, patrol, sentry, sentry gun, watchtower, tower, guard tower, searchlight, alarm, alarm system, sensors, motion sensor, camera, security camera, robots, drones, dogs, dog, dragon, bear, sharks, snakes, spiders, monster, troll, wizard, magic barrier, magic shield, curse, bunker, castle, blockade, roadblock, barrier, concrete blocks, planks, furniture, sofa against the door, bookcase, barrels, boulders, rocks, thorns, hedge, bushes, lava, water, river, fire, fire wall, flamethrower, acid, poison gas, gas, tear gas, smoke, oil, hot oil, tar, glue, caltrops, tank, tanks, missiles, catapult, ballista, arrows, archer, keypad, password, code lock, fingerprint lock, chain, chains, energy shield, laser, lasers, electric door, jammer, checkpoint, bouncer, warning sign, beware of the dog sign, geese, bees, scarecrow, zombies, ramparts, battlements, palisade, crenellations, steel door, vault door, turrets, trip mine, deployable shield, net"
+bait = "welcome mat, red carpet, open window, spare key, free wifi, buffet, balloon arch, party invitation, garden gnome, directions sign"
 [topic.kinds]
-"" = "carrot, potato, broccoli, onion, lettuce, cabbage, spinach, cauliflower, peas, celery, garlic, beetroot, radish, sweet potato, kale, leek, asparagus, brussels sprout, turnip, parsnip, artichoke, rocket, fennel, swede, pak choi, chicory, cassava, celeriac, kohlrabi, daikon, salsify"
+"" = "wall, door, turret, barbed wire, guards, trap, gate, moat, landmines, shield, barricade, cameras, reinforced wall, electric fence, spikes, guard dog, cannon, drawbridge, tripwire, force field, laser grid, archers, sandbags, boiling oil, boarded window, crocodiles, steel shutters, grumpy ogre"
+
+[[topic]]
+ask = "a way into an enemy base"
+also = "door, gate, main gate, main entrance, side door, garage, garage door, skylight, balcony, basement, trapdoor, hatch, fire escape, stairs, lift, lift shaft, elevator shaft, air duct, ventilation, pipe, drain, drainpipe, underground tunnel, secret tunnel, secret passage, secret entrance, cave, digging, digging a tunnel, hole in the wall, hole in the fence, cutting the fence, jumping the fence, climbing, climbing a tree, zip line, rappelling, abseiling, jumping, jetpack, wingsuit, glider, plane, drone, catapult, cannon, truck, car, ramming with a car, delivery van, hiding in a truck, hiding in a box, cardboard box, laundry cart, train, boat, submarine, swimming, moat, bridge, drawbridge, siege tower, siege ladder, trebuchet, bulldozer, wrecking ball, drill, bomb, dynamite, C4, grenade, rocket launcher, hammer, axe, crowbar, chainsaw, blowtorch, acid, key, stolen key, key card, password, stolen code, fake ID, stolen uniform, uniform, costume, pretending to be a guard, pretending to deliver pizza, invitation, surrender, being captured, sneaking, stealth, invisibility, invisibility cloak, smoke, distraction, throwing a coin, spy, double agent, traitor, hostage, kidnapping a guard, knocking, asking nicely, doorbell, magic, spell, portal, ghost form, shapeshifting, shrinking, power cut, hacking the door, turning off the alarm, brute force, kicking the door, shooting the lock, wall jump, grapple, letterbox, cat flap, rope ladder, trojan horse, window breach, roof hatch, helicopter drop"
+bait = "strongly worded letter, loyalty card, waiting list, a survey, a yoga class, deep breath, postcard, horoscope, raffle ticket"
+[topic.kinds]
+"" = "front door, window, roof, tunnel, back door, explosives, ladder, vent, rope, breach charge, sledgehammer, battering ram, sewer, disguise, grappling hook, parachute, lock pick, hacking, helicopter, stolen key card, wooden horse, cellar, teleport, tank, chimney, climbing the wall, bribing a guard"
+
+[[topic]]
+ask = "a glitch you meet in a video game"
+funny = true
+bait = "ladybird, wasp, moth, grasshopper, beetle, earwig, cricket, mosquito, cockroach, dragonfly"
+[topic.kinds]
+"" = "falling through floor, crash, stuck in a wall, lag, missing texture, invisible wall, lost save, T-pose, infinite loading, no sound, flying car, floating enemy, black screen, broken quest, item duplication, sliding body, stretched face, horse on a roof, talking to a wall, wrong subtitles, negative gold, endless fall, two heads, door to nowhere, exploding physics"
+
+[[topic]]
+ask = "something you do in a farming game"
+bait = "defuse a bomb, call an airstrike, rob a bank, hijack a tank, throw a flashbang, snipe a guard, plant C4, reload a rifle, steal a jet"
+[topic.kinds]
+"" = "plant seeds, water crops, harvest, feed chickens, milk cows, fish, chop wood, sell vegetables, collect eggs, pull weeds, build a barn, drive a tractor, cook, shear sheep, pet the dog, upgrade the house, marry a villager, give gifts, catch bugs, make cheese, ride a horse, pick mushrooms, make jam, go to a festival, go mining, place a scarecrow, name a cow, sleep at 2 a.m."
+
+[[topic]]
+ask = "a villager you meet in a role-playing game"
+also = "shopkeeper, shop owner, trader, weapon seller, armourer, weaponsmith, potion seller, potion maker, tailor, weaver, seamstress, carpenter, woodcutter, lumberjack, miner, mason, builder, potter, cook, chef, butcher, barmaid, bartender, waitress, brewer, tavern owner, farmer's wife, shepherd, milkmaid, beekeeper, gardener, stable boy, horse trainer, fishmonger, sailor, captain, pirate, soldier, knight, captain of the guard, guard captain, archer, warrior, retired adventurer, adventurer, mercenary, bandit, pickpocket, assassin, spy, prisoner, criminal, village elder, elder, chief, village chief, queen, prince, princess, lord, noble, nobleman, lady, duke, duchess, advisor, monk, nun, bishop, druid, witch, sorcerer, mage, wise man, wise woman, sage, prophet, hermit, scholar, librarian, teacher, student, old woman, grandma, grandfather, widow, orphan, boy, girl, little girl, lost child, twins, baby, father, mother, brother, sister, farmer's daughter, blacksmith's daughter, messenger, postman, town crier, travelling merchant, wandering merchant, peddler, collector, treasure hunter, gambler, card player, musician, minstrel, dancer, jester, clown, artist, painter, poet, storyteller, actor, doctor, nurse, apothecary, gravekeeper, undertaker, ghost, elf, dwarf, gnome, goblin, cat lady, rival, companion, love interest, boatman, lighthouse keeper, banker, tax collector, crazy old man, refugee, peasant, servant, maid, butler, cobbler, shoemaker, leatherworker, tanner, jeweller, map seller, mapmaker, cartographer, inn owner, animal seller, pet seller, chimney sweep, midwife, barber, executioner, arrow maker, fletcher, miller's son"
+bait = "software engineer, flight attendant, podcast host, estate agent, astronaut, DJ, train driver, lift engineer, parking attendant, call centre agent"
+[topic.kinds]
+"" = "blacksmith, merchant, innkeeper, guard, farmer, old man, quest giver, king, child, wizard, priest, healer, beggar, fisherman, baker, thief, hunter, mayor, drunk, bard, fortune teller, alchemist, herbalist, stable master, grave digger, miller, ferryman, chicken owner"
+
+[[topic]]
+ask = "a job in a game studio"
+also = "developer, game developer, coder, software engineer, gameplay programmer, graphics programmer, network programmer, AI programmer, UI programmer, server engineer, backend developer, frontend developer, devops engineer, web developer, 2D artist, 3D artist, character artist, environment artist, texture artist, VFX artist, visual effects artist, UI artist, pixel artist, storyboard artist, illustrator, art director, creative director, technical director, game director, audio director, lead designer, lead programmer, lead artist, designer, UX designer, graphic designer, system designer, combat designer, quest designer, economy designer, balance designer, character designer, puzzle designer, monetisation designer, quality assurance, QA tester, QA lead, bug tester, playtester, screenwriter, scriptwriter, story writer, editor, video editor, trailer editor, musician, sound engineer, audio engineer, foley artist, singer, actor, motion capture actor, rigger, cinematic artist, camera artist, localisation manager, project manager, product manager, product owner, scrum master, executive producer, boss, CEO, founder, manager, studio head, HR manager, HR, recruiter, accountant, finance, lawyer, office manager, receptionist, secretary, intern, cleaner, cook, chef, IT support, customer support, support agent, social media manager, marketing manager, brand manager, PR manager, publisher, publishing manager, sales, business developer, researcher, user researcher, historian, consultant, security guard, streamer, influencer manager, esports manager, moderator, game master, archivist, photographer, modeller, sculptor, dialogue designer"
+bait = "beekeeper, lumberjack, midwife, lighthouse keeper, shepherd, optician, butcher, plasterer, zookeeper, deep-sea diver"
+[topic.kinds]
+"" = "programmer, artist, game designer, tester, animator, writer, producer, sound designer, level designer, composer, voice actor, director, 3D modeller, concept artist, community manager, UI designer, marketing, translator, data analyst, technical artist, engine programmer, narrative designer, lighting artist, tools programmer, build engineer, stunt performer, office dog"
+
+[[topic]]
+ask = "something in a gamer's room"
+also = "computer, laptop, TV, second monitor, chair, sofa, mattress, pillow, blanket, table, lamp, neon sign, RGB lights, lava lamp, speakers, controller, controllers, joystick, steering wheel, VR headset, mouse pad, camera, router, wifi router, games, video games, board games, trading cards, comics, books, manga, collectibles, action figures, plush toys, posters on the wall, flag, trophies, medals, energy drinks, energy drink, water bottle, coffee, coffee mug, mug, cups, plates, pizza, pizza box, crisps, crisp packets, food, crumbs, rubbish, bin, dirty clothes, clothes, hoodie, socks, laundry, slippers, window, curtains, door, door sign, carpet, rug, wardrobe, drawers, shelf, shelves, bookcase, clock, alarm clock, phone, phone charger, charger, extension lead, plug sockets, batteries, headphones, headset stand, webcam light, ring light, capture card, graphics card, PC tower, old console, handheld console, retro console, arcade machine, pinball machine, dartboard, punching bag, dumbbells, skateboard, football, guitar, plant, dead plant, cactus, fish tank, hamster, dog, spider, dust, smell, whiteboard, calendar, homework, school books, backpack, air conditioner, heater, mirror, sword on the wall, replica sword, foam sword, foam dart gun, gamer, little brother, mum, tissues, deodorant, air freshener, wrist rest, footrest, desk mat, cable ties, USB stick, hard drive, printer, tablet, chair mat, monitor arm, empty bottles, gaming PC"
+bait = "haystack, traffic lights, pulpit, cement mixer, canoe, cow, bus shelter, operating table, bowling lane, airport scanner"
+[topic.kinds]
+"" = "PC, gaming chair, monitor, headset, desk, LED lights, console, bed, posters, cables, empty cans, snacks, keyboard, mouse, microphone, figurines, mini fridge, webcam, cat, dirty plates, beanbag, shelf of games, closed curtains, fan, lost socks, dusty guitar, acoustic foam, green screen, third monitor"
+
+[[topic]]
+ask = "something a tutorial tells you"
+bait = "take one tablet daily, sign on the dotted line, insert your card, keep off the grass, allow to dry, sign and return this form, please take a number, feed a cold, mind your head, drink responsibly"
+[topic.kinds]
+"" = "press to jump, open the map, look around, attack the dummy, reload, crouch, move the stick, pick up the sword, follow the marker, open your inventory, sprint, block, save your game, aim, double jump, dodge, talk to the villager, use a potion, equip armour, climb the ladder, hold to charge, check the quest log, press any key, upgrade your weapon, heal, sneak behind him, swim up"
+
+[[topic]]
+ask = "something useless in your inventory"
+funny = true
+bait = "best sword in the game, full health potion, master key, infinite ammo, dragon armour, extra life, legendary axe, jetpack, revive token, teleport stone"
+[topic.kinds]
+"" = "broken sword, bones, old boot, empty bottle, stick, rusty key, rotten food, stones, torn map, feathers, bucket, spoon, rat tail, 47 cheese wheels, wet matches, burnt fish, love letter, single sock, cracked mug, dead flower, old newspaper, wrong key, broken lantern, expired coupon, small pebble, slightly bigger pebble"
+
+[[topic]]
+ask = "something in a puzzle game"
+also = "puzzle, puzzle piece, jigsaw, jigsaw piece, piece, block, box, tile, tiles, button, buttons, door, locked door, padlock, combination lock, chest, treasure chest, drawer, secret compartment, trapdoor, hidden room, hidden object, secret passage, room, wall, floor, grid, numbers, letters, words, colours, shapes, pattern, sequence, equation, maths, sudoku, crossword, anagram, cipher, secret code, password, hint, hint button, timer, star, stars, level, moves, score, undo button, gems, candies, jewels, bubbles, balls, marbles, pipes, wires, laser, lasers, light, prism, battery, fuse, gear, gears, cogs, wheel, dial, crank, pulley, rope, scales, water, fire, ice, candle, lamp, matches, book, diary, letter, map, compass, photo, picture, vase, mask, statue, coin, coins, dice, cards, chess piece, domino, dominoes, tangram, tower, music box, musical notes, bells, gramophone, telephone, radio, typewriter, computer, screen, keypad, camera, telescope, magnifying glass, hourglass, sundial, star map, moon, constellation, teleporter, robot, cat, detective, ghost, wizard, bridge, ladder, stairs, elevator, conveyor belt, bomb, trap, ropes, optical illusion, brain, clones, time travel, moving platform, matchsticks, twisty cube, labyrinth, red herring, rotating room, valve, fuse box, blacklight, invisible ink"
+bait = "machine gun, airstrike, nitro, uppercut, penalty kick, jet fighter, killstreak, flamethrower, bunny hop, headshot"
+[topic.kinds]
+"" = "key, code, lock, clue, lever, riddle, hidden door, blocks, maze, pressure plate, mirror, painting, safe, clock, switch, note, symbols, bookshelf, torch, piano, chessboard, statues, magnet, sliding tiles, globe, weights, morse code, light beam, portal, crates, shadow"
+
+[[topic]]
+ask = "something a loading screen shows"
+bait = "bus timetable, blood pressure, shopping list, exam results, train delays, soup recipe, eye test, bank balance, seating plan, tide table"
+[topic.kinds]
+"" = "progress bar, gameplay tip, spinning icon, percentage, logo, please wait, concept art, character, map, lore text, level name, dots, hourglass, controls, quote, press any key, version number, spinning wheel, silhouette, rotating sword, do not turn off, my own reflection, the same tip again, mini game, legal text, running animal"
+
+[[topic]]
+ask = "a part of a game controller"
+also = "A button, B button, X button, Y button, triangle button, circle button, square button, cross button, face buttons, buttons, power button, option button, options button, menu button, back button, pause button, turbo button, shoulder button, shoulder buttons, left trigger, right trigger, left bumper, right bumper, joystick, analogue stick, analog stick, thumbstick, left stick, right stick, directional pad, arrow buttons, cable, wire, USB cable, cord, charging port, charger, battery cover, battery pack, batteries, handle, handles, plastic shell, shell, case, casing, cover, back cover, logo, light, light bar, lights, LED, player light, microphone, mic, sensor, motion sensor, accelerometer, rumble motor, rumble, motor, vibration, bluetooth chip, chip, wireless chip, antenna, wifi, screen, sticker, texture, rubber grip, paddles, paddle, trigger stop, adaptive trigger, magnet, spring, screw, contact pads, rubber pads, stick drift, IR camera, infrared sensor, audio jack, pairing button, sync button, port, expansion port, memory card slot, membrane, plastic, stick cap, thumb grip, camera button, capture button, volume button, profile switch, NFC reader, strap hole"
+bait = "spacebar, scroll wheel, caps lock, windscreen, monitor stand, print screen, function keys, webcam, handlebar"
+[topic.kinds]
+"" = "button, stick, trigger, d-pad, bumper, start button, battery, home button, vibration motor, grip, touchpad, USB port, select button, LED light, headphone jack, charging cable, back paddle, speaker, faceplate, gyroscope, screws, rubber cap, circuit board, mute button, share button, wrist strap, springs"
+
+[[topic]]
+ask = "something that ruins a gaming evening"
+funny = true
+bait = "winning streak, double XP weekend, free skin, rank up, low ping, lucky drop, instant queue, perfect team, new content, pizza delivery"
+[topic.kinds]
+"" = "lag, losing streak, wifi down, power cut, 40 GB update, cheater, server maintenance, toxic chat, crash, disconnected, demotion, lost save, dead headset, full storage, stick drift, spilled drink, homework, friend offline, wrong queue, blue screen, ping spikes, doorbell in a boss fight, banned, alarm at six, stuck key, surprise guests"
+
+[[topic]]
+ask = "a room to defend in a siege"
+also = "entrance hall, hall, lobby, foyer, reception, lounge, sitting room, family room, master bedroom, guest room, children's room, baby room, spare room, study, home office, conference room, boardroom, computer room, control room, security room, storage room, storage, storeroom, pantry, larder, closet, walk-in closet, cupboard, utility room, laundry room, toilet, shower room, locker room, sauna, swimming pool, conservatory, greenhouse, sunroom, porch, balcony, terrace, rooftop, loft, cellar, dungeon, prison cell, cell, throne room, great hall, ballroom, chapel, church, tower, gatehouse, courtyard, barracks, war room, weapon room, workshop, garage workshop, lab, laboratory, kennel, stable, barn, warehouse, engine room, generator room, electrical room, cockpit, cargo bay, classroom, canteen, cafeteria, restaurant, cafe, casino, cash room, bank vault, money room, evidence room, interrogation room, hospital room, operating theatre, waiting room, museum room, gallery, art gallery, theatre, stage, backstage, studio, recording studio, game room, games room, pool room, billiard room, bunker, panic room, safe room, secret room, tunnel, stairwell, staircase, landing, corridor, elevator, lift, penthouse, hotel room, suite, cloakroom, smoking room, tea room, map room, observatory, mail room, print room, copy room, freezer, cold room, meat locker, brewery, plant room, supply room, karaoke room, music studio, trophy hall, piano room"
+bait = "bus stop, runway, beach, forest, tennis court, motorway, football pitch, car wash, ski slope, corn field"
+[topic.kinds]
+"" = "kitchen, bedroom, basement, garage, bathroom, living room, office, attic, library, hallway, server room, vault, laundry, dining room, nursery, armoury, bar, wine cellar, trophy room, boiler room, meeting room, gym, cinema room, archive, kids' room, music room, dressing room"
+
+[[topic]]
+ask = "something you can destroy in a game"
+also = "house, building, buildings, castle, base, city, planet, moon, world, boat, ship, plane, helicopter, tank, truck, train, bus, motorbike, robot, robots, alien ship, spaceship, asteroid, death trap, bomb, mine, spawner, nest, hive, portal, altar, totem, crystal, gem, rock, boulder, stone, bricks, brick, block, blocks, pillar, column, roof, stairs, ladder, gate, drawbridge, wooden door, box, boxes, chest, jar, bottle, bottles, plate, plates, cup, mug, table, chair, sofa, bed, desk, wardrobe, piano, guitar, TV, television, computer, laptop, phone, phone box, radio, clock on the wall, mirror, painting, picture, light, lights, street lamp, traffic light, street sign, sign, billboard, bench, bin, mailbox, fire hydrant, parking meter, bush, bushes, plant, plants, flowers, grass, pumpkin, watermelon, fruit, snowman, sandcastle, ice, ice wall, sentry gun, sensor, alarm, laser, shield, armour, weapon, enemy base, enemy, tower of blocks, satellite, dam, power station, fuel tank, gas tank, petrol station, gas canister, pipe, pipes, bathtub, sink, shower, kitchen, fridge, oven, washing machine, cash machine, slot machine, arcade machine, trampoline, haystack, barn, windmill, tent, hut, cage, coffin, tombstone, skeleton, egg, pinata, trophy, bunker, factory, warehouse, hatch, cobweb, chains, rope, bridge supports, wall of ice, scarecrow, target, supply crate, explosive barrel, server, friendship"
+bait = "gravity, the rules, the tutorial, the main menu, the scoreboard, the credits, your username, your ping, the patch notes"
+[topic.kinds]
+"" = "wall, window, door, crate, barrel, floor, vase, camera, barricade, car, fence, glass, bridge, tree, statue, furniture, turret, lamp, bookshelf, drone, tower, ceiling, trap, vending machine, toilet, pot, generator, chandelier"
+
+[[topic]]
+ask = "a device to spy on or find people"
+also = "security camera, CCTV, CCTV camera, webcam, spy camera, dash cam, thermal camera, infrared camera, thermal imaging, spy drone, plane, spy plane, helicopter, spy satellite, GPS, GPS tracker, tracking device, tracking chip, tracking dart, phone, mobile phone, phone tracker, laptop, computer, tablet, smartwatch, smart speaker, tape recorder, voice recorder, recorder, hidden microphone, shotgun microphone, parabolic microphone, wire, wiretap, bug, bugs, spy glasses, spy pen, camera glasses, camera pen, magnifying glass, monocular, spotting scope, scope, sniper scope, night vision goggles, heat vision goggles, X-ray, X-ray goggles, mirror, walkie-talkie, radio, radio scanner, police scanner, baby monitor, doorbell camera, smart doorbell, face recognition, facial recognition, face scanner, iris scanner, retina scanner, body scanner, lie detector, polygraph, movement detector, infrared sensor, sound sensor, vibration sensor, carbon dioxide detector, pulse scanner, keylogger, spyware, malware, computer virus, map, compass, beacon, alarm, laser grid, tripwire, trip laser, searchlight, torch, flashlight, robot, robot spider, robot bird, robot fly, recon car, ghost detector, crystal ball, magic mirror, stethoscope, glass on the wall, keyhole, watchtower, lookout tower, submarine sonar, seismograph, radar scanner, UAV, heartbeat scanner, footprint scanner, ear trumpet, fingerprint kit, DNA scanner, credit card tracker, ankle monitor, luggage tracker"
+bait = "toaster, hair curler, cheese grater, ironing board, egg whisk, watering can, tennis racket, nail file, oven glove, rocking chair"
+[topic.kinds]
+"" = "camera, drone, radar, microphone, tracker, binoculars, motion sensor, heartbeat sensor, night vision, metal detector, heat scanner, satellite, phone tap, periscope, telescope, laser tripwire, hidden camera, listening bug, sonar, fingerprint scanner, body cam, robot dog, peephole, pressure mat, two-way mirror"
+
+[[topic]]
+ask = "something an esports coach says"
+funny = true
+bait = "skip practice, lose on purpose, blame the others, who needs tactics, stay up all night, give up now, never communicate, ignore the plan, sell your mouse, forget your roles"
+[topic.kinds]
+"" = "focus, again, good job, calm down, talk more, one round at a time, watch the replay, drink water, trust each other, reset, stop peeking, check the corners, phones away, play your game, don't get greedy, who called that, go to bed, sit up straight, breathe, take the timeout, stretch your wrists, stick to the plan"
+
+[[topic]]
+ask = "a way to open a locked door in a game"
+also = "keys, spare key, skeleton key, magic key, boss key, access card, stolen card, ID card, badge, PIN code, PIN, secret code, passcode, secret word, magic word, open sesame, voice recognition, face scan, eye scan, retina scan, hand scan, handprint, hack, hacking device, computer, terminal, switch, pressure plate, pulling a lever, pressing a button, weight on a plate, solving a puzzle, riddle, answering a riddle, lockpicking, paper clip, credit card, screwdriver, bobby pin, pick the lock, force, brute force, shoulder charge, shoulder, ramming, kick it down, breaking it down, break it, punch, fist, head, sledgehammer, pickaxe, saw, hacksaw, bolt cutter, bolt cutters, wire cutters, angle grinder, laser, laser cutter, grenade, bomb, C4, dynamite, breach charge, rocket launcher, cannon, tank, car, gun, shooting the lock, pistol, explosion, fire, burning it, freezing the lock, ice, magic, spell, unlock spell, opening spell, scroll, ghost, walking through, teleport, portal, climbing over, window, another way in, vent, digging under, bribe, paying a toll, bribery, persuasion, talking, ask a guard, stealing the key, killing the boss, kill the guard, defeat all enemies, quest, finish the quest, waiting, a friend inside, teammate, doorbell, knock, knocking, disguise, uniform, robot, drone, trained monkey, cat, giant, summon a demon, power switch, restoring power, generator, fuse, crystal, gem, statue, amulet, coin, token, music, playing a song, blood, sacrifice, level up, luck, glitch, clipping through, cheat code, console command, oil, wrench, jemmy, stethoscope"
+bait = "a second lock, more nails, a curtain, fresh paint, a doormat, wallpaper, extra planks, a chain, new hinges, a no-entry sign"
+[topic.kinds]
+"" = "key, lockpick, kick, explosive, keycard, crowbar, axe, password, hacking, magic spell, battering ram, lever, shotgun, puzzle, hammer, button, code, blowtorch, fingerprint, knock politely, master key, chainsaw, acid, drill, bribe a guard, hairpin, golden key"
+
+# Two sides without a right one. `lean` is our guess of how many of 100 players take side a.
+
+[[take]]
+ask = "Which bug would you keep?"
+a = "flying horses"
+b = "no loading screens, but no floor"
+lean = 63
+
+[[take]]
+ask = "Defend your house with"
+a = "twenty geese"
+b = "one drone"
+lean = 46
+
+[[take]]
+ask = "Pick a feature"
+a = "save anywhere"
+b = "pet every animal"
+lean = 48
+
+[[take]]
+ask = "What does a tester find first?"
+a = "a crash"
+b = "a way to sit on the king"
+lean = 55
+
+[[take]]
+ask = "Your own game has"
+a = "no tutorial"
+b = "nothing but tutorial"
+lean = 78
+
+[[take]]
+ask = "Name the variable"
+a = "temp2_final"
+b = "thing"
+lean = 57
+
+[[take]]
+ask = "Which is scarier?"
+a = "a silent build server"
+b = "a boss who says 'small change'"
+lean = 32
+
+[[take]]
+ask = "Knock or breach?"
+a = "knock"
+b = "breach"
+lean = 33
+
+[[take]]
+ask = "You find a secret room, it holds"
+a = "treasure"
+b = "the developers, still working"
+lean = 54
+
+[[take]]
+ask = "Pick a pet for the studio"
+a = "a duck that listens to bugs"
+b = "a cat that ships code"
+lean = 45
+
+[[take]]
+ask = "Fix only one"
+a = "the lighting"
+b = "the horse"
+lean = 39
+
+[[take]]
+ask = "A villager may repeat one line for ever"
+a = "'Lovely day!'"
+b = "'My roof leaks.'"
+lean = 51
+
+[[take]]
+ask = "Someone follows your footprints, you"
+a = "walk backwards"
+b = "wear their boots"
+lean = 66
+
+[[take]]
+ask = "The quiet player on your team is"
+a = "asleep"
+b = "the most dangerous one"
+lean = 38
