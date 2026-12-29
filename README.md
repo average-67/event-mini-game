@@ -46,7 +46,7 @@ npm run setup && npm run build   # the web app
 uv run offmeta serve             # http://localhost:8300
 ```
 
-`OFFMETA_NAMES` gives the five bundles other names, with commas between them. Names that belong to somebody else need their permission before the game is shown in public or in the video.
+`OFFMETA_PACKS` names a folder with five other question packs (`lanes.toml`, `site.toml`, `avenue.toml`, `drop.toml`, `house.toml`). Packs about real games need the permission of their owners before they are shown in public or in the video.
 
 ## At a booth
 

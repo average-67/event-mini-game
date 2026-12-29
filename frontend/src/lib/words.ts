@@ -13,6 +13,9 @@ export const MODE_NAMES: Record<Mode, string> = {
   duel: 'Two players',
 }
 
+/** How hard a question is, from the level the server gives. */
+export const LEVELS = ['Warm-up', 'Easy', 'Normal', 'Hard', 'Brutal']
+
 /** In a duel both sides are the sheep in turn; the left one starts. */
 export const sheepSide = (call: number) => call % 2
 

@@ -31,10 +31,10 @@ CLIMB = (
     Step("shoot", 1, 4, 1, 14),
     Step("shoot", 2, 4, 1, 14),
     Step("shoot", 3, 4, 2, 13),
-    Step("shoot", 4, 4, 2, 13),
-    Step("shoot", 5, 4, 3, 13),
-    Step("shoot", 5, 4, 3, 12),
-    Step("shoot", 6, 4, 4, 14),
+    Step("shoot", 3, 4, 2, 13),
+    Step("shoot", 4, 4, 3, 13),
+    Step("shoot", 4, 4, 3, 12),
+    Step("shoot", 5, 4, 4, 14),
 )
 # each call is harder than the one before, with one light question to breathe before the end
 MIX = (
@@ -59,8 +59,8 @@ HUNT = (
     Step("hunt", 2, 4, 3, 11, need=3),
     Step("hunt", 3, 4, 3, 11, need=3),
     Step("hunt", 4, 4, 4, 12, need=4),
-    Step("hunt", 5, 4, 4, 12, need=4),
-    Step("hunt", 6, 4, 5, 14, need=5),
+    Step("hunt", 4, 4, 4, 12, need=4),
+    Step("hunt", 5, 4, 5, 14, need=5),
 )
 HIDE = tuple(Step("hide", level, 6, 0, 13 - level, need=3) for level in (1, 1, 2, 2, 3, 3))
 STEPS: dict[Mode, tuple[Step, ...]] = {
@@ -76,7 +76,7 @@ LIVES = 3
 SURVIVAL_MAX = 20  # a session stays under three minutes
 LINE_FIRST, LINE_STEP, LINE_TOP = 150, 50, 800  # what a survival call must be worth
 ROOM = 4  # a typed question has this many answers for each one it asks
-RECENT = 7  # topics back; a world has at least 14
+RECENT = 7  # topics back, or a third of the topics of a small world
 
 TOP, BOTTOM = 1000, 100
 AIM = 100  # the most a dead-centre hit adds
@@ -117,19 +117,20 @@ def is_double(mode: Mode, number: int) -> bool:
     return mode not in ("survival", "duel") and step(mode, number + 1) is None
 
 
-def _fits(q: Question, at: Step, asked: list[str]) -> bool:
+def _fits(q: Question, at: Step, recent: list[str]) -> bool:
     if at.kind == "type" and len(q.typed) < ROOM * at.need:
         return False
-    return q.topic not in asked[-RECENT:] and len(q.valid) >= at.valid and len(q.bait) >= at.bait
+    return q.topic not in recent and len(q.valid) >= at.valid and len(q.bait) >= at.bait
 
 
 def draw(world: World, at: Step, asked: list[str], rng: Random) -> tuple[Question, list[str]]:
     """A question on a topic the run has not touched lately, and the answers to show, mixed."""
+    recent = asked[-min(RECENT, len(world.fame) // 3) :]
     pools: list[list[Question]] = []
     # a level can run out of new topics: go one up, and at the top back down
     for level in (*range(at.level, LEVELS + 1), *range(at.level - 1, 0, -1)):
         families = sorted(shelves(world.id)[level].items())
-        fresh = [[q for q in qs if _fits(q, at, asked)] for _, qs in families]
+        fresh = [[q for q in qs if _fits(q, at, recent)] for _, qs in families]
         pools = [qs for qs in fresh if qs]
         if pools:
             break

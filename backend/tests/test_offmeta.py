@@ -6,10 +6,12 @@ import pytest
 from fastapi.testclient import TestClient
 
 from offmeta import app as app_module
-from offmeta import bank, game, names
+from offmeta import bank, facts, game, names
 from offmeta.app import create_app
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from fastapi import FastAPI
     from httpx2 import Response
 
@@ -414,15 +416,72 @@ def test_every_listed_answer_is_accepted_as_itself() -> None:
                 assert found == answer, (world.id, question.text, answer)
 
 
-def test_bundles_can_get_other_names(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    def shown() -> list[str]:
-        return [w["name"] for w in client.get("/api/worlds").json()["worlds"]]
+TABLE = {
+    "ask": "a planet",
+    "bait": ["Moon", "Sun", "Pluto", "Ceres"],
+    "alias": {"red one": "Mars"},
+    "rows": """
+      Earth | rock moons
+      Mars | rock moons
+      Jupiter | gas moons ring
+      Saturn | gas moons ring
+      Venus | rock
+      Uranus | gas moons ring
+      Neptune | gas moons ring
+      Mercury | rock""",
+    "facts": {
+        "body": {"rock": ["made of rock", 1], "gas": ["made of gas", 1]},
+        "sky": {"moons": ["with a moon", 2], "ring": ["with a ring", 3]},
+    },
+}
 
-    ours = shown()
-    monkeypatch.setenv("OFFMETA_NAMES", "a, b, c, d, e")
-    assert shown() == ["a", "b", "c", "d", "e"]
-    monkeypatch.setenv("OFFMETA_NAMES", "too, few")
-    assert shown() == ours
+
+def test_tables_of_facts_become_questions() -> None:
+    asked = {q.text: q for _, q in facts.Table(TABLE).questions()}
+    assert set(asked) == {
+        "A planet",
+        "A planet made of rock",
+        "A planet made of gas",
+        "A planet with a ring",
+    }  # "with a moon" leaves two wolves only, and every ring means gas anyway
+    assert asked["A planet made of rock"].valid == ("Earth", "Mars", "Venus", "Mercury")
+    assert "Earth" in asked["A planet with a ring"].bait
+    assert asked["A planet"].bait == ("Moon", "Sun", "Pluto", "Ceres")
+    levels = [q.level for q in facts.pick([facts.Table(TABLE)], "x")]
+    assert levels == sorted(levels)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"rows": "Earth | rock\nEarth | rock"},
+        {"rows": "Earth | wood"},
+        {"bait": ["Mars"]},
+        {"alias": {"x": "Vulcan"}},
+    ],
+)
+def test_a_table_with_a_slip_is_refused(change: dict) -> None:
+    with pytest.raises(ValueError, match="a planet"):
+        facts.Table(TABLE | change)
+
+
+def test_a_folder_of_packs_replaces_ours(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    table = "ask = 'a planet'\nrows = '''\nEarth\nMars\nVenus\nSaturn\n'''\n"
+    table += "bait = ['Moon', 'Sun', 'Pluto', 'Ceres']\nalias = { 'red one' = 'Mars' }\n"
+    for world in bank.ORDER:
+        head = f"name = 'Space {world}'\nblurb = ''\ntake = []\n[[table]]\n"
+        (tmp_path / f"{world}.toml").write_text(head + table)
+    monkeypatch.setenv("OFFMETA_PACKS", str(tmp_path))
+    caches = (bank.worlds, bank.shelves, bank.index)
+    for cache in caches:
+        cache.cache_clear()
+    try:
+        assert bank.worlds()["site"].name == "Space site"
+        assert [q.text for q in bank.worlds()["site"].questions][:1] == ["A planet"]
+        assert bank.match("site", "a planet", "Red One") == "Mars"
+    finally:
+        for cache in caches:
+            cache.cache_clear()
 
 
 def test_numbers_that_are_none_are_refused(client: TestClient) -> None:

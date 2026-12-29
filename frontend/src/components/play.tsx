@@ -15,7 +15,16 @@ import { LEFT, RIGHT } from '@/lib/keys'
 import { getPlayer } from '@/lib/player'
 import { music } from '@/lib/sound'
 import { useRun } from '@/lib/use-run'
-import { favourites, list, number, percent, sheepSide, type Tone, verdict } from '@/lib/words'
+import {
+  LEVELS,
+  favourites,
+  list,
+  number,
+  percent,
+  sheepSide,
+  type Tone,
+  verdict,
+} from '@/lib/words'
 
 const ERRORS: Record<string, string> = {
   daily_done: 'You have already played today’s daily. A new one opens tomorrow.',
@@ -300,6 +309,11 @@ export const Play = ({ mode, world: asked, about, onAgain }: PlayProps) => {
                   {call.text}
                 </h1>
                 <p className="mt-1.5 text-sm text-balance text-muted sm:text-base">
+                  {call.kind !== 'take' && (
+                    <b className="num mr-1.5 whitespace-nowrap text-brand-2">
+                      {LEVELS[call.level - 1]}
+                    </b>
+                  )}
                   {call.double && 'Counts double. '}
                   {duel ? 'The sheep picks a rare answer, the wolf guesses which one' : task(call)}
                   {call.line > 0 && (

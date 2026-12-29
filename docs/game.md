@@ -14,8 +14,8 @@
 | -- | -- | -- | -- |
 | Mix, daily | 7, the last one double | 8 to 22 s | Level 1 to 5, one answer to several, with one light call before the end |
 | Type it | 6, the last one double | 16 to 28 s | Level 1 to 5, one answer to three |
-| Shoot | 7, the last one double | 12 to 14 s | Level 1 to 6, one wolf to four |
-| Wolf hunt | 6, the last one double | 10 to 14 s | Level 1 to 6, two wolves to five |
+| Shoot | 7, the last one double | 12 to 14 s | Level 1 to 5, one wolf to four |
+| Wolf hunt | 6, the last one double | 10 to 14 s | Level 1 to 5, two wolves to five |
 | Hide | 6, the last one double | 12 s down to 10 s | Level 1 to 3 |
 | Chase | up to 20, three lives | 13 s down to 7 s | The points a call needs: 150, then 50 more each time, up to 800 |
 | Two players | 6 | 13 to 14 s | Level 1 to 5, in pairs, so that both are the sheep on the same level |
@@ -47,7 +47,9 @@ Flock 0, Stray 900, Drifter 1,050, Maverick 1,200, Outlaw 1,350, Black sheep 1,5
 
 Each world has 19 topics and 14 either-or questions in one file, such as [avenue.toml](../backend/src/offmeta/worlds/avenue.toml): right answers from the obvious to the rare, and wolves that sound right. [bank.py](../backend/src/offmeta/bank.py) adds conditions a program can check, such as "that starts with S" or "with 7 letters or more". That is how 95 topics become more than 5,000 questions. Typed answers are matched without regard to case, articles and plurals, and one wrong letter is forgiven in longer words. Most topics also have a list of further right answers, so that a good answer is rarely refused. Tests check that no answer is right and a wolf at once, and the lists went through a separate review for wolves that somebody could defend.
 
-Questions go from level 1 (a plain topic) to level 6 (narrow conditions). A run does not repeat a topic within seven calls.
+Questions have five levels: warm-up, easy, normal, hard and brutal. The card shows the level. A run does not repeat a topic within a few calls.
+
+`OFFMETA_PACKS` names a folder with other packs. These can be tables of facts instead of word lists: each answer has tags, and [facts.py](../backend/src/offmeta/facts.py) asks for one fact ("A planet made of rock") or two at once, takes answers that are half right as wolves, and sorts everything into five levels of 200 questions.
 
 To add a topic, add it to a world's file and run `uv run pytest`.
 

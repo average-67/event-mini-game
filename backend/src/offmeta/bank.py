@@ -1,6 +1,8 @@
 """The question bank: topics with answers in `worlds/*.toml`, turned into questions by rules that
-code can check ("starts with S", "that can fly"), so no question can have a wrong answer key."""
+code can check ("starts with S", "that can fly"), so no question can have a wrong answer key.
+`OFFMETA_PACKS` names a folder with other packs, which may be tables of facts, see `facts.py`."""
 
+import os
 import tomllib
 from collections import defaultdict
 from collections.abc import Callable, Sequence
@@ -11,6 +13,8 @@ from itertools import combinations, pairwise
 from pathlib import Path
 from string import ascii_uppercase
 
+from offmeta import facts
+
 WORLDS = Path(__file__).parent / "worlds"
 ORDER = ("lanes", "site", "avenue", "drop", "house")
 MIN_VALID = 4  # answers on the screen need room to differ
@@ -18,7 +22,7 @@ MIN_BAIT = 4
 VOWELS = "AEIOU"
 COMMON = "AEIORSTN"
 SHORT = 6  # up to here a length rule asks for short answers, above it for long ones
-LEVELS = 6
+LEVELS = facts.LEVELS
 PLAIN = ("words", "start")  # the only rules for a funny topic: nobody counts letters in a joke
 CLOSE = 0.84  # how alike a typed word and an answer must be to count as a typo
 NO_TYPO = 5  # shorter words are too close to each other: "fog" is not "frog"
@@ -55,6 +59,7 @@ class World:
     takes: tuple[Take, ...]
     # by topic, then answer: 1 is the first answer people say, 0 the last
     fame: dict[str, dict[str, float]]
+    alias: dict[str, dict[str, str]]  # by topic: how players shorten an answer
 
 
 def _split(text: str) -> list[str]:
@@ -77,20 +82,22 @@ type Index = dict[str, list[str]]
 
 
 @cache
-def _index(world: str, topic: str) -> tuple[Index, Index]:
+def index(world: str, topic: str) -> tuple[Index, Index]:
     """The answers of a topic by their exact letters and by their loose key."""
     exact: Index = defaultdict(list)
     loose: Index = defaultdict(list)
     for answer in worlds()[world].fame[topic]:
         exact[letters(answer)].append(answer)
         loose[_key(answer)].append(answer)
+    for short, answer in worlds()[world].alias.get(topic, {}).items():
+        exact[letters(short)].append(answer)
     return dict(exact), dict(loose)
 
 
 def match(world: str, topic: str, text: str, valid: Sequence[str] = ()) -> str | None:
     """The answer a player means: case, spaces, a plural and one typo do not matter. If two
     answers are that close, the exact spelling wins, then the `valid` one."""
-    exact, loose = _index(world, topic)
+    exact, loose = index(world, topic)
     typed = _key(text)
     found = exact.get(letters(text)) or loose.get(typed)
     if not found and len(typed) >= NO_TYPO:
@@ -206,11 +213,17 @@ def _questions(world: str, topic: dict, rules: list[Rule]) -> list[Question]:
 def worlds() -> dict[str, World]:
     rules = _rules()
     loaded = {}
+    folder = Path(os.environ.get("OFFMETA_PACKS") or WORLDS)
     for name in ORDER:
-        raw = tomllib.loads((WORLDS / f"{name}.toml").read_text(encoding="utf-8"))
+        raw = tomllib.loads((folder / f"{name}.toml").read_text(encoding="utf-8"))
         fame: dict[str, dict[str, float]] = defaultdict(dict)
         questions = []
-        for topic in raw["topic"]:
+        tables = [facts.Table(table) for table in raw.get("table", [])]
+        questions += [
+            Question(name, q.topic, q.family, q.text, q.level, q.valid, q.bait, q.valid)
+            for q in facts.pick(tables, name)
+        ]
+        for topic in raw.get("topic", []):
             for answers in map(_split, topic["kinds"].values()):
                 last = max(len(answers) - 1, 1)
                 fame[topic["ask"]] |= {a: 1 - i / last for i, a in enumerate(answers)}
@@ -219,7 +232,9 @@ def worlds() -> dict[str, World]:
             questions += _questions(name, topic, rules)
         about = raw["name"], raw["blurb"]
         takes = tuple(Take(**take) for take in raw["take"])
-        loaded[name] = World(name, *about, tuple(questions), takes, dict(fame))
+        fame |= {table.ask: table.fame() for table in tables}
+        alias = {table.ask: table.alias for table in tables}
+        loaded[name] = World(name, *about, tuple(questions), takes, dict(fame), alias)
     return loaded
 
 
