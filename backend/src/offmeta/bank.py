@@ -80,6 +80,7 @@ class World:
     id: str
     name: str
     blurb: str
+    teams: tuple[str, ...]
     questions: tuple[Question, ...]
     takes: tuple[Take, ...]
     # by topic, then answer: 1 is the first answer people say, 0 the last
@@ -304,7 +305,15 @@ def worlds() -> dict[str, World]:
             *(_spelled(topic, rules) for topic in plain),
         )
         loaded[name] = World(
-            name, *about, tuple(questions), takes, dict(fame), alias, ladder, puzzles
+            name,
+            *about,
+            tuple(raw.get("teams", ())),
+            tuple(questions),
+            takes,
+            dict(fame),
+            alias,
+            ladder,
+            puzzles,
         )
     return loaded
 

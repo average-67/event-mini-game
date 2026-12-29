@@ -1,3 +1,4 @@
+import sqlite3
 from collections.abc import Callable, Sequence
 from random import Random
 from typing import TYPE_CHECKING, cast
@@ -512,7 +513,7 @@ def test_a_folder_of_packs_replaces_ours(tmp_path: Path, monkeypatch: pytest.Mon
     table = "ask = 'a planet'\nrows = '''\nEarth\nMars\nVenus\nSaturn\n'''\n"
     table += "bait = ['Moon', 'Sun', 'Pluto', 'Ceres']\nalias = { 'red one' = 'Mars' }\n"
     for world in bank.ORDER:
-        head = f"name = 'Space {world}'\nblurb = ''\ntake = []\n[[table]]\n"
+        head = f"name = 'Space {world}'\nblurb = ''\nteams = ['Team Blue']\ntake = []\n[[table]]\n"
         (tmp_path / f"{world}.toml").write_text(head + table)
     monkeypatch.setenv("OFFMETA_PACKS", str(tmp_path))
     caches = (bank.worlds, bank.shelves, bank.index)
@@ -529,10 +530,51 @@ def test_a_folder_of_packs_replaces_ours(tmp_path: Path, monkeypatch: pytest.Mon
         client = TestClient(create_app(":memory:"))
         site = client.get("/api/worlds").json()["worlds"][1]
         assert (site["art"], site["icons"]) == ({"card": "/art/site/card.jpg"}, ["MARS"])
+        assert site["teams"] == ["Team Blue"]
         assert client.get(site["art"]["card"]).status_code == 200
+        body = {
+            "mode": "climb",
+            "world": "site",
+            "player": PLAYER,
+            "name": "Woolly Ram",
+        }
+        started = client.post("/api/runs", json=body | {"team": "Team Blue"})
+        assert started.status_code == 201
+        run = started.json()["run"]
+        store_of(client).save_run(run, {}, 10, 0.5)
+        board = client.get("/api/board?mode=climb&world=site&days=all").json()
+        assert board["rows"][0]["team"] == "Team Blue"
+        unknown = client.post("/api/runs", json=body | {"team": "Unknown"})
+        assert unknown.status_code == 422
+        assert unknown.json() == {"detail": "bad_team"}
+        no_team = client.post("/api/runs", json=body)
+        assert no_team.status_code == 201
+        no_team_row = store_of(client).run(no_team.json()["run"])
+        assert no_team_row is not None
+        assert no_team_row["team"] is None
     finally:
         for cache in caches:
             cache.cache_clear()
+
+
+def test_an_old_database_keeps_its_runs_and_gets_a_team_column(tmp_path: Path) -> None:
+    path = tmp_path / "old.sqlite"
+    with sqlite3.connect(path) as db:
+        db.execute(
+            """CREATE TABLE run (
+                id TEXT PRIMARY KEY, player TEXT NOT NULL, name TEXT NOT NULL, mode TEXT NOT NULL,
+                world TEXT NOT NULL, day TEXT NOT NULL, started REAL NOT NULL, state TEXT NOT NULL,
+                score INTEGER, rating REAL)"""
+        )
+        db.execute(
+            "INSERT INTO run VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            ("old-run", PLAYER, "Woolly Ram", "climb", "lanes", "2026-12-29", 1, "{}", 10, 0.5),
+        )
+
+    store = app_module.Store(path)
+    row = store.run("old-run")
+    assert row is not None
+    assert (row["name"], row["score"], row["team"]) == ("Woolly Ram", 10, None)
 
 
 def test_numbers_that_are_none_are_refused(client: TestClient) -> None:

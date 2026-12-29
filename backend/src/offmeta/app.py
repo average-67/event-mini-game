@@ -36,6 +36,7 @@ class Start(BaseModel):
     world: World
     player: PlayerId
     name: Annotated[str, Field(max_length=40)]
+    team: Annotated[str | None, Field(max_length=40)] = None
 
 
 class Scout(BaseModel):
@@ -74,6 +75,8 @@ class Play:
         self.store = store
 
     def start(self, body: Start) -> dict[str, Any]:
+        if body.team is not None and body.team not in bank.worlds()[body.world].teams:
+            raise _fail("bad_team", status.HTTP_422_UNPROCESSABLE_CONTENT)
         name = names.clean(body.name)
         if name is None:
             raise _fail("bad_name", status.HTTP_422_UNPROCESSABLE_CONTENT)
@@ -485,6 +488,7 @@ def create_app(db: Path | str, web: Path | None = None) -> FastAPI:
                     "id": w.id,
                     "name": w.name,
                     "blurb": w.blurb,
+                    "teams": w.teams,
                     "questions": len(w.questions),
                     "ranks": w.ladder.ranks,
                     "unit": w.ladder.unit,

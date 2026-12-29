@@ -16,7 +16,7 @@ SCHEMA = """
 PRAGMA journal_mode = WAL;
 CREATE TABLE IF NOT EXISTS run (
   id TEXT PRIMARY KEY, player TEXT NOT NULL, name TEXT NOT NULL, mode TEXT NOT NULL,
-  world TEXT NOT NULL, day TEXT NOT NULL, started REAL NOT NULL, state TEXT NOT NULL,
+  team TEXT, world TEXT NOT NULL, day TEXT NOT NULL, started REAL NOT NULL, state TEXT NOT NULL,
   score INTEGER, rating REAL);
 CREATE INDEX IF NOT EXISTS run_board ON run (mode, day, score);
 CREATE INDEX IF NOT EXISTS run_player ON run (player, world);
@@ -34,6 +34,8 @@ class Store:
         self._db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         self._db.row_factory = sqlite3.Row
         self._db.executescript(SCHEMA)
+        if "team" not in {row["name"] for row in self._db.execute("PRAGMA table_info(run)")}:
+            self._db.execute("ALTER TABLE run ADD COLUMN team TEXT")
         self._lock = threading.RLock()
 
     @contextmanager
@@ -66,8 +68,9 @@ class Store:
         return row and row | {"state": json.loads(row["state"])}
 
     def add_run(self, row: dict[str, Any]) -> None:
-        sql = """INSERT INTO run VALUES
-          (:id, :player, :name, :mode, :world, :day, :started, :state, NULL, NULL)"""
+        sql = """INSERT INTO run
+          (id, player, name, team, mode, world, day, started, state, score, rating)
+          VALUES (:id, :player, :name, :team, :mode, :world, :day, :started, :state, NULL, NULL)"""
         with self._lock:
             self._db.execute(sql, row | {"state": json.dumps(row["state"])})
 
@@ -105,7 +108,7 @@ class Store:
         self, mode: str, world: str | None, day: str | None, top: int
     ) -> list[dict[str, Any]]:
         """The best run of each player. The player id is a secret of its browser: never sent."""
-        sql = """SELECT id, name, world, MAX(score) AS score, rating FROM run
+        sql = """SELECT id, name, team, world, MAX(score) AS score, rating FROM run
           WHERE mode = ?1 AND score IS NOT NULL
             AND (?2 IS NULL OR world = ?2) AND (?3 IS NULL OR day = ?3)
           GROUP BY player ORDER BY score DESC, started LIMIT ?4"""
