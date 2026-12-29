@@ -157,6 +157,8 @@ class Play:
             hidden = ("bait", "since", "topic", "valid")
             return {k: v for k, v in call.items() if k not in hidden} | {
                 "fits": len(call["valid"]),
+                "names": self._puzzle(row["world"], call).names if call["kind"] == "secret" else [],
+                "clues": [self._clues(row["world"], call, word) for word in call["found"]],
                 "spent": time.time() - call["since"],  # more than zero after a reload
                 "total": state["score"],
                 "scout": state["scout"],
@@ -173,15 +175,28 @@ class Play:
             return {
                 "text": take.ask,
                 "topic": take.ask,
+                "level": 1,
                 "rank": None,
                 "answers": sides,
                 "bait": [False, False],
                 "valid": sides,
             }
+        if at.kind == "secret":
+            puzzle, secret = game.hide_one(world, at, asked, rng)
+            return {
+                "text": puzzle.topic[0].upper() + puzzle.topic[1:],
+                "topic": puzzle.topic,
+                "rank": round((at.level - 1) / game.LEVELS * len(world.ladder.ranks)),
+                "level": at.level,
+                "answers": [],
+                "bait": [],
+                "valid": [secret],
+            }
         question, shown = game.draw(world, at, asked, rng)
         return {
             "text": question.text,
             "topic": question.topic,
+            "level": question.level,  # how fast the targets move
             "rank": int(question.hard * len(world.ladder.ranks)),
             "answers": shown,
             "bait": [a in question.bait for a in shown],
@@ -206,29 +221,47 @@ class Play:
         with self.store.transaction():
             row = self._asked(run, body.number)
             state, call = row["state"], row["state"]["call"]
-            if call["kind"] != "type":
+            secret = call["kind"] == "secret"
+            if call["kind"] != "type" and not secret:
                 raise _fail("no_call")
             if now - call["since"] > call["seconds"] + GRACE:
                 raise _fail("too_late")
             word = bank.match(row["world"], call["topic"], body.text, call["valid"])
             if word and word in call["found"][body.have :]:  # sent again: the first answer got lost
                 return self._found(row["world"], call, word)
-            if len(call["found"]) >= call["need"]:
+            if self._closed(call):
                 raise _fail("no_call")
             if word is None:
                 self.store.wish(row["world"], call["topic"], body.text.strip().lower())
                 return {"miss": "unknown"}
             if word in call["found"]:
                 return {"miss": "taken"}
-            if word not in call["valid"]:
+            if word not in call["valid"] and not secret:
                 return {"miss": "wrong"}
             call["found"].append(word)
             self.store.save_run(run, state)
             return self._found(row["world"], call, word)
 
+    def _closed(self, call: dict[str, Any]) -> bool:
+        """Nothing more to type: enough answers, or the secret is out."""
+        out = call["kind"] == "secret" and call["valid"][0] in call["found"]
+        return out or len(call["found"]) >= call["need"]
+
     def _found(self, world: str, call: dict[str, Any], word: str) -> dict[str, Any]:
-        points = game.worth(self._rates(world, call)[0])[word]
-        return {"answer": word, "points": points, "done": len(call["found"]) == call["need"]}
+        secret = call["kind"] == "secret"
+        points = None if secret else game.worth(self._rates(world, call)[0])[word]
+        clues = self._clues(world, call, word)
+        return {"answer": word, "points": points, "clues": clues, "done": self._closed(call)}
+
+    def _puzzle(self, world: str, call: dict[str, Any]) -> bank.Puzzle:
+        return next(p for p in bank.worlds()[world].puzzles if p.topic == call["topic"])
+
+    def _clues(self, world: str, call: dict[str, Any], word: str) -> list[dict[str, Any]]:
+        """What a guess says about the secret. Nothing in any other call."""
+        if call["kind"] != "secret":
+            return []
+        found = self._puzzle(world, call).clues(word, call["valid"][0])
+        return [{"words": words, "shared": shared} for words, shared in found]
 
     def _rates(
         self, world: str, call: dict[str, Any]
@@ -248,6 +281,9 @@ class Play:
         }, seen
 
     def _reveal(self, world: str, call: dict[str, Any]) -> list[dict[str, Any]]:
+        if call["kind"] == "secret":  # nobody picks here: only the answer is shown
+            one = {"answer": call["valid"][0], "bait": False, "share": 1, "points": 0}
+            return [one | {"picked": 0, "shown": 0}]
         rates, seen = self._rates(world, call)
         total = sum(rates.values())
         shares = {a: r / total for a, r in rates.items()}
@@ -275,6 +311,8 @@ class Play:
     def _base(self, world: str, call: dict[str, Any], hits: list[dict[str, Any]]) -> int:
         """What the answers of one player are worth, 0 to 1,000."""
         match call["kind"]:
+            case "secret":
+                return game.found(len(call["found"])) if hits else 0
             case "hunt":
                 return round(game.TOP * sum(h["bait"] for h in hits) / call["need"])
             case "hide":
@@ -287,6 +325,8 @@ class Play:
     ) -> list[int | None]:
         if call["kind"] == "type":  # the words came one by one; this only closes the call
             return list(range(len(call["found"]))) or [None]
+        if call["kind"] == "secret":
+            return [0 if call["valid"][0] in call["found"] else None]
         picks = [None if late else p for p in body.picks[: 2 if duel else call["need"]]]
         picks += [None] * (2 * duel - len(picks))
         fired = [p for p in picks if p is not None]
@@ -324,7 +364,9 @@ class Play:
                 if duel and (i == sheep) == caught:
                     base = 0
                 # hands pay in full for a right shot, elsewhere as far as the answers were right
-                hand = game.flick(left if kind == "type" else body.aim, ms, call["seconds"])
+                hand = game.flick(
+                    left if kind in ("type", "secret") else body.aim, ms, call["seconds"]
+                )
                 hand = round(hand * (base > 0 if kind == "shoot" else base / game.TOP) / 10) * 10
                 hand = 0 if duel else hand
                 points = (base + hand) * (1 + call["double"])
@@ -540,7 +582,9 @@ def create_app(db: Path | str, web: Path | None = None) -> FastAPI:
 
     @app.get("/api/board")
     def board(
-        mode: Literal["mix", "daily", "type", "climb", "hunt", "hide", "survival"] = "mix",
+        mode: Literal[
+            "mix", "daily", "type", "climb", "secret", "hunt", "hide", "survival"
+        ] = "mix",
         world: World | None = None,
         days: Literal["today", "all"] = "today",
     ) -> dict[str, Any]:

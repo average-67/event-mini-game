@@ -4,7 +4,7 @@ code can check ("starts with S", "that can fly"), so no question can have a wron
 
 import os
 import tomllib
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from difflib import get_close_matches
@@ -28,6 +28,7 @@ PLAIN = ("words", "start")  # the only rules for a funny topic: nobody counts le
 CLOSE = 0.84  # how alike a typed word and an answer must be to count as a typo
 NO_TYPO = 5  # shorter words are too close to each other: "fog" is not "frog"
 ALSO = 0.25  # how well known an answer of the wider list is, until players show it
+CLUES = 6  # what one guess can say about the hidden answer
 ARTICLES = ("the ", "a ", "an ", "my ")
 
 
@@ -53,6 +54,28 @@ class Take:
 
 
 @dataclass(frozen=True)
+class Puzzle:
+    """A topic with a hidden answer: what is true of each answer, and what nobody is sure of."""
+
+    topic: str
+    names: tuple[str, ...]  # what can be hidden, the best known first
+    true: dict[str, frozenset[str]]
+    unsure: dict[str, frozenset[str]]
+
+    def clues(self, guess: str, secret: str) -> list[tuple[str, bool]]:
+        """What is true of the guess, and whether it is true of the secret too. The clues that
+        rule out the most come first."""
+        count = Counter(words for facts in self.true.values() for words in facts)
+        sure = self.true[guess] - self.unsure.get(secret, frozenset())
+        shared = sorted(sure & self.true[secret], key=lambda w: (count[w], w))
+        other = sorted(sure - self.true[secret], key=lambda w: (-count[w], w))
+        room = max(CLUES - len(other), CLUES - 2)  # at least two that do not fit, if there are any
+        return [(w, True) for w in shared[:room]] + [
+            (w, False) for w in other[: CLUES - min(len(shared), room)]
+        ]
+
+
+@dataclass(frozen=True)
 class World:
     id: str
     name: str
@@ -63,6 +86,7 @@ class World:
     fame: dict[str, dict[str, float]]
     alias: dict[str, dict[str, str]]  # by topic: how players shorten an answer
     ladder: Ladder
+    puzzles: tuple[Puzzle, ...]
 
 
 def _split(text: str) -> list[str]:
@@ -214,6 +238,27 @@ def _questions(world: str, topic: dict, rules: list[Rule]) -> list[Question]:
     return [q for q in found if len(q.valid) >= MIN_VALID and len(q.bait) >= MIN_BAIT]
 
 
+def _spelled(topic: dict, rules: list[Rule]) -> Puzzle:
+    """In a plain list only the letters say something about an answer."""
+    ranked = sorted(
+        (i / len(a), x) for a in map(_split, topic["kinds"].values()) for i, x in enumerate(a)
+    )
+    names = tuple(x for _, x in ranked)
+    known = (*names, *(_split(topic["also"]) if "also" in topic else ()))
+    checks = [(words, ok) for family, words, _, ok in rules if family not in ("without", "both")]
+    true = {a: frozenset(words for words, ok in checks if ok(a)) for a in known}
+    return Puzzle(topic["ask"], names, true, {})
+
+
+def _told(table: facts.Table) -> Puzzle:
+    words = {fact.id: fact.words for fact in table.facts}
+    true, unsure = (
+        {name: frozenset(words[tag] for tag in tags) for name, tags in rows.items()}
+        for rows in (table.rows, table.unsure)
+    )
+    return Puzzle(table.ask, tuple(table.rows), true, unsure)
+
+
 @cache
 def worlds() -> dict[str, World]:
     rules = _rules()
@@ -240,7 +285,14 @@ def worlds() -> dict[str, World]:
         fame |= {table.ask: table.fame() for table in tables}
         alias = {table.ask: table.alias for table in tables}
         ladder = Ladder.of(raw["ladder"]) if "ladder" in raw else OURS
-        loaded[name] = World(name, *about, tuple(questions), takes, dict(fame), alias, ladder)
+        plain = [t for t in raw.get("topic", []) if not t.get("funny")]
+        puzzles = (
+            *(_told(table) for table in tables if table.secret),
+            *(_spelled(topic, rules) for topic in plain),
+        )
+        loaded[name] = World(
+            name, *about, tuple(questions), takes, dict(fame), alias, ladder, puzzles
+        )
     return loaded
 
 

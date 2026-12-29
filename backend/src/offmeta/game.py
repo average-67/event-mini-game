@@ -6,15 +6,15 @@ import math
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Literal
 
-from offmeta.bank import LEVELS, Question, World, shelves
+from offmeta.bank import LEVELS, Puzzle, Question, World, shelves
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
     from random import Random
 
-type Kind = Literal["shoot", "type", "hunt", "hide", "take"]
-type Mode = Literal["mix", "daily", "type", "climb", "hunt", "hide", "survival", "duel"]
-RATED: tuple[Mode, ...] = ("mix", "daily", "type", "climb")  # the others are practice
+type Kind = Literal["shoot", "type", "hunt", "hide", "take", "secret"]
+type Mode = Literal["mix", "daily", "type", "climb", "secret", "hunt", "hide", "survival", "duel"]
+RATED: tuple[Mode, ...] = ("mix", "daily", "type", "climb", "secret")  # the others are practice
 
 
 @dataclass(frozen=True)
@@ -64,11 +64,17 @@ HUNT = (
     Step("hunt", 5, 4, 5, 14, need=5),
 )
 HIDE = tuple(Step("hide", level, 6, 0, 13 - level, need=3) for level in (1, 1, 2, 2, 3, 3))
+SECRET = (
+    Step("secret", 1, 0, 0, 45, need=6),
+    Step("secret", 3, 0, 0, 50, need=6),
+    Step("secret", 5, 0, 0, 55, need=6),
+)
 STEPS: dict[Mode, tuple[Step, ...]] = {
     "mix": MIX,
     "daily": MIX,
     "type": TYPE,
     "climb": CLIMB,
+    "secret": SECRET,
     "hunt": HUNT,
     "hide": HIDE,
     "duel": tuple(CLIMB[i] for i in (0, 0, 2, 2, 4, 4)),  # in pairs: each side is the sheep once
@@ -85,6 +91,7 @@ AIM = 100  # the most a dead-centre hit adds
 SPEED = 100  # the most a fast hit adds
 BEST_CALL = TOP + AIM + SPEED
 HIDE_HIT, HIDE_FIRST = 300, 100  # an answer of the top three, and the favourite first
+GUESS_COST = 120  # what each guess after the first takes off a found secret
 SEEN_BEFORE = 12  # how many showings our own starting guess is worth against real picks
 FADE = 0.98  # each showing makes the older ones count a little less, so the meta keeps moving
 
@@ -141,6 +148,17 @@ def draw(world: World, at: Step, asked: list[str], rng: Random) -> tuple[Questio
     shown += rng.sample(bait, at.bait)
     rng.shuffle(shown)
     return question, shown
+
+
+def hide_one(world: World, at: Step, asked: list[str], rng: Random) -> tuple[Puzzle, str]:
+    """A topic this run has not had, and the answer of it to find."""
+    puzzle = rng.choice([p for p in world.puzzles if p.topic not in asked] or world.puzzles)
+    return puzzle, rng.choice(_known(puzzle.names, at.level))
+
+
+def found(guesses: int) -> int:
+    """The worth of a secret found with this many guesses."""
+    return TOP - GUESS_COST * (guesses - 1)
 
 
 def guess(fame: float) -> float:

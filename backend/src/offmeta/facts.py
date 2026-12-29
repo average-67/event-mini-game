@@ -44,6 +44,7 @@ class Table:
             for key, (words, level) in facts.items()
         ]
         self.level: int = raw.get("level", 1)  # of the question without a fact
+        self.secret: bool = raw.get("secret", False)  # one of its answers can be the hidden one
         self.bait: list[str] = raw.get("bait", [])
         self.alias: dict[str, str] = raw.get("alias", {})
         self.rows: dict[str, set[str]] = {}

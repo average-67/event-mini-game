@@ -342,6 +342,47 @@ def test_typing_after_the_clock_is_refused(
     assert late.json() == {"detail": "too_late"}
 
 
+def test_the_secret_is_found_by_its_clues(client: TestClient) -> None:
+    run = start(client, "secret")["run"]
+    shown = client.post(f"/api/runs/{run}/next").json()
+    call = call_of(client, run)
+    (secret,) = call["valid"]
+    assert secret not in str(shown | {"names": []})  # the list has every name, so it tells nothing
+    guess = next(n for n in shown["names"] if n != secret)
+    said = post(client, run, "type", text=guess).json()
+    puzzle = next(p for p in bank.worlds()["lanes"].puzzles if p.topic == call["topic"])
+    assert 0 < len(said["clues"]) <= bank.CLUES
+    for clue in said["clues"]:
+        assert clue["words"] in puzzle.true[guess]
+        assert clue["shared"] == (clue["words"] in puzzle.true[secret])
+    assert not said["done"]
+    assert client.post(f"/api/runs/{run}/next").json()["clues"] == [said["clues"]]  # a reload
+    assert post(client, run, "type", text=guess).json() == {"miss": "taken"}
+    assert post(client, run, "type", text=secret).json()["done"]
+    assert post(client, run, "type", text=shown["names"][-1]).status_code == 409
+    out = post(client, run, "pick", picks=[None]).json()
+    assert out["scores"][0]["base"] == game.found(2)
+    assert store_of(client).totals()["picks"] == 0  # looking for one answer is no opinion
+
+
+def test_a_secret_nobody_finds_pays_nothing(client: TestClient) -> None:
+    run = start(client, "secret")["run"]
+    names = client.post(f"/api/runs/{run}/next").json()["names"]
+    (secret,) = call_of(client, run)["valid"]
+    wrong = [n for n in names if n != secret][:6]
+    done = [post(client, run, "type", text=n).json()["done"] for n in wrong]
+    assert done == [False] * 5 + [True]
+    out = post(client, run, "pick", picks=[0]).json()
+    assert (out["picks"], out["scores"][0]["points"]) == ([None], 0)
+    assert out["answers"][0]["answer"] == secret
+
+
+def test_an_unsure_fact_gives_no_clue() -> None:
+    true = {"Moon": frozenset({"big", "grey"}), "Sun": frozenset({"big"})}
+    puzzle = bank.Puzzle("a ball", ("Moon", "Sun"), true, {"Sun": frozenset({"grey"})})
+    assert puzzle.clues("Moon", "Sun") == [("big", True)]
+
+
 def test_a_hunt_pays_for_wolves_only(client: TestClient) -> None:
     every = play(
         client, start(client, "hunt")["run"], lambda t: [i for i, x in enumerate(t) if x[1]]
