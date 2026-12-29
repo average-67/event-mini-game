@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Literal
 from offmeta.bank import LEVELS, Question, World, shelves
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
     from random import Random
 
 type Kind = Literal["shoot", "type", "hunt", "hide", "take"]
@@ -73,6 +74,7 @@ STEPS: dict[Mode, tuple[Step, ...]] = {
     "duel": tuple(CLIMB[i] for i in (0, 0, 2, 2, 4, 4)),  # in pairs: each side is the sheep once
 }
 LIVES = 3
+KNOWN = 8  # answers a warm-up can always show, however short the list
 SURVIVAL_MAX = 20  # a session stays under three minutes
 LINE_FIRST, LINE_STEP, LINE_TOP = 150, 50, 800  # what a survival call must be worth
 ROOM = 4  # a typed question has this many answers for each one it asks
@@ -123,6 +125,11 @@ def _fits(q: Question, at: Step, recent: list[str]) -> bool:
     return q.topic not in recent and len(q.valid) >= at.valid and len(q.bait) >= at.bait
 
 
+def _known(names: Sequence[str], level: int) -> Sequence[str]:
+    """The best known part of a list: a third for a warm-up, all of it at the last level."""
+    return names[: max(KNOWN, len(names) * (level + 1) // (LEVELS + 1))]
+
+
 def draw(world: World, at: Step, asked: list[str], rng: Random) -> tuple[Question, list[str]]:
     """A question on a topic the run has not touched lately, and the answers to show, mixed."""
     recent = asked[-min(RECENT, len(world.fame) // 3) :]
@@ -135,11 +142,12 @@ def draw(world: World, at: Step, asked: list[str], rng: Random) -> tuple[Questio
         if pools:
             break
     question = rng.choice(rng.choice(pools))
+    valid, bait = (_known(names, question.level) for names in (question.valid, question.bait))
     # one answer from each part of the list, so a favourite and a rare one are always there
-    size = len(question.valid)
+    size = len(valid)
     cuts = [size * i // at.valid for i in range(at.valid + 1)] if at.valid else []
-    shown = [question.valid[rng.randrange(a, b)] for a, b in itertools.pairwise(cuts)]
-    shown += rng.sample(question.bait, at.bait)
+    shown = [valid[rng.randrange(a, b)] for a, b in itertools.pairwise(cuts)]
+    shown += rng.sample(bait, at.bait)
     rng.shuffle(shown)
     return question, shown
 

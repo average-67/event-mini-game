@@ -132,6 +132,14 @@ def test_draw_fills_the_screen_for_every_step(mode: game.Mode) -> None:
                 asked.append(question.topic)
 
 
+def test_a_warm_up_shows_what_most_players_know() -> None:
+    world, at = bank.worlds()["lanes"], game.Step("shoot", 1, 4, 1, 14)
+    for seed in range(200):
+        question, shown = game.draw(world, at, [], Random(seed))
+        known = question.valid[: max(game.KNOWN, len(question.valid) // 3)]
+        assert question.level > 1 or set(shown) & set(question.valid) <= set(known)
+
+
 def test_rare_answers_are_worth_more_and_picks_move_them() -> None:
     rates = {
         "dragon": game.rate(game.guess(1), 0, 0),
