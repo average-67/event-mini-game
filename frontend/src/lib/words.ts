@@ -1,4 +1,4 @@
-import type { Mode, Result, Reveal, Shown } from '@/lib/api'
+import type { Mode, Result, Reveal, Shown, Standing, World } from '@/lib/api'
 
 export type Tone = 'offmeta' | 'rare' | 'good' | 'flock' | 'wolf' | 'slow'
 
@@ -6,6 +6,7 @@ export const MODE_NAMES: Record<Mode, string> = {
   mix: 'Mix',
   type: 'Type it',
   climb: 'Shoot',
+  secret: 'Secret',
   hunt: 'Wolf hunt',
   hide: 'Hide',
   survival: 'Chase',
@@ -13,8 +14,12 @@ export const MODE_NAMES: Record<Mode, string> = {
   duel: 'Two players',
 }
 
-/** How hard a question is, from the level the server gives. */
-export const LEVELS = ['Warm-up', 'Easy', 'Normal', 'Hard', 'Brutal']
+/** The colour of a rank, light enough to read on a dark card. */
+export const inTint = (tint: string) => `color-mix(in oklab, ${tint} 65%, white)`
+
+/** The points in a division, in the unit of the world. */
+export const points = (world: World, at: Standing) =>
+  world.unit ? `${at.points} ${world.unit}` : `${at.points}%`
 
 /** In a duel both sides are the sheep in turn; the left one starts. */
 export const sheepSide = (call: number) => call % 2
@@ -27,6 +32,11 @@ export const favourites = (answers: Shown[]) =>
 export const verdict = (reveal: Reveal): { tone: Tone; title: string } => {
   const { base } = reveal.scores[0]
   const at = reveal.picks[0]
+  if (reveal.kind === 'secret') {
+    if (at === null) return { tone: 'slow', title: 'Still hidden' }
+    if (base === 1000) return { tone: 'offmeta', title: 'On the first guess!' }
+    return base >= 700 ? { tone: 'rare', title: 'Found it' } : { tone: 'good', title: 'Found late' }
+  }
   if (at === null) return { tone: 'slow', title: 'Too slow' }
   const hit = reveal.answers[at]
   if (reveal.kind === 'hunt') {

@@ -1,29 +1,19 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Sprite } from '@/components/sprite'
-import { CROWNED, dressed, type Fills, SHEEP } from '@/art/sprites'
+import { dressed, type Fills, SHEEP } from '@/art/sprites'
 import { FLOCK } from '@/lib/herd'
 import type { WorldId } from '@/lib/api'
 import type { Spot } from '@/lib/drift'
 import { calm } from '@/lib/motion'
 
 type SheepProps = {
-  rank?: number
   fills?: Fills
   cell?: number
   label?: string
   className?: string
 }
 
-/** One sheep. The top rank wears a crown. */
-export const Sheep = ({ rank, fills, cell = 2, label, className }: SheepProps) => (
-  <Sprite
-    rows={rank === 6 ? CROWNED : SHEEP}
-    fills={fills}
-    cell={cell}
-    label={label}
-    className={className}
-  />
-)
+export const Sheep = (props: SheepProps) => <Sprite rows={SHEEP} {...props} />
 
 const scatter = (width: number, ground: number, deep: number, turn: number): Spot[] =>
   Array.from({ length: FLOCK }, (_, i) => {

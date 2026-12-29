@@ -1,20 +1,48 @@
 /** The shapes of `backend/src/offmeta/app.py`. */
 export type WorldId = 'lanes' | 'site' | 'avenue' | 'drop' | 'house'
-export type Mode = 'mix' | 'daily' | 'type' | 'climb' | 'hunt' | 'hide' | 'survival' | 'duel'
+export type Mode =
+  | 'mix'
+  | 'daily'
+  | 'type'
+  | 'climb'
+  | 'secret'
+  | 'hunt'
+  | 'hide'
+  | 'survival'
+  | 'duel'
 /** What a call asks for: one rare answer to shoot or answers to type, all the wolves, the favourites
- * of the flock, or a side in a question without a right answer. */
-export type Kind = 'shoot' | 'type' | 'hunt' | 'hide' | 'take'
+ * of the flock, a side in a question without a right answer, or the one answer that is hidden. */
+export type Kind = 'shoot' | 'type' | 'hunt' | 'hide' | 'take' | 'secret'
 
-export type World = { id: WorldId; name: string; blurb: string; questions: number }
+export type Rank = { name: string; tint: string }
+export type World = {
+  id: WorldId
+  name: string
+  blurb: string
+  questions: number
+  ranks: Rank[]
+  unit: string // of the points in a division; empty: a percentage
+  unranked: string
+}
 export type Worlds = {
   worlds: World[]
   daily: { day: string; world: WorldId }
-  ranks: { name: string; floor: number }[]
 }
-export type Standing = { rating: number; rank: number; floor: number; next: number | null }
-export type Profile = Standing & { games: number; daily_done: boolean }
+export type Standing = {
+  rating: number
+  step: number // counts divisions
+  rank: number
+  name: string // with the division
+  points: number // from 0 to the next step at 100
+  next: string | null
+}
+export type Profile = {
+  daily_done: boolean
+  worlds: Record<WorldId, Standing & { games: number }>
+}
 
 export type Run = { run: string; world: WorldId; calls: number | null; name: string }
+export type Clue = { words: string; shared: boolean }
 export type Call = {
   number: number
   kind: Kind
@@ -22,12 +50,16 @@ export type Call = {
   line: number // in a chase: what the call must be worth
   fits: number // answers that count
   found: string[] // typed before a reload
+  clues: Clue[][] // for each of them, when an answer is hidden
+  names: string[] // what can be hidden
   text: string
-  level: number
+  level: number // how fast the targets move
+  rank: number | null
   seconds: number
   double: boolean
   answers: string[]
   spent: number // seconds of the clock that are gone, after a reload
+  health: number
   total: number[]
   scout: boolean
   lives: number
@@ -77,13 +109,14 @@ export type Reveal = {
   scores: { points: number; flick: number; base: number }[]
   caught: boolean // in a duel: the wolf guessed the pick of the sheep
   herd: boolean
+  health: number
   total: number[]
   lives: number | null
   result: Result | null
 }
 export type Said =
   | { miss: 'unknown' | 'taken' | 'wrong' }
-  | { answer: string; points: number; done: boolean }
+  | { answer: string; points: number | null; clues: Clue[]; done: boolean }
 export type Mover = {
   world: WorldId
   topic: string
@@ -93,7 +126,14 @@ export type Mover = {
   moved: number
 }
 export type Board = {
-  rows: { id: string; name: string; world: WorldId; score: number; rank: number }[]
+  rows: {
+    id: string
+    name: string
+    world: WorldId
+    score: number
+    rank: number
+    rank_name: string
+  }[]
   latest: { id: string; name: string; mode: Mode; world: WorldId; score: number }[]
   totals: { runs: number; picks: number }
   nerfed: Mover[]

@@ -160,10 +160,19 @@ class Play:
                 "names": self._puzzle(row["world"], call).names if call["kind"] == "secret" else [],
                 "clues": [self._clues(row["world"], call, word) for word in call["found"]],
                 "spent": time.time() - call["since"],  # more than zero after a reload
+                "health": self._health(row["mode"], state),
                 "total": state["score"],
                 "scout": state["scout"],
                 "lives": state["lives"],
             }
+
+    def _health(self, mode: game.Mode, state: dict[str, Any]) -> int:
+        """0 to 100: the lives left in a chase, elsewhere what the run can still be worth. A weak
+        answer hurts, and nothing heals."""
+        if mode == "survival":
+            return round(100 * state["lives"] / game.LIVES)
+        lost = sum(1 - x["worth"] / game.TOP for x in state["log"])
+        return round(100 * (1 - lost / len(game.STEPS[mode])))
 
     def _ask(
         self, row: dict[str, Any], at: game.Step, asked: list[str], rng: Random
@@ -417,6 +426,7 @@ class Play:
                 "scores": scores,
                 "caught": caught,
                 "herd": herd,
+                "health": self._health(row["mode"], state),
                 "total": state["score"][: len(sides)],
                 "lives": state["lives"] if row["mode"] == "survival" else None,
                 "result": self._finish(row, state, len(state["log"])) if over else None,

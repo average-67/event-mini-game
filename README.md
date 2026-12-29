@@ -10,13 +10,14 @@ Name something you buy in an in-game shop. Most people say a sword. The rare ans
 
 You are the black sheep. After every call 24 white sheep run to the answers the crowd picks: the fewer sheep on yours, the more points. Answers that do not fit the question are **wolves** and pay nothing.
 
-There are five kinds of call, and a mix has them all:
+There are six kinds of call. A mix has the first five:
 
 - **Type** an answer of your own, then two, then three. A wrong word costs only time.
 - **Shoot** the rarest of the moving answers.
 - **Hunt** the wolves: shoot every answer that does not fit.
 - **Hide:** a wolf is near, so do the opposite and pick what the whole flock would.
 - **Take** one of two sides. The smaller side pays.
+- **Secret:** one answer is hidden. Each guess shows what it has in common with it, and six guesses have to do.
 
 Once a run a sheepdog can point out a wolf.
 
@@ -27,6 +28,7 @@ Once a run a sheepdog can point out a wolf.
 | Mix | Seven calls of all kinds, each harder than the last. The final one counts double. Ranked. |
 | Type it | Six questions, twelve answers to type. Ranked. |
 | Shoot | Seven calls on moving targets, from easy to hard. Ranked. |
+| Secret | Three hidden answers to find from clues. Fewer guesses pay more. Ranked. |
 | Daily | The same mix for everybody, once a day. Ranked. |
 | Chase | A wolf runs behind you. Each call has to pay more points than the last one had to, or it gets closer. Three misses and it has you. |
 | Wolf hunt | Six calls, from two wolves to five. |
@@ -35,7 +37,7 @@ Once a run a sheepdog can point out a wolf.
 
 Five bundles, one for each kind of game: MOBA, tactical shooter, hero shooter, battle royale and breach shooter. Each has its own picture, music, way the targets move and about 1,000 questions (more than 5,000 in all). The questions are about video games: the genre of each world, drafts and bans, rounds and maps, casters and coaches, and what players say when they lose.
 
-**The gamer skill** is reading the meta: guessing what everybody else will do and going the other way, under a clock. Hide trains the other half: knowing what the crowd will do. The result shows the share of the points on offer, the calls that paid, time per call and aim. A rating moves you through seven ranks, from Flock to Offmeta.
+**The gamer skill** is reading the meta: guessing what everybody else will do and going the other way, under a clock. Hide trains the other half: knowing what the crowd will do. The result shows the share of the points on offer, the calls that paid, time per call and aim. Secret trains deduction. Each world has a rating and a rank of its own, from Flock to Offmeta, and every question shows the rank it is made for.
 
 ## Run it
 
@@ -46,7 +48,7 @@ npm run setup && npm run build   # the web app
 uv run offmeta serve             # http://localhost:8300
 ```
 
-`OFFMETA_PACKS` names a folder with five other question packs (`lanes.toml`, `site.toml`, `avenue.toml`, `drop.toml`, `house.toml`). Packs about real games need the permission of their owners before they are shown in public or in the video.
+`OFFMETA_PACKS` names a folder with five other question packs (`lanes.toml`, `site.toml`, `avenue.toml`, `drop.toml`, `house.toml`), each with its own questions and rank ladder. Packs about real games need the permission of their owners before they are shown in public or in the video.
 
 ## At a booth
 

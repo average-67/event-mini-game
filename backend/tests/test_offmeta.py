@@ -362,6 +362,7 @@ def test_the_secret_is_found_by_its_clues(client: TestClient) -> None:
     assert post(client, run, "type", text=shown["names"][-1]).status_code == 409
     out = post(client, run, "pick", picks=[None]).json()
     assert out["scores"][0]["base"] == game.found(2)
+    assert out["health"] == round(100 - (game.TOP - game.found(2)) / game.TOP * 100 / 3)
     assert store_of(client).totals()["picks"] == 0  # looking for one answer is no opinion
 
 

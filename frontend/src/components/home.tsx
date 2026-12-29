@@ -2,22 +2,24 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Check, Dices, Pencil, Trophy } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { HUNTER, ICONS, RANK_WOOL, WOLF, YOU } from '@/art/sprites'
+import { HUNTER, ICONS, WOLF, YOU } from '@/art/sprites'
+import { Emblem } from '@/components/emblem'
 import { Flock, Sheep } from '@/components/flock'
 import { Halftone } from '@/components/halftone'
 import { Scene } from '@/components/scene'
 import { SoundButton } from '@/components/sound-button'
 import { Sprite } from '@/components/sprite'
 import { useStage } from '@/components/use-size'
-import { api, type Mode, type WorldId, type Worlds } from '@/lib/api'
+import { api, type Mode, type World, type WorldId, type Worlds } from '@/lib/api'
 import { getPlayer, isBooth, newPlayer, savePlayer } from '@/lib/player'
 import { sfx, wake } from '@/lib/sound'
-import { MODE_NAMES, number } from '@/lib/words'
+import { inTint, MODE_NAMES, number, points } from '@/lib/words'
 
 const MODES: { id: Mode; note: string; rated: boolean }[] = [
   { id: 'mix', note: 'A bit of everything, harder every call', rated: true },
   { id: 'type', note: 'Name what nobody else would name', rated: true },
   { id: 'climb', note: 'Hit the rare answer while it moves', rated: true },
+  { id: 'secret', note: 'Six guesses to find the hidden one', rated: true },
   { id: 'daily', note: 'One mix a day, the same for everyone', rated: true },
   { id: 'survival', note: 'Stay ahead of a wolf that speeds up', rated: false },
   { id: 'hunt', note: 'Find the wolves that hide among sheep', rated: false },
@@ -26,14 +28,15 @@ const MODES: { id: Mode; note: string; rated: boolean }[] = [
 ]
 const ATTRACT_MS = 7000 // a booth without a player shows the next world
 
-const PlayerCard = ({ ranks }: { ranks: Worlds['ranks'] }) => {
+const PlayerCard = ({ world }: { world: World }) => {
   const [player, setPlayer] = useState(getPlayer)
   const [draft, setDraft] = useState<string | null>(null)
   const { data } = useQuery({
     queryKey: ['profile', player.id],
     queryFn: () => api.profile(player.id),
   })
-  const rank = data?.rank ?? 1
+  const at = data?.worlds[world.id]
+  const rank = at?.games ? at.rank : null
   const rename = (name: string) => {
     if (name.trim()) setPlayer(savePlayer({ ...player, name: name.trim().slice(0, 16) }))
     setDraft(null)
@@ -48,7 +51,7 @@ const PlayerCard = ({ ranks }: { ranks: Worlds['ranks'] }) => {
   }, [player.name])
   return (
     <section className="panel flex items-center gap-4 p-4" aria-label="You">
-      <Sheep rank={rank} fills={RANK_WOOL[rank]} cell={4} className="shrink-0" />
+      <Emblem key={world.id} world={world} rank={rank} cell={4} />
       <div className="min-w-0 flex-1">
         {draft === null ? (
           <p className="num truncate text-lg font-bold" data-testid="name">
@@ -73,7 +76,14 @@ const PlayerCard = ({ ranks }: { ranks: Worlds['ranks'] }) => {
           </form>
         )}
         <p className="num text-sm text-muted">
-          {data?.games ? `${ranks[rank].name}, ${data.rating}` : 'Play a mix to get your rank'}
+          {at && rank !== null ? (
+            <>
+              <b style={{ color: inTint(world.ranks[rank].tint) }}>{at.name}</b>,{' '}
+              {points(world, at)}
+            </>
+          ) : (
+            `${world.unranked} in ${world.name}`
+          )}
         </p>
       </div>
       <button
@@ -97,7 +107,7 @@ const PlayerCard = ({ ranks }: { ranks: Worlds['ranks'] }) => {
   )
 }
 
-const TodayTop = () => {
+const TodayTop = ({ about }: { about: Worlds }) => {
   const { data } = useQuery({
     queryKey: ['board', 'mix', '', 'today'],
     queryFn: () => api.board('mix', '', 'today'),
@@ -116,7 +126,12 @@ const TodayTop = () => {
           {data.rows.slice(0, 4).map((row, i) => (
             <li key={row.id} className="num flex items-center gap-3 text-sm">
               <span className="w-4 text-faint">{i + 1}</span>
-              <Sheep rank={row.rank} fills={RANK_WOOL[row.rank]} cell={1.5} />
+              <Emblem
+                world={about.worlds.find((x) => x.id === row.world) ?? about.worlds[0]}
+                rank={row.rank}
+                cell={1.5}
+                label={row.rank_name}
+              />
               <span className="min-w-0 flex-1 truncate">{row.name}</span>
               <b>{number(row.score)}</b>
             </li>
@@ -228,7 +243,7 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
         <div className="grid flex-1 grid-cols-1 items-start gap-5 lg:grid-cols-[1.7fr_1fr]">
           <div>
             <div
-              className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3"
+              className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3"
               role="group"
               aria-label="Pick a mode"
             >
@@ -244,19 +259,19 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
                     setMode(m.id)
                   }}
                 >
-                  <span className="flex w-full items-center gap-2.5 sm:flex-wrap sm:justify-between">
+                  <span className="flex w-full items-center gap-2.5">
                     <Sprite
                       rows={ICONS[m.id]}
-                      cell={w < 640 ? 3 : 4}
+                      cell={3}
                       fills={{ x: 'var(--brand)' }}
                       className="shrink-0"
                     />
+                    <b className="num sm:text-lg">{MODE_NAMES[m.id]}</b>
                     {m.rated && (
-                      <span className="num rounded bg-raised px-1.5 text-xs text-muted max-sm:hidden">
+                      <span className="num ml-auto rounded bg-raised px-1.5 text-xs text-muted max-sm:hidden">
                         ranked
                       </span>
                     )}
-                    <b className="num sm:w-full sm:text-lg">{MODE_NAMES[m.id]}</b>
                   </span>
                   <span className="text-sm text-muted">{m.note}</span>
                 </button>
@@ -284,8 +299,8 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
           </div>
 
           <div className="grid grid-cols-1 gap-4">
-            <PlayerCard ranks={about.ranks} />
-            <TodayTop />
+            <PlayerCard world={now} />
+            <TodayTop about={about} />
           </div>
         </div>
       </div>

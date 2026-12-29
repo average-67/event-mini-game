@@ -1,15 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
-import { RANK_WOOL } from '@/art/sprites'
-import { Flock, Sheep } from '@/components/flock'
+import { Emblem } from '@/components/emblem'
+import { Flock } from '@/components/flock'
 import { Scene } from '@/components/scene'
 import { useStage } from '@/components/use-size'
 import { Halftone } from '@/components/halftone'
 import { api, type Mode, type Mover, type WorldId, type Worlds } from '@/lib/api'
 import { MODE_NAMES, number } from '@/lib/words'
 
-const MODES: Mode[] = ['mix', 'type', 'climb', 'hunt', 'hide', 'survival', 'daily']
+const MODES: Mode[] = ['mix', 'type', 'climb', 'secret', 'hunt', 'hide', 'survival', 'daily']
 const FRESH_MS = 3000 // a second screen shows a new score about as fast as the player sees it
 
 const Movers = ({
@@ -61,7 +61,7 @@ export const BoardView = ({ about }: { about: Worlds }) => {
     placeholderData: (old) => old,
   })
   const scene = world || (data?.latest[0]?.world ?? 'lanes')
-  const name = (id: WorldId) => about.worlds.find((x) => x.id === id)?.name ?? ''
+  const named = (id: WorldId) => about.worlds.find((x) => x.id === id) ?? about.worlds[0]
   return (
     <main ref={ref} data-world={scene} className="fixed inset-0 overflow-y-auto">
       <div className="fixed inset-0">
@@ -134,15 +134,11 @@ export const BoardView = ({ about }: { about: Worlds }) => {
                   className={`rise flex items-center gap-4 rounded-lg px-3 py-2 ${i === 0 ? 'bg-brand text-black' : 'bg-raised'} ${row.id === data.latest[0]?.id ? 'outline-2 outline-brand-2' : ''}`}
                 >
                   <span className="num w-8 text-right text-xl font-extrabold">{i + 1}</span>
-                  <Sheep
-                    rank={row.rank}
-                    fills={RANK_WOOL[row.rank]}
-                    label={about.ranks[row.rank].name}
-                  />
+                  <Emblem world={named(row.world)} rank={row.rank} cell={2} />
                   <span className="min-w-0 flex-1">
                     <b className="num block truncate text-lg">{row.name}</b>
                     <span className={`block truncate text-sm ${i ? 'text-faint' : ''}`}>
-                      {about.ranks[row.rank].name}, {name(row.world)}
+                      {row.rank_name}, {named(row.world).name}
                     </span>
                   </span>
                   <span className="num text-2xl font-extrabold">{number(row.score)}</span>

@@ -3,6 +3,7 @@ import {
   api,
   ApiError,
   type Call,
+  type Clue,
   type Kind,
   type Mode,
   type Reveal,
@@ -19,6 +20,7 @@ const READ_MS: Record<Kind, number> = {
   shoot: 1300,
   take: 1300,
   type: 1700,
+  secret: 1700,
   hunt: 2000,
   hide: 2000,
 }
@@ -29,7 +31,7 @@ const HOLD_MS = 700 // a press this soon after the shot does not skip it
 /** ask: read the question; aim: the clock runs; sent: waiting for the server; open: the answer. */
 export type Phase = 'load' | 'ask' | 'aim' | 'sent' | 'open' | 'over'
 
-export type Word = { answer: string; points: number | null }
+export type Word = { answer: string; points: number | null; clues: Clue[] }
 export type Miss = { word: string; why: Extract<Said, { miss: string }>['miss']; n: number }
 
 type Setup = { mode: Mode; world: WorldId; player: string; name: string }
@@ -74,7 +76,7 @@ export const useRun = ({ mode, world, player, name }: Setup) => {
         setLocked(lockedRef.current)
         shotsRef.current = { at: [], aim: [] }
         setShots([])
-        setWords(next.found.map((answer) => ({ answer, points: null })))
+        setWords(next.found.map((answer, i) => ({ answer, points: null, clues: next.clues[i] })))
         have.current = next.found.length
         // what is still on its way belongs to the call before
         saying.current = null
@@ -198,7 +200,8 @@ export const useRun = ({ mode, world, player, name }: Setup) => {
           have.current++
           sfx.good()
           setMiss(null)
-          setWords((all) => [...all, { answer: said.answer, points: said.points }])
+          const { answer, points, clues } = said
+          setWords((all) => [...all, { answer, points, clues }])
           return said.done
         } catch (e) {
           // the clock closes a call that is too late for one more word

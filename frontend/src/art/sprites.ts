@@ -18,13 +18,6 @@ export const SHEEP = [
   '...ll.ll.ll.ll....',
 ]
 
-/** The same sheep with a crown, for the top rank. */
-export const CROWNED = [
-  '.............g.g.g',
-  '.............ggggg',
-  ...SHEEP.map((row, i) => (i === 0 ? '.....wwwwww..ggggg' : row)),
-]
-
 const HAT: Record<WorldId, { rows: [string, string, string]; m: string; n: string }> = {
   lanes: {
     rows: ['..............m...', '.............mmm..', '.....wwwwww.nnnnn.'],
@@ -194,18 +187,7 @@ const wool = (w: string, h: string, s: string, f = '#3a3142'): Fills => ({
   c: 'var(--brand)',
 })
 
-/** The wool gets darker with the rank. */
-export const RANK_WOOL: Fills[] = [
-  wool('#f4f1ea', '#ffffff', '#c5bfd0'),
-  wool('#d9d2c4', '#efe9dd', '#a89f93'),
-  wool('#a9b4c6', '#ccd5e2', '#7c879b'),
-  wool('#c07a4e', '#dd9d72', '#8c5233'),
-  wool('#6c5a8e', '#8f7bb5', '#483a66', '#f0d9c0'),
-  wool('#34303f', '#585268', '#201d29', '#f0d9c0'),
-  wool('#1f1b2b', '#4a4360', '#120f1b', '#ffe2a8'),
-]
-
-/** You, whatever the rank, next to a white flock. */
+/** You, next to a white flock. */
 export const YOU = wool('#34303f', '#645d78', '#201d29', '#f0d9c0')
 export const RIVAL = { ...wool('#7a2f4b', '#a84c6c', '#511c30', '#f0d9c0'), c: 'var(--brand-2)' }
 
@@ -257,6 +239,17 @@ export const ICONS: Record<Mode, string[]> = {
     '..xxxxx..',
     '....x....',
     '....x....',
+  ],
+  secret: [
+    '..xxxxx..',
+    '.xx...xx.',
+    '.xx...xx.',
+    '.....xx..',
+    '....xx...',
+    '....xx...',
+    '.........',
+    '....xx...',
+    '....xx...',
   ],
   hunt: [
     'x.......x',
@@ -313,4 +306,192 @@ export const ICONS: Record<Mode, string[]> = {
     '.x.....x.',
     '.x.....x.',
   ],
+}
+
+const mirror = (rows: string[]) =>
+  rows.map((row) => row + [...row].slice(0, -1).toReversed().join(''))
+
+/** The rank emblem of each world, our own drawings: the left half with the middle column. `r` is
+ * the rank's colour, `q` its light and `o` its dark one; `m` and `n` are for higher ranks. `y` is
+ * the row in which the sheep stands. */
+export const EMBLEM: Record<WorldId, { rows: string[]; y: number }> = {
+  lanes: {
+    y: 8,
+    rows: mirror([
+      '..........n',
+      '.......n.nn',
+      '.......nnnn',
+      'm....oooooo',
+      'mm...oqqqqq',
+      'mmm..oqrrrr',
+      '.mmm.oqrrrr',
+      'mmmm.oqrrrr',
+      '.mmmmoqrrrr',
+      '..mmmoqrrrr',
+      '...mmoqrrrr',
+      '....moqrrrr',
+      '.....oqrrrr',
+      '......oqrrr',
+      '.......oqrr',
+      '........oqr',
+      '.........oo',
+    ]),
+  },
+  site: {
+    y: 9,
+    rows: mirror([
+      '..........n',
+      '.........nn',
+      '........nn.',
+      '..........o',
+      '.........oq',
+      '........oqr',
+      '.......oqrr',
+      '..m...oqrrr',
+      '.mm..oqrrrr',
+      'mmm.oqrrrrr',
+      '.mm..oqrrrr',
+      '..mm..oqrrr',
+      '...mm..oqrr',
+      '....mm..oqr',
+      '.....mm..oq',
+      '......mm..o',
+      '.......mm..',
+    ]),
+  },
+  avenue: {
+    y: 9,
+    rows: mirror([
+      '..........n',
+      '.....n....n',
+      '......n..nn',
+      '.......oooo',
+      '.....ooqqqq',
+      '..m.oqqrrrr',
+      '...moqrrrrr',
+      'mm.oqrrrrrr',
+      '...oqrrrrrr',
+      'mm.oqrrrrrr',
+      '...oqrrrrrr',
+      'mm.oqrrrrrr',
+      '...moqrrrrr',
+      '..m.oqqrrrr',
+      '.....ooqqqq',
+      '.......oooo',
+      '...........',
+    ]),
+  },
+  drop: {
+    y: 7,
+    rows: mirror([
+      '.......n..n',
+      '.......nnnn',
+      '........ooo',
+      '......ooqqq',
+      '....ooqqrrr',
+      '....oqrrrrr',
+      '.mm.oqrrrrr',
+      'mm..oqrrrrr',
+      '.mm.oqrrrrr',
+      '....oqrrrrr',
+      '....ooqqrrr',
+      '......ooqqq',
+      '....r...ooo',
+      '....rrr....',
+      '......rrr..',
+      '....m...rrr',
+      '....mmm...r',
+    ]),
+  },
+  house: {
+    y: 8,
+    rows: mirror([
+      '.....n..n.n',
+      '.....nnnnnn',
+      '..ooooooooo',
+      '..oqqqqqqqq',
+      'm.oqrrrrrrr',
+      'm.oqrrrrrrr',
+      'mmoqrrrrrrr',
+      'm.oqrrrrrrr',
+      'm.oqrrrrrrr',
+      'mmoqrrrrrrr',
+      'm.oqrrrrrrr',
+      'm.oqrrrrrrr',
+      '..oqqqqqqqq',
+      '..ooooooooo',
+      '..o.oo.oo.o',
+      '..oo.oo.oo.',
+      '...........',
+    ]),
+  },
+}
+
+/** What a score is counted in, for the bar at the bottom: coins, chips, spirits, notes, points. */
+export const COIN: Record<WorldId, Outfit> = {
+  lanes: {
+    rows: [
+      '..oooo..',
+      '.oqqqqo.',
+      'oqqnnqqo',
+      'oqnqqnqo',
+      'oqnqqnqo',
+      'oqqnnqqo',
+      '.oqqqqo.',
+      '..oooo..',
+    ],
+    fills: { o: '#8a6420', q: '#f0c04a', n: '#fff0b0' },
+  },
+  site: {
+    rows: [
+      '..qqqq..',
+      '.q....q.',
+      'q.qqqq.q',
+      'q.q..q.q',
+      'q.q....q',
+      'q.qqqq.q',
+      '.q....q.',
+      '..qqqq..',
+    ],
+    fills: { q: '#cfeeea' },
+  },
+  avenue: {
+    rows: [
+      '....q...',
+      '...qq...',
+      '..qqq.q.',
+      '.qqnqqq.',
+      '.qnnnqq.',
+      '.qnnnqq.',
+      '..qnqq..',
+      '...qq...',
+    ],
+    fills: { q: '#5fe6c0', n: '#e0fff4' },
+  },
+  drop: {
+    rows: [
+      '........',
+      'qqqqqqqq',
+      'qnnqqnnq',
+      'qnqooqnq',
+      'qnqooqnq',
+      'qnnqqnnq',
+      'qqqqqqqq',
+      '........',
+    ],
+    fills: { q: '#5f9a46', n: '#a7d885', o: '#e8ffd6' },
+  },
+  house: {
+    rows: [
+      '...qq...',
+      '...qq...',
+      '.qqqqqq.',
+      'qqqqqqqq',
+      '..qqqq..',
+      '.qqqqqq.',
+      '.qq..qq.',
+      'qq....qq',
+    ],
+    fills: { q: '#ffffff' },
+  },
 }

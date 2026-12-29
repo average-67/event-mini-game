@@ -254,7 +254,9 @@ export const Arena = ({
                   data-tone={tone(i)}
                   disabled={!live || hit >= 0}
                   aria-label={
-                    shown ? `${answer}: ${shown.bait ? 'wolf' : percent(shown.share)}` : answer
+                    shown && reveal?.kind !== 'secret'
+                      ? `${answer}: ${shown.bait ? 'wolf' : percent(shown.share)}`
+                      : answer
                   }
                   style={{ width, height: high, fontSize: size }}
                   onPointerDown={fire(i)}
@@ -292,7 +294,7 @@ export const Arena = ({
                       </kbd>
                     </span>
                   )}
-                  {shown && !shown.bait && (
+                  {shown && !shown.bait && reveal?.kind !== 'secret' && (
                     <span
                       className={`num pop text-sm ${herd?.rows ? 'absolute top-1/2 left-full ml-1.5 -translate-y-1/2 rounded bg-card px-1 text-foreground' : 'opacity-90'}`}
                     >

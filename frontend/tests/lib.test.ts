@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Shown, WorldId } from '@/lib/api'
-import { parts, SHEEP } from '@/art/sprites'
+import { COIN, EMBLEM, parts, SHEEP } from '@/art/sprites'
 import { aimOf, chipSize, drift } from '@/lib/drift'
 import { FLOCK, gather, headcount } from '@/lib/herd'
 import { fitText } from '@/lib/words'
@@ -103,6 +103,11 @@ it('draws every cell of a sprite once', () => {
     [...d.matchAll(/h(\d+)v1/g)].map((m) => Number(m[1])),
   )
   expect(drawn.reduce((a, b) => a + b)).toBe(cells)
+})
+
+it.each(WORLDS)('draws the emblem and the coin of %s without a slip', (world) => {
+  for (const rows of [EMBLEM[world].rows, COIN[world].rows])
+    expect(new Set(rows.map((row) => row.length)).size).toBe(1)
 })
 
 describe('fitText', () => {

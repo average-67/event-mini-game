@@ -129,6 +129,22 @@ test('typing an answer', async ({ page }) => {
   expect(middle).toBeLessThan(2)
 })
 
+test('the secret gives a clue for every guess', async ({ page }) => {
+  await page.goto('/play?mode=secret&world=avenue')
+  await phase(page, 'aim')
+  const input = page.getByLabel('Your answer')
+  for (let i = 0; i < 6; i++) {
+    if ((await page.locator('main').getAttribute('data-phase')) !== 'aim') break // a lucky guess
+    if (i) await expect(page.getByLabel('Clues').getByRole('listitem').first()).toBeVisible()
+    if (i === 2) await sound(page)
+    await input.fill('aeiourst'[i])
+    await page.locator('form').getByRole('button').nth(1).click() // the first name it offers
+    await page.waitForTimeout(400) // the last guess closes the panel
+  }
+  await phase(page, 'open')
+  await expect(page.getByText(/^It was /)).toBeVisible()
+})
+
 test('the wolf catches a sheep that never answers', async ({ page }) => {
   await page.goto('/play?mode=survival&world=house')
   for (let i = 0; i < 3; i++) {

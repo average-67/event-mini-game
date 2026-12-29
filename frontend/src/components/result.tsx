@@ -2,17 +2,18 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Check, RotateCcw, Share2, Trophy } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { HUNTER, RANK_WOOL, RIVAL, WOLF, YOU } from '@/art/sprites'
+import { HUNTER, RIVAL, WOLF, YOU } from '@/art/sprites'
 import { Count } from '@/components/count'
+import { Emblem } from '@/components/emblem'
 import { Flock, Sheep } from '@/components/flock'
 import { Scene } from '@/components/scene'
 import { SparkField, type Sparks } from '@/components/sparks'
 import { Sprite } from '@/components/sprite'
 import { useStage } from '@/components/use-size'
-import type { Mode, Result, WorldId, Worlds } from '@/lib/api'
+import type { Mode, Result, World, WorldId, Worlds } from '@/lib/api'
 import { getPlayer, isBooth } from '@/lib/player'
 import { sfx } from '@/lib/sound'
-import { number, percent, shareText } from '@/lib/words'
+import { inTint, number, percent, points, shareText } from '@/lib/words'
 
 const BOOTH_SECONDS = 25
 
@@ -24,48 +25,51 @@ const Fact = ({ name, value, note }: { name: string; value: ReactNode; note: str
   </div>
 )
 
-const RankBar = ({ result, ranks }: { result: Result; ranks: Worlds['ranks'] }) => {
+const RankBar = ({ result, world }: { result: Result; world: World }) => {
   const { before, after } = result
   const [at, setAt] = useState(before)
-  const up = after.rank > before.rank
+  const up = after.step > before.step
+  const first = result.games === 1 // the first ranked run places the player
   useEffect(() => {
     const id = window.setTimeout(() => {
       setAt(after)
-      if (after.rank > before.rank) sfx.rank()
+      if (up) sfx.rank()
     }, 900)
     return () => window.clearTimeout(id)
-  }, [after, before.rank])
-  const span = (at.next ?? at.floor + 350) - at.floor
+  }, [after, up])
   const change = after.rating - before.rating
+  const { tint } = world.ranks[at.rank]
+  const placed = !first || at === after
   return (
     <div className="flex items-center gap-5">
-      <div key={at.rank} className="pop shrink-0">
-        <Sheep rank={at.rank} fills={RANK_WOOL[at.rank]} cell={6} label={ranks[at.rank].name} />
+      <div key={placed ? at.step : 'new'} className="pop shrink-0">
+        <Emblem world={world} rank={placed ? at.rank : null} cell={5} />
       </div>
       <div className="min-w-0 flex-1">
-        <h2 className="text-2xl font-extrabold">
-          {ranks[at.rank].name}
-          {up && at === after && (
+        <h2 className="text-2xl font-extrabold" style={{ color: inTint(tint) }}>
+          {placed ? at.name : world.unranked}
+          {placed && at === after && (first || up) && (
             <span className="pop ml-3 inline-block rounded bg-brand px-2 text-base text-black">
-              Rank up
+              {first ? 'Placed' : after.rank > before.rank ? 'Rank up' : 'Promoted'}
             </span>
           )}
         </h2>
         <div className="my-2 h-3 overflow-hidden rounded-xs bg-raised">
           <div
-            className="h-full bg-brand transition-[width] duration-700"
-            style={{
-              width: `${Math.min(100, Math.max(3, ((at.rating - at.floor) / span) * 100))}%`,
-            }}
+            className="h-full transition-[width] duration-700"
+            style={{ width: `${Math.min(100, Math.max(3, at.points))}%`, background: tint }}
           />
         </div>
+        <p className="num flex flex-wrap justify-between gap-x-3 text-sm">
+          <b>{points(world, at)}</b>
+          {at.next && <span className="text-muted">{at.next} next</span>}
+        </p>
         <p className="num text-sm text-muted">
           Rating {at.rating}{' '}
           <span className={change < 0 ? 'text-negative' : 'text-positive'}>
             {change < 0 ? '−' : '+'}
             {Math.abs(change)}
           </span>
-          {at.next && `, ${ranks[at.rank + 1].name} at ${at.next}`}
         </p>
       </div>
     </div>
@@ -90,7 +94,8 @@ export const ResultView = ({ result, mode, world, about, onAgain }: ResultProps)
   const booth = isBooth()
   const duel = mode === 'duel'
   const [a, b] = result.score
-  const title = about.worlds.find((x) => x.id === world)?.name ?? ''
+  const here = about.worlds.find((x) => x.id === world) ?? about.worlds[0]
+  const title = here.name
 
   const leave = useCallback(() => {
     void navigate({ to: '/' })
@@ -187,9 +192,12 @@ export const ResultView = ({ result, mode, world, about, onAgain }: ResultProps)
                     : `${HUNTER[world].replace('the', 'The')} got you on call ${result.log.length}`}
                 </p>
               ) : result.rated ? (
-                <RankBar result={result} ranks={about.ranks} />
+                <RankBar result={result} world={here} />
               ) : (
-                <p className="text-muted">Practice: your rating stays at {result.after.rating}.</p>
+                <p className="flex items-center gap-3 text-muted">
+                  <Emblem world={here} rank={result.games ? result.after.rank : null} cell={2.5} />
+                  Practice: you stay {result.games ? result.after.name : here.unranked}
+                </p>
               )}
             </>
           )}
