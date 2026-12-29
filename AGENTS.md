@@ -6,7 +6,7 @@ Offmeta: a fast, mouse-only mini-game (shoot the answer nobody else would pick) 
 
 - Use original game assets only; record each asset's source and license. Avoid Riot IP and close imitations of Riot games' style or function in this game; Riot's limited asset list is not blanket permission to use Riot IP here. See [Riot IP and assets](docs/requirements.md#riot-ip-and-assets).
 - No third-party trademarks or copyrighted material/music in the game or demo video without permission.
-- A session stays under 3 minutes and resets cleanly for the next player; only the leaderboard, ratings and pick counts persist.
+- A session stays under 3 minutes and resets cleanly for the next player; only the leaderboard and pick counts persist.
 - Game rules and scoring live in `backend/src/offmeta/game.py` as pure functions, so they can be unit-tested. The server holds the answers and the score; the browser never learns which targets are wolves before the shot.
 - English only. Turn off training and data retention in AI tools used here.
 - Never commit to `main`: branch, pull request, green CI. Commit messages: `type(scope): summary`.

@@ -1,15 +1,6 @@
 /** The shapes of `backend/src/offmeta/app.py`. */
-export type WorldId = 'lanes' | 'site' | 'avenue' | 'drop' | 'house'
-export type Mode =
-  | 'mix'
-  | 'daily'
-  | 'type'
-  | 'climb'
-  | 'secret'
-  | 'hunt'
-  | 'hide'
-  | 'survival'
-  | 'duel'
+export type WorldId = 'lanes' | 'site'
+export type Mode = 'mix' | 'climb' | 'type' | 'secret'
 /** What a call asks for: one rare answer to shoot or answers to type, all the wolves, the favourites
  * of the flock, a side in a question without a right answer, or the one answer that is hidden. */
 export type Kind = 'shoot' | 'type' | 'hunt' | 'hide' | 'take' | 'secret'
@@ -23,31 +14,26 @@ export type World = {
   ranks: Rank[]
   unit: string // of the points in a division; empty: a percentage
   unranked: string
+  art: Partial<Record<Mode | 'card' | 'back', string>> // pictures its pack brings
+  icons: string[] // answers with a small picture, by their letters
 }
-export type Worlds = {
-  worlds: World[]
-  daily: { day: string; world: WorldId }
-}
+export type Worlds = { worlds: World[] }
 export type Standing = {
-  rating: number
   step: number // counts divisions
   rank: number
   name: string // with the division
   points: number // from 0 to the next step at 100
   next: string | null
 }
-export type Profile = {
-  daily_done: boolean
-  worlds: Record<WorldId, Standing & { games: number }>
-}
+/** The best rank in each world, null before the first run. */
+export type Profile = Record<WorldId, Standing | null>
 
-export type Run = { run: string; world: WorldId; calls: number | null; name: string }
+export type Run = { run: string; calls: number; name: string }
 export type Clue = { words: string; shared: boolean }
 export type Call = {
   number: number
   kind: Kind
   need: number // shots or words
-  line: number // in a chase: what the call must be worth
   fits: number // answers that count
   found: string[] // typed before a reload
   clues: Clue[][] // for each of them, when an answer is hidden
@@ -60,9 +46,8 @@ export type Call = {
   answers: string[]
   spent: number // seconds of the clock that are gone, after a reload
   health: number
-  total: number[]
+  total: number
   scout: boolean
-  lives: number
 }
 export type Shown = {
   answer: string
@@ -80,18 +65,14 @@ export type LogRow = {
   share: number | null
   worth: number
   points: number
-  sides: { answer: string | null; points: number }[] // two in a duel
 }
 export type Result = {
-  score: number[]
+  score: number
   share: number
-  lives: number
   place: number
   runs: number
-  before: Standing
-  after: Standing
-  games: number
-  rated: boolean
+  rank: Standing // of this run
+  best: Standing | null // of the runs before it
   read: number
   aim: number | null
   ms: number | null
@@ -103,15 +84,14 @@ export type Reveal = {
   number: number
   kind: Kind
   need: number
-  line: number
   answers: Shown[]
   picks: (number | null)[]
-  scores: { points: number; flick: number; base: number }[]
-  caught: boolean // in a duel: the wolf guessed the pick of the sheep
+  points: number
+  hand: number // the part for speed and aim
+  base: number
   herd: boolean
   health: number
-  total: number[]
-  lives: number | null
+  total: number
   result: Result | null
 }
 export type Said =
@@ -140,7 +120,7 @@ export type Board = {
   buffed: Mover[]
 }
 
-/** `code` is the word the server gives for what went wrong, such as `daily_done`. */
+/** `code` is the word the server gives for what went wrong, such as `bad_name`. */
 export class ApiError extends Error {
   code: string
   constructor(code: string) {

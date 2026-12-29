@@ -1,6 +1,7 @@
 import { Check, CornerDownLeft, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import type { Call, Clue } from '@/lib/api'
+import { Icon } from '@/components/icon'
+import type { Call, Clue, World } from '@/lib/api'
 import { calm } from '@/lib/motion'
 import type { Miss, Word } from '@/lib/use-run'
 import { number } from '@/lib/words'
@@ -12,6 +13,7 @@ const WHY: Record<Miss['why'], string> = {
 }
 
 type TypePanelProps = {
+  world: World
   call: Call
   words: Word[]
   miss: Miss | null
@@ -22,7 +24,7 @@ type TypePanelProps = {
 const TIPS = 4
 
 /** What the guesses have told about the hidden answer, each fact once. */
-const Clues = ({ words, need }: { words: Word[]; need: number }) => {
+const Clues = ({ world, words, need }: { world: World; words: Word[]; need: number }) => {
   const facts = new Map<string, Clue>()
   for (const { clues } of words) for (const clue of clues) facts.set(clue.words, clue)
   const known = [...facts.values()].sort((a, b) => Number(b.shared) - Number(a.shared))
@@ -39,6 +41,7 @@ const Clues = ({ words, need }: { words: Word[]; need: number }) => {
             >
               {word ? (
                 <>
+                  <Icon world={world} of={word.answer} size={36} className="mx-auto mb-0.5" />
                   <b className="break-words">{word.answer}</b>
                   <span className="text-muted">
                     {shared} of {word.clues.length}
@@ -71,7 +74,7 @@ const Clues = ({ words, need }: { words: Word[]; need: number }) => {
 }
 
 /** One line to type in. A miss costs only the time it took. */
-export const TypePanel = ({ call, words, miss, onSay, onClose }: TypePanelProps) => {
+export const TypePanel = ({ world, call, words, miss, onSay, onClose }: TypePanelProps) => {
   const [text, setText] = useState('')
   const line = useRef<HTMLDivElement>(null)
   const secret = call.kind === 'secret'
@@ -112,6 +115,7 @@ export const TypePanel = ({ call, words, miss, onSay, onClose }: TypePanelProps)
               >
                 {word ? (
                   <>
+                    <Icon world={world} of={word.answer} size={36} className="mx-auto mb-0.5" />
                     <span className="break-words">{word.answer}</span>
                     {word.points !== null && <span>{number(word.points)}</span>}
                   </>
@@ -150,6 +154,7 @@ export const TypePanel = ({ call, words, miss, onSay, onClose }: TypePanelProps)
               onPointerDown={(e) => e.preventDefault()} // the line keeps the focus
               onClick={() => send(name)}
             >
+              <Icon world={world} of={name} size={28} className="-ml-1.5" />
               {name}
             </button>
           ))}
@@ -173,7 +178,7 @@ export const TypePanel = ({ call, words, miss, onSay, onClose }: TypePanelProps)
           </button>
         )}
       </div>
-      {secret && <Clues words={words} need={call.need} />}
+      {secret && <Clues world={world} words={words} need={call.need} />}
     </form>
   )
 }

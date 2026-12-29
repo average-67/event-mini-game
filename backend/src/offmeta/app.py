@@ -26,7 +26,7 @@ COMMON, RARE = 2, 3  # answers a typed call shows besides the player's own
 TYPED = " (typed)"  # typing finds other answers than choosing, so it has its own crowd
 STARTS_PER_MINUTE = 60  # per address: a whole booth queue behind one router stays under it
 
-type World = Literal["lanes", "site", "avenue", "drop", "house"]
+type World = Literal["lanes", "site"]
 PlayerId = Annotated[str, Field(pattern=r"^[a-z0-9-]{8,40}$")]
 
 
@@ -44,8 +44,7 @@ class Scout(BaseModel):
 
 
 class Pick(Scout):
-    # places of targets on the screen, in the order they were shot; null for no shot. In a duel the
-    # first is the left player's and the second the right one's; the left one starts as the sheep
+    # places of targets on the screen, in the order they were shot; null for no shot
     picks: Annotated[
         list[Annotated[int, Field(ge=0, le=12)] | None], Field(min_length=1, max_length=6)
     ]
@@ -60,10 +59,6 @@ class Typed(Scout):
 
 def _today() -> str:
     return datetime.now().astimezone().date().isoformat()  # TZ sets the day of the booth
-
-
-def _daily_world(day: str) -> str:
-    return bank.ORDER[datetime.fromisoformat(day).toordinal() % len(bank.ORDER)]
 
 
 def _fail(code: str, http: int = status.HTTP_409_CONFLICT) -> HTTPException:
@@ -81,41 +76,11 @@ class Play:
         name = names.clean(body.name)
         if name is None:
             raise _fail("bad_name", status.HTTP_422_UNPROCESSABLE_CONTENT)
-        day, run = _today(), uuid4().hex
-        daily = body.mode == "daily"
-        state = {
-            "seed": f"daily-{day}" if daily else run,
-            "asked": [],
-            "score": [0, 0],
-            "lives": game.LIVES,
-            "scout": body.mode != "duel",
-            "call": None,
-            "log": [],
-            "last": None,
-        }
-        world = _daily_world(day) if daily else body.world
-        row = {"id": run, "player": body.player, "name": name, "mode": body.mode, "world": world}
-        with self.store.transaction():
-            begun = self.store.daily(body.player, day) if daily else None
-            if begun and begun["score"] is not None:
-                raise _fail("daily_done")
-            if body.mode in game.RATED:
-                self._leave(body.player, day)
-            if begun:  # a reload goes on where the daily stopped, with the same clock
-                row = begun
-            else:
-                self.store.add_run(row | {"day": day, "started": time.time(), "state": state})
-        calls = None if body.mode == "survival" else len(game.STEPS[body.mode])
-        return {"run": row["id"], "world": world, "calls": calls, "name": name}
-
-    def _leave(self, player: str, day: str) -> None:
-        """A rated run left in the middle counts as it stands: only finishing good ones is no way
-        up."""
-        for row in self.store.left(player, day):
-            if row["state"]["log"]:
-                self._finish(row, row["state"], len(game.STEPS[row["mode"]]))
-            else:
-                self.store.drop_run(row["id"])  # or it could be played later and left for free
+        run = uuid4().hex
+        state = {"asked": [], "score": 0, "scout": True, "call": None, "log": [], "last": None}
+        row = body.model_dump() | {"id": run, "name": name, "day": _today()}
+        self.store.add_run(row | {"started": time.time(), "state": state})
+        return {"run": run, "calls": len(game.STEPS[body.mode]), "name": name}
 
     def _open(self, run: str) -> dict[str, Any]:
         row = self.store.run(run)
@@ -140,13 +105,12 @@ class Play:
                 at = game.step(row["mode"], number)
                 if at is None:
                     raise _fail("run_over")
-                rng = Random(f"{state['seed']}:{number}")
+                rng = Random(f"{run}:{number}")
                 state["call"] = self._ask(row, at, state["asked"], rng) | {
                     "number": number,
                     "kind": at.kind,
                     "seconds": at.seconds,
                     "need": at.need,
-                    "line": at.line,
                     "double": game.is_double(row["mode"], number),
                     "found": [],
                     "since": time.time(),
@@ -163,14 +127,10 @@ class Play:
                 "health": self._health(row["mode"], state),
                 "total": state["score"],
                 "scout": state["scout"],
-                "lives": state["lives"],
             }
 
     def _health(self, mode: game.Mode, state: dict[str, Any]) -> int:
-        """0 to 100: the lives left in a chase, elsewhere what the run can still be worth. A weak
-        answer hurts, and nothing heals."""
-        if mode == "survival":
-            return round(100 * state["lives"] / game.LIVES)
+        """0 to 100: what the run can still be worth. A weak answer hurts, and nothing heals."""
         lost = sum(1 - x["worth"] / game.TOP for x in state["log"])
         return round(100 * (1 - lost / len(game.STEPS[mode])))
 
@@ -329,18 +289,14 @@ class Play:
             case _:
                 return round(sum(h["points"] for h in hits) / call["need"])
 
-    def _shots(
-        self, call: dict[str, Any], body: Pick, *, late: bool, duel: bool
-    ) -> list[int | None]:
+    def _shots(self, call: dict[str, Any], body: Pick, *, late: bool) -> list[int | None]:
         if call["kind"] == "type":  # the words came one by one; this only closes the call
             return list(range(len(call["found"]))) or [None]
         if call["kind"] == "secret":
             return [0 if call["valid"][0] in call["found"] else None]
-        picks = [None if late else p for p in body.picks[: 2 if duel else call["need"]]]
-        picks += [None] * (2 * duel - len(picks))
+        picks = [None if late else p for p in body.picks[: call["need"]]]
         fired = [p for p in picks if p is not None]
-        twice = not duel and len(set(fired)) < len(fired)
-        if twice or any(p >= len(call["answers"]) for p in fired):
+        if len(set(fired)) < len(fired) or any(p >= len(call["answers"]) for p in fired):
             raise _fail("bad_pick", status.HTTP_422_UNPROCESSABLE_CONTENT)
         return picks
 
@@ -353,46 +309,32 @@ class Play:
                 return last
             row = self._asked(run, body.number)
             state, call = row["state"], row["state"]["call"]
-            kind, world, duel = call["kind"], row["world"], row["mode"] == "duel"
+            kind, world = call["kind"], row["world"]
             late = now - call["since"] > call["seconds"] + GRACE
-            picks = self._shots(call, body, late=late, duel=duel)
+            picks = self._shots(call, body, late=late)
             shown = self._reveal(world, call)
             hits = [None if p is None else shown[p] for p in picks]
-            sides = [[h] if h else [] for h in hits] if duel else [[h for h in hits if h]]
-            sheep = call["number"] % 2 if duel else 0
-            # in a duel the wolf wins what the sheep picked if it guessed the same answer
-            caught = duel and picks[0] is not None and picks[0] == picks[1]
             # the clock of the browser counts for the bonus, as far as ours allows: the grace covers
             # the time to read the question and the network
             ms = max(body.ms, (now - call["since"] - GRACE) * 1000)
             ms = min(ms, call["seconds"] * 1000)
             left = 1 - ms / (call["seconds"] * 1000)
-            scores = []
-            for i, side in enumerate(sides):
-                base = self._base(world, call, side)
-                if duel and (i == sheep) == caught:
-                    base = 0
-                # hands pay in full for a right shot, elsewhere as far as the answers were right
-                hand = game.flick(
-                    left if kind in ("type", "secret") else body.aim, ms, call["seconds"]
-                )
-                hand = round(hand * (base > 0 if kind == "shoot" else base / game.TOP) / 10) * 10
-                hand = 0 if duel else hand
-                points = (base + hand) * (1 + call["double"])
-                state["score"][i] += points
-                scores.append({"points": points, "flick": hand, "base": base})
+            base = self._base(world, call, [h for h in hits if h])
+            # hands pay in full for a right shot, elsewhere as far as the answers were right
+            hand = game.flick(left if kind in ("type", "secret") else body.aim, ms, call["seconds"])
+            hand = round(hand * (base > 0 if kind == "shoot" else base / game.TOP) / 10) * 10
+            points = (base + hand) * (1 + call["double"])
+            state["score"] += points
 
-            picked = sides[sheep] if duel else [h for h in hits if h]  # a wolf only guesses
-            answered = [h["answer"] for h in picked if not h["bait"]]
+            answered = [h["answer"] for h in hits if h and not h["bait"]]
             if answered and kind in ("shoot", "take", "type"):
                 # a miss says nothing about what the crowd thinks, nor does looking for wolves
                 topic = call["topic"] + TYPED * (kind == "type")
                 self.store.showed(world, topic, call["valid"], answered, now)
 
-            first, base = hits[0], scores[0]["base"]
+            first = hits[0]
             herd = bool(first) and kind in ("shoot", "take")
             herd = herd and first["share"] == max(s["share"] for s in shown)
-            state["lives"] -= base < call["line"]
             good = [h for h in hits if h and not h["bait"]] if kind in ("shoot", "type") else []
             rarest = min(good, key=lambda h: h["share"], default=None)
             state["log"].append(
@@ -407,59 +349,49 @@ class Play:
                     "worth": base,
                     "ms": ms if first else None,
                     "aim": body.aim if first and kind in ("shoot", "hunt") else None,
-                    "points": scores[0]["points"],
-                    "sides": [
-                        {"answer": side[0]["answer"] if side else None, "points": s["points"]}
-                        for side, s in zip(sides, scores, strict=True)
-                    ],
+                    "points": points,
                 }
             )
             state["call"] = None
-            over = state["lives"] <= 0 or game.step(row["mode"], len(state["asked"])) is None
+            over = game.step(row["mode"], len(state["asked"])) is None
             out = {
                 "number": call["number"],
                 "kind": kind,
                 "need": call["need"],
-                "line": call["line"],
                 "answers": shown,
                 "picks": picks,
-                "scores": scores,
-                "caught": caught,
+                "points": points,
+                "hand": hand,
+                "base": base,
                 "herd": herd,
                 "health": self._health(row["mode"], state),
-                "total": state["score"][: len(sides)],
-                "lives": state["lives"] if row["mode"] == "survival" else None,
-                "result": self._finish(row, state, len(state["log"])) if over else None,
+                "total": state["score"],
+                "result": self._finish(row, state) if over else None,
             }
             state["last"] = out
             self.store.save_run(run, state)
             return out
 
-    def _finish(self, row: dict[str, Any], state: dict[str, Any], calls: int) -> dict[str, Any]:
-        mode, score, log = row["mode"], state["score"][0], state["log"]
-        before, games = self.store.standing(row["player"], row["world"])
-        after, ladder = before, bank.worlds()[row["world"]].ladder
-        share = score / game.perfect(mode, calls)
-        if mode in game.RATED:
-            after = game.new_rating(before, games, share)
-            games += 1
-            self.store.save_standing(row["player"], row["world"], after, games)
-        self.store.save_run(row["id"], state, score, after)
+    def _finish(self, row: dict[str, Any], state: dict[str, Any]) -> dict[str, Any]:
+        """The result. The rank says how this one run was played: there is no rating to look after,
+        so a visitor who plays once gets a fair one."""
+        mode, score, log = row["mode"], state["score"], state["log"]
+        ladder = bank.worlds()[row["world"]].ladder
+        share = score / game.perfect(mode)
+        best = self.store.best(row["player"], row["world"])
+        self.store.save_run(row["id"], state, score, game.rating(share))
         place, runs = self.store.place(mode, row["day"], score)
 
         times = [x["ms"] for x in log if x["ms"] is not None]
         aims = [x["aim"] for x in log if x["aim"] is not None]
         rare = [x["rarest"] for x in log if x["rarest"]]
         return {
-            "score": state["score"][: 2 if mode == "duel" else 1],
+            "score": score,
             "share": share,
-            "lives": state["lives"],
             "place": place,
             "runs": runs,
-            "before": ladder.standing(before),
-            "after": ladder.standing(after),
-            "games": games,
-            "rated": mode in game.RATED,
+            "rank": ladder.standing(game.rating(share)),
+            "best": None if best is None else ladder.standing(best),
             "read": sum(x["worth"] for x in log) / (len(log) * game.TOP),
             "aim": sum(aims) / len(aims) if aims else None,
             "ms": round(sum(times) / len(times)) if times else None,
@@ -538,7 +470,6 @@ def create_app(db: Path | str, web: Path | None = None) -> FastAPI:
 
     @app.get("/api/worlds")
     def worlds() -> dict[str, Any]:
-        day = _today()
         return {
             "worlds": [
                 {
@@ -549,10 +480,11 @@ def create_app(db: Path | str, web: Path | None = None) -> FastAPI:
                     "ranks": w.ladder.ranks,
                     "unit": w.ladder.unit,
                     "unranked": w.ladder.unranked,
+                    "art": bank.art(w.id),
+                    "icons": bank.icons(w.id),
                 }
                 for w in bank.worlds().values()
             ],
-            "daily": {"day": day, "world": _daily_world(day)},
         }
 
     @app.get("/api/name")
@@ -561,13 +493,12 @@ def create_app(db: Path | str, web: Path | None = None) -> FastAPI:
 
     @app.get("/api/players/{player}")
     def player(player: PlayerId) -> dict[str, Any]:
-        standings = {}
+        """The best rank of a player in each world, null before the first run."""
+        ranks = {}
         for w in bank.worlds().values():
-            rating, games = play.store.standing(player, w.id)
-            standings[w.id] = w.ladder.standing(rating) | {"games": games}
-        daily = play.store.daily(player, _today())
-        done = daily is not None and daily["score"] is not None
-        return {"daily_done": done, "worlds": standings}
+            best = play.store.best(player, w.id)
+            ranks[w.id] = None if best is None else w.ladder.standing(best)
+        return ranks
 
     @app.post("/api/runs", status_code=status.HTTP_201_CREATED)
     def start(body: Start, request: Request) -> dict[str, Any]:
@@ -592,9 +523,7 @@ def create_app(db: Path | str, web: Path | None = None) -> FastAPI:
 
     @app.get("/api/board")
     def board(
-        mode: Literal[
-            "mix", "daily", "type", "climb", "secret", "hunt", "hide", "survival"
-        ] = "mix",
+        mode: game.Mode = "mix",
         world: World | None = None,
         days: Literal["today", "all"] = "today",
     ) -> dict[str, Any]:
@@ -609,6 +538,8 @@ def create_app(db: Path | str, web: Path | None = None) -> FastAPI:
         } | play.movers(world)
 
     app.add_middleware(GZipMiddleware, minimum_size=2048)
+    if (pictures := bank.packs() / "art").is_dir():
+        app.mount("/art", StaticFiles(directory=pictures), name="art")
     if web:
         app.mount("/", _Pages(directory=web, html=True), name="web")
     return app

@@ -9,7 +9,7 @@ import { Halftone } from '@/components/halftone'
 import { api, type Mode, type Mover, type WorldId, type Worlds } from '@/lib/api'
 import { MODE_NAMES, number } from '@/lib/words'
 
-const MODES: Mode[] = ['mix', 'type', 'climb', 'secret', 'hunt', 'hide', 'survival', 'daily']
+const MODES: Mode[] = ['mix', 'climb', 'type', 'secret']
 const FRESH_MS = 3000 // a second screen shows a new score about as fast as the player sees it
 
 const Movers = ({
@@ -51,7 +51,9 @@ const Movers = ({
 
 export const BoardView = ({ about }: { about: Worlds }) => {
   const { ref, w, h, ground, cell } = useStage<HTMLDivElement>()
-  const [mode, setMode] = useState<Mode>('mix')
+  const [chosen, setMode] = useState<Mode | null>(null)
+  const [last, setLast] = useState<Mode>('mix')
+  const mode = chosen ?? last // a second screen follows the game until somebody chooses
   const [world, setWorld] = useState<WorldId | ''>('')
   const [days, setDays] = useState('today')
   const { data, isError } = useQuery({
@@ -60,6 +62,8 @@ export const BoardView = ({ about }: { about: Worlds }) => {
     refetchInterval: FRESH_MS,
     placeholderData: (old) => old,
   })
+  const latest = data?.latest[0]?.mode
+  if (latest && latest !== last) setLast(latest)
   const scene = world || (data?.latest[0]?.world ?? 'lanes')
   const named = (id: WorldId) => about.worlds.find((x) => x.id === id) ?? about.worlds[0]
   return (
@@ -85,17 +89,19 @@ export const BoardView = ({ about }: { about: Worlds }) => {
           </Link>
         </header>
         <div className="flex flex-wrap gap-2">
-          {MODES.map((m) => (
-            <button
-              key={m}
-              type="button"
-              className="btn"
-              aria-pressed={mode === m}
-              onClick={() => setMode(m)}
-            >
-              {MODE_NAMES[m]}
-            </button>
-          ))}
+          <select
+            aria-label="Mode"
+            className="btn"
+            value={chosen ?? ''}
+            onChange={(e) => setMode((e.target.value || null) as Mode | null)}
+          >
+            <option value="">Last played: {MODE_NAMES[last]}</option>
+            {MODES.map((m) => (
+              <option key={m} value={m}>
+                {MODE_NAMES[m]}
+              </option>
+            ))}
+          </select>
           <button
             type="button"
             className="btn"
@@ -105,12 +111,12 @@ export const BoardView = ({ about }: { about: Worlds }) => {
             All days
           </button>
           <select
-            aria-label="World"
+            aria-label="Game"
             className="btn"
             value={world}
             onChange={(e) => setWorld(e.target.value as WorldId | '')}
           >
-            <option value="">All worlds</option>
+            <option value="">All games</option>
             {about.worlds.map((x) => (
               <option key={x.id} value={x.id}>
                 {x.name}

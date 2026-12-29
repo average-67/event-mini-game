@@ -1,51 +1,45 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type PointerEvent } from 'react'
-import { DOG, PROP, RIVAL, SHEEP, WOLF, YOU } from '@/art/sprites'
+import { DOG, PROP, SHEEP, WOLF, YOU } from '@/art/sprites'
 import { Flock, Sheep } from '@/components/flock'
+import { Icon, iconOf, WIDE } from '@/components/icon'
 import { Scene } from '@/components/scene'
 import { type Sparks, SparkField } from '@/components/sparks'
 import { Sprite } from '@/components/sprite'
 import { useStage } from '@/components/use-size'
-import type { Call, Reveal, WorldId } from '@/lib/api'
+import type { Call, Reveal, World } from '@/lib/api'
 import { aimOf, chipSize, drift } from '@/lib/drift'
 import { gather } from '@/lib/herd'
-import { LEFT, letter, RIGHT } from '@/lib/keys'
 import { calm } from '@/lib/motion'
-import { favourites, fitText, percent, sheepSide } from '@/lib/words'
+import { favourites, fitText, percent } from '@/lib/words'
 
 const TOP = 176 // the question card covers this much
-const TOP_SMALL = 208
-const BEHIND = [0.05, 0.17, 0.29, 0.42] // how far back the wolf is, by the lives that are left
+const TOP_SMALL = 228
 
 type ArenaProps = {
-  world: WorldId
+  about: World
   call: Call | null
   live: boolean // the targets move and can be hit
   hidden: boolean // only the question shows: nobody reads the answers before the clock runs
   reveal: Reveal | null
   sniffed: number | null
-  duel: boolean
-  locked: boolean[] // which duel players have chosen
   shots: number[] // hit so far, in a call that wants more than one
   said: number // words typed so far
-  lives: number | null // in a chase
   onFire: (index: number, aim: number) => void
 }
 
 export const Arena = ({
-  world,
+  about,
   call,
   live,
   hidden,
   reveal,
   sniffed,
-  duel,
-  locked,
   shots,
   said,
-  lives,
   onFire,
 }: ArenaProps) => {
   const { ref, w, h, ground, cell } = useStage<HTMLDivElement>()
+  const world = about.id
   const chips = useRef<(HTMLButtonElement | null)[]>([])
   const sparks = useRef<Sparks>(null)
   const clock = useRef(0) // seconds the targets have moved
@@ -63,17 +57,17 @@ export const Arena = ({
   const place = useCallback(
     (t: number) => {
       if (!call) return
-      const still = duel || take || call.kind === 'hide' || calm()
+      const still = take || call.kind === 'hide' || calm()
       chips.current.forEach((node, i) => {
         if (!node || i >= call.answers.length) return
-        const where = { i, count, field, chip, t: still ? 0 : t, level: still ? 0 : call.level }
+        const where = { i, count, field, chip, t, level: call.level }
         const at = take
           ? { x: w / 2 + (i ? 1 : -1) * (chip.w / 2 + 6), y: field.h * 0.42 }
-          : drift(still ? 'avenue' : world, where)
+          : drift(still ? null : world, where)
         node.style.transform = `translate(${at.x - chip.w / 2}px, ${at.y + top - chip.h / 2}px)`
       })
     },
-    [call, count, field, chip, world, top, duel, take, w],
+    [call, count, field, chip, world, top, take, w],
   )
 
   useLayoutEffect(() => {
@@ -120,7 +114,7 @@ export const Arena = ({
     if (!reveal || !herd) return
     const at = reveal.picks[0]
     if (at === null) return
-    const { base } = reveal.scores[0]
+    const { base } = reveal
     if (base < 600) return
     const spot = herd.chips[at]
     const id = window.setTimeout(
@@ -137,7 +131,7 @@ export const Arena = ({
   }, [reveal, herd])
 
   const fire = (index: number) => (e: PointerEvent<HTMLButtonElement>) => {
-    if (!live || duel || e.button !== 0) return
+    if (!live || e.button !== 0) return
     const box = e.currentTarget.getBoundingClientRect()
     const stage = ref.current?.getBoundingClientRect()
     const dx = e.clientX - box.left - box.width / 2
@@ -150,20 +144,18 @@ export const Arena = ({
     onFire(index, aimOf(dx, dy, chip))
   }
 
-  const seat = (player: number) => {
-    const at = reveal?.picks[player]
-    const spot = at === null || at === undefined ? null : herd?.chips[at]
-    if (!spot || !reveal || at === null || at === undefined) {
-      const x = duel ? w * (player ? 0.7 : 0.3) : w / 2
-      return { x, y: Math.min(h - 6, ground + 62) }
-    }
+  const seat = () => {
+    const at = reveal?.picks[0] ?? null
+    const spot = at === null ? null : herd?.chips[at]
+    if (!spot || !reveal || at === null) return { x: w / 2, y: Math.min(h - 6, ground + 62) }
     if (herd?.rows) return { x: w - 32, y: spot.y + 20 }
     const y = reveal.answers[at].bait ? spot.y + top : spot.y
-    const beside = duel && reveal.picks[0] === reveal.picks[1] ? (player ? 34 : -34) : 0
-    return { x: spot.x + beside, y: y - spot.h / 2 + 4 }
+    return { x: spot.x, y: y - spot.h / 2 + 4 }
   }
   const mine = cell * 1.75
-  const prey = duel && call ? sheepSide(call.number) : 0
+  const you = seat()
+  // before the end a missing picture would point at a wolf: all answers have one or none shows
+  const pictured = names.every((a) => iconOf(about, a))
 
   const liked = reveal?.kind === 'hide' ? favourites(reveal.answers) : []
   const tone = (i: number) => {
@@ -173,7 +165,7 @@ export const Arena = ({
     if (reveal.kind === 'hunt') return by < 0 ? (bait ? 'wolf' : undefined) : bait ? 'mine' : 'miss'
     if (reveal.kind === 'hide' && by >= 0)
       return liked.includes(reveal.answers[i]) ? 'mine' : 'miss'
-    if (by >= 0) return bait ? 'miss' : duel && by ? 'rival' : 'mine'
+    if (by >= 0) return bait ? 'miss' : 'mine'
     return bait ? 'wolf' : undefined
   }
 
@@ -190,48 +182,21 @@ export const Arena = ({
             cell={cell}
             spots={herd?.sheep}
           />
-          {(duel ? [0, 1] : [0]).map((player) => {
-            const at = seat(player)
-            return (
-              <div
-                key={player}
-                aria-hidden
-                className="walker z-7"
-                style={{
-                  transform: `translate(${at.x - (SHEEP[0].length * mine) / 2}px, ${at.y - SHEEP.length * mine}px)`,
-                  transitionDelay: reveal ? '120ms' : '0ms',
-                }}
-              >
-                <div
-                  key={reveal ? 'go' : `wait-${said + shots.length}`}
-                  className={reveal || said + shots.length ? 'hop' : undefined}
-                >
-                  {player === prey ? (
-                    <Sheep cell={mine} fills={player ? RIVAL : YOU} />
-                  ) : (
-                    <Sprite
-                      rows={WOLF}
-                      cell={mine}
-                      fills={{ y: player ? 'var(--brand-2)' : 'var(--brand)' }}
-                    />
-                  )}
-                </div>
-              </div>
-            )
-          })}
-          {lives !== null && (
+          <div
+            aria-hidden
+            className="walker z-7"
+            style={{
+              transform: `translate(${you.x - (SHEEP[0].length * mine) / 2}px, ${you.y - SHEEP.length * mine}px)`,
+              transitionDelay: reveal ? '120ms' : '0ms',
+            }}
+          >
             <div
-              aria-hidden
-              className="walker z-6"
-              style={{
-                transform: `translate(${w * (0.5 - BEHIND[Math.max(0, lives)]) - WOLF[0].length * cell}px, ${Math.min(h - 6, ground + 62) - WOLF.length * cell * 2}px)`,
-              }}
+              key={reveal ? 'go' : `wait-${said + shots.length}`}
+              className={reveal || said + shots.length ? 'hop' : undefined}
             >
-              <div className="prowl">
-                <Sprite rows={WOLF} cell={cell * 2} fills={{ y: 'var(--brand)' }} />
-              </div>
+              <Sheep cell={mine} fills={YOU} />
             </div>
-          )}
+          </div>
           {call &&
             names.map((answer, i) => {
               const shown = reveal?.answers[i]
@@ -239,8 +204,12 @@ export const Arena = ({
               const width = spot?.w ?? chip.w
               const high = spot?.h ?? chip.h
               const hit = shots.indexOf(i)
-              const share = shown && !shown.bait && !herd?.rows ? 20 : 0
-              const size = fitText(answer, take ? 24 : 22, width - 24, high - 12 - share)
+              const share =
+                shown && !shown.bait && !herd?.rows && reveal?.kind !== 'secret' ? 20 : 0
+              const seen = pictured || (reveal && iconOf(about, answer))
+              const face = seen && width > 130 ? Math.min(44, high - 14) : 0
+              const room = width - 24 - (face && face * WIDE + 8)
+              const size = fitText(answer, take ? 24 : 22, room, high - 12 - share)
               return (
                 <button
                   key={`${call.number}-${answer}`}
@@ -261,14 +230,24 @@ export const Arena = ({
                   style={{ width, height: high, fontSize: size }}
                   onPointerDown={fire(i)}
                   onKeyDown={(e) => {
-                    if (!duel && (e.key === 'Enter' || e.key === ' ')) {
+                    if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault()
                       e.stopPropagation()
                       if (live) onFire(i, 0.5)
                     }
                   }}
                 >
-                  <span>{answer}</span>
+                  <span className="flex items-center gap-2">
+                    {face > 0 && <Icon world={about} of={answer} size={face} />}
+                    <span>
+                      {answer}
+                      {share > 0 && (
+                        <span className="num pop block text-sm opacity-90">
+                          {percent(shown?.share ?? 0)}
+                        </span>
+                      )}
+                    </span>
+                  </span>
                   {!reveal && (
                     <span
                       className={`pointer-events-none absolute left-1/2 -translate-x-1/2 max-sm:hidden ${PROP[world].under ? 'top-full' : 'bottom-full'}`}
@@ -281,23 +260,8 @@ export const Arena = ({
                       {hit + 1}
                     </span>
                   )}
-                  {!reveal && duel && (
-                    <span
-                      className="absolute inset-x-0 -bottom-3 flex justify-between px-1.5 text-sm"
-                      aria-hidden
-                    >
-                      <kbd className="rounded-sm bg-brand px-1.5 font-extrabold text-black">
-                        {letter(LEFT[i])}
-                      </kbd>
-                      <kbd className="rounded-sm bg-brand-2 px-1.5 font-extrabold text-black">
-                        {letter(RIGHT[i])}
-                      </kbd>
-                    </span>
-                  )}
-                  {shown && !shown.bait && reveal?.kind !== 'secret' && (
-                    <span
-                      className={`num pop text-sm ${herd?.rows ? 'absolute top-1/2 left-full ml-1.5 -translate-y-1/2 rounded bg-card px-1 text-foreground' : 'opacity-90'}`}
-                    >
+                  {shown && !shown.bait && herd?.rows && (
+                    <span className="num pop absolute top-1/2 left-full ml-1.5 -translate-y-1/2 rounded bg-card px-1 text-sm text-foreground">
                       {percent(shown.share)}
                     </span>
                   )}
@@ -314,27 +278,6 @@ export const Arena = ({
                 </button>
               )
             })}
-          {duel && !reveal && (
-            <p
-              className="num pointer-events-none absolute inset-x-0 z-8 flex justify-between px-6 text-sm font-bold"
-              style={{ top: ground - 26 }}
-            >
-              <span className="rounded bg-brand px-2 text-black">
-                {locked[0]
-                  ? 'Locked in'
-                  : prey
-                    ? 'Left: you are the wolf'
-                    : 'Left: you are the sheep'}
-              </span>
-              <span className="rounded bg-brand-2 px-2 text-black">
-                {locked[1]
-                  ? 'Locked in'
-                  : prey
-                    ? 'Right: you are the sheep'
-                    : 'Right: you are the wolf'}
-              </span>
-            </p>
-          )}
         </>
       )}
       <SparkField ref={sparks} />

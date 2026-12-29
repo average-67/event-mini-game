@@ -1,30 +1,25 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Check, Dices, Pencil, Trophy } from 'lucide-react'
+import { Check, Pencil, Trophy } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { HUNTER, ICONS, WOLF, YOU } from '@/art/sprites'
+import { ICONS, YOU } from '@/art/sprites'
 import { Emblem } from '@/components/emblem'
 import { Flock, Sheep } from '@/components/flock'
 import { Halftone } from '@/components/halftone'
-import { Scene } from '@/components/scene'
+import { Scene, Shot } from '@/components/scene'
 import { SoundButton } from '@/components/sound-button'
 import { Sprite } from '@/components/sprite'
 import { useStage } from '@/components/use-size'
 import { api, type Mode, type World, type WorldId, type Worlds } from '@/lib/api'
 import { getPlayer, isBooth, newPlayer, savePlayer } from '@/lib/player'
 import { sfx, wake } from '@/lib/sound'
-import { inTint, MODE_NAMES, number, points } from '@/lib/words'
+import { inTint, MODE_NAMES, number } from '@/lib/words'
 
-const MODES: { id: Mode; note: string; rated: boolean }[] = [
-  { id: 'mix', note: 'A bit of everything, harder every call', rated: true },
-  { id: 'type', note: 'Name what nobody else would name', rated: true },
-  { id: 'climb', note: 'Hit the rare answer while it moves', rated: true },
-  { id: 'secret', note: 'Six guesses to find the hidden one', rated: true },
-  { id: 'daily', note: 'One mix a day, the same for everyone', rated: true },
-  { id: 'survival', note: 'Stay ahead of a wolf that speeds up', rated: false },
-  { id: 'hunt', note: 'Find the wolves that hide among sheep', rated: false },
-  { id: 'hide', note: 'Pick what the whole flock would pick', rated: false },
-  { id: 'duel', note: 'Sheep against wolf on one keyboard', rated: false },
+const MODES: { id: Mode; note: string }[] = [
+  { id: 'mix', note: 'A bit of everything' },
+  { id: 'climb', note: 'Hit the rarest answer' },
+  { id: 'type', note: 'Name what nobody names' },
+  { id: 'secret', note: 'Six guesses, one hidden' },
 ]
 const ATTRACT_MS = 7000 // a booth without a player shows the next world
 
@@ -35,26 +30,24 @@ const PlayerCard = ({ world }: { world: World }) => {
     queryKey: ['profile', player.id],
     queryFn: () => api.profile(player.id),
   })
-  const at = data?.worlds[world.id]
-  const rank = at?.games ? at.rank : null
+  const at = data?.[world.id]
   const rename = (name: string) => {
     if (name.trim()) setPlayer(savePlayer({ ...player, name: name.trim().slice(0, 16) }))
     setDraft(null)
-  }
-  const roll = async () => {
-    sfx.tap()
-    rename((await api.name()).name)
   }
   useEffect(() => {
     if (!player.name)
       void api.name().then(({ name }) => setPlayer(savePlayer({ ...getPlayer(), name })))
   }, [player.name])
   return (
-    <section className="panel flex items-center gap-4 p-4" aria-label="You">
-      <Emblem key={world.id} world={world} rank={rank} cell={4} />
+    <section
+      className="panel flex min-w-0 items-center gap-3 px-3 py-2 max-sm:flex-1"
+      aria-label="You"
+    >
+      <Emblem key={world.id} world={world} rank={at?.rank ?? null} cell={2.5} />
       <div className="min-w-0 flex-1">
         {draft === null ? (
-          <p className="num truncate text-lg font-bold" data-testid="name">
+          <p className="num truncate font-bold" data-testid="name">
             {player.name || '…'}
           </p>
         ) : (
@@ -71,15 +64,14 @@ const PlayerCard = ({ world }: { world: World }) => {
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onBlur={() => rename(draft)}
-              className="num w-full rounded bg-raised px-2 py-1 text-lg font-bold"
+              className="num w-full rounded bg-raised px-2 font-bold"
             />
           </form>
         )}
-        <p className="num text-sm text-muted">
-          {at && rank !== null ? (
+        <p className="num truncate text-sm text-muted">
+          {at ? (
             <>
-              <b style={{ color: inTint(world.ranks[rank].tint) }}>{at.name}</b>,{' '}
-              {points(world, at)}
+              Best: <b style={{ color: inTint(world.ranks[at.rank].tint) }}>{at.name}</b>
             </>
           ) : (
             `${world.unranked} in ${world.name}`
@@ -95,52 +87,29 @@ const PlayerCard = ({ world }: { world: World }) => {
       >
         {draft === null ? <Pencil size={16} /> : <Check size={18} />}
       </button>
-      <button
-        type="button"
-        className="btn w-11 px-0!"
-        aria-label="Another name"
-        onClick={() => void roll()}
-      >
-        <Dices size={18} />
-      </button>
     </section>
   )
 }
 
-const TodayTop = ({ about }: { about: Worlds }) => {
+/** The run to beat. A second screen shows the whole board. */
+const Best = ({ world, mode }: { world: World; mode: Mode }) => {
   const { data } = useQuery({
-    queryKey: ['board', 'mix', '', 'today'],
-    queryFn: () => api.board('mix', '', 'today'),
+    queryKey: ['board', mode, world.id, 'today'],
+    queryFn: () => api.board(mode, world.id, 'today'),
     refetchInterval: 10_000,
   })
+  const best = data?.rows[0]
   return (
-    <section className="panel p-4">
-      <div className="mb-2 flex items-center justify-between">
-        <h2 className="text-base font-bold">Today’s best</h2>
-        <Link to="/board" className="btn min-h-9! px-3!">
-          <Trophy size={16} /> Board
-        </Link>
-      </div>
-      {data?.rows.length ? (
-        <ol className="grid gap-1.5">
-          {data.rows.slice(0, 4).map((row, i) => (
-            <li key={row.id} className="num flex items-center gap-3 text-sm">
-              <span className="w-4 text-faint">{i + 1}</span>
-              <Emblem
-                world={about.worlds.find((x) => x.id === row.world) ?? about.worlds[0]}
-                rank={row.rank}
-                cell={1.5}
-                label={row.rank_name}
-              />
-              <span className="min-w-0 flex-1 truncate">{row.name}</span>
-              <b>{number(row.score)}</b>
-            </li>
-          ))}
-        </ol>
+    <Link to="/board" className="btn min-h-15! max-w-full">
+      <Trophy size={18} className="shrink-0" />
+      {best ? (
+        <span className="truncate">
+          Beat {best.name}: <b className="text-brand">{number(best.score)}</b>
+        </span>
       ) : (
-        <p className="text-sm text-muted">Nobody yet. The first run of the day is the best one.</p>
+        'Be the first on the board'
       )}
-    </section>
+    </Link>
   )
 }
 
@@ -151,12 +120,7 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
   const [world, setWorld] = useState<WorldId>(first ?? about.worlds[0].id)
   const [mode, setMode] = useState<Mode>('mix')
   useState(() => isBooth() && newPlayer()) // at a booth whoever comes to the start is somebody new
-  const daily = mode === 'daily'
-  const { id } = getPlayer()
-  const { data: me } = useQuery({ queryKey: ['profile', id], queryFn: () => api.profile(id) })
-  const done = daily && me?.daily_done
-  const shown = daily ? about.daily.world : world
-  const now = about.worlds.find((x) => x.id === shown) ?? about.worlds[0]
+  const now = about.worlds.find((x) => x.id === world) ?? about.worlds[0]
 
   // an empty booth walks through the worlds until somebody touches it
   useEffect(() => {
@@ -183,16 +147,16 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
     sfx.good()
     if (!getPlayer().name) savePlayer({ ...getPlayer(), name: (await api.name()).name })
     await queries.cancelQueries({ queryKey: ['profile'] })
-    void navigate({ to: '/play', search: { mode, world: shown } })
+    void navigate({ to: '/play', search: { mode, world: world } })
   }
 
   return (
-    <main ref={ref} data-world={shown} data-phase="home" className="fixed inset-0 overflow-y-auto">
+    <main ref={ref} data-world={world} data-phase="home" className="fixed inset-0 overflow-y-auto">
       <div className="fixed inset-0">
-        <Scene key={shown} world={shown} className="rise size-full object-cover object-bottom" />
+        <Scene key={world} world={world} className="rise size-full object-cover object-bottom" />
         {w > 0 && (
           <Flock
-            world={shown}
+            world={world}
             width={w}
             ground={ground + 10}
             deep={Math.max(16, h - ground - 40)}
@@ -202,106 +166,82 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
         {w > 0 && <Halftone w={w} h={h} />}
       </div>
 
-      <div className="relative mx-auto flex min-h-full max-w-6xl flex-col gap-4 p-4 sm:px-6 sm:py-5">
-        <header className="flex items-center justify-between gap-4">
+      <div className="relative mx-auto flex min-h-full max-w-6xl 2xl:max-w-[1500px] flex-col justify-center gap-4 p-4 sm:gap-5 sm:px-6">
+        <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <div className="flex items-center gap-4">
             <Sheep fills={YOU} cell={w < 640 ? 3 : 4} />
             <div>
               <h1 className="title text-4xl font-extrabold sm:text-5xl">Offmeta</h1>
-              <p className="mt-1 text-base text-muted sm:text-lg">
-                Say what nobody else would. The crowd is worth nothing.
+              <p className="mt-1 w-fit rounded bg-background px-1.5 font-semibold sm:text-lg">
+                Give the answer nobody else gives
               </p>
             </div>
           </div>
-          <SoundButton />
+          <div className="flex min-w-0 items-center gap-2 max-sm:w-full">
+            <PlayerCard world={now} />
+            <SoundButton />
+          </div>
         </header>
 
-        <nav aria-label="Pick a game" className="grid grid-cols-2 gap-2.5 sm:grid-cols-5 sm:gap-3">
+        <nav
+          aria-label="Pick a game"
+          className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3.5"
+        >
           {about.worlds.map((x) => (
             <button
               key={x.id}
               type="button"
               data-world={x.id}
-              aria-pressed={shown === x.id}
-              disabled={daily}
-              className="tile overflow-hidden disabled:not-aria-pressed:brightness-50"
+              aria-pressed={world === x.id}
+              className="tile shot aspect-[3/1] sm:aspect-[5/2]"
               onClick={() => {
                 wake()
                 sfx.tap()
                 setWorld(x.id)
               }}
             >
-              <Scene world={x.id} still className="block aspect-[16/5] w-full object-cover" />
-              <span className="block px-3 py-1.5">
-                <b className="num block text-sm text-brand sm:text-base">{x.name}</b>
-                <span className="block text-sm text-muted max-sm:hidden">{x.blurb}</span>
-              </span>
+              <Shot world={x} of="card" part={0} />
+              <b className="num relative p-2.5 text-2xl leading-tight sm:p-4 sm:text-3xl">
+                {x.name}
+              </b>
             </button>
           ))}
         </nav>
 
-        <div className="grid flex-1 grid-cols-1 items-start gap-5 lg:grid-cols-[1.7fr_1fr]">
-          <div>
-            <div
-              className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3"
-              role="group"
-              aria-label="Pick a mode"
+        <div
+          className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3.5"
+          role="group"
+          aria-label="Pick a mode"
+        >
+          {MODES.map((m, i) => (
+            <button
+              key={m.id}
+              type="button"
+              aria-pressed={mode === m.id}
+              className="tile shot aspect-[2/1]"
+              onClick={() => {
+                wake()
+                sfx.tap()
+                setMode(m.id)
+              }}
             >
-              {MODES.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  aria-pressed={mode === m.id}
-                  className={`tile flex flex-col gap-1.5 p-3 ${m.id === 'duel' ? 'pointer-coarse:hidden!' : ''}`}
-                  onClick={() => {
-                    wake()
-                    sfx.tap()
-                    setMode(m.id)
-                  }}
-                >
-                  <span className="flex w-full items-center gap-2.5">
-                    <Sprite
-                      rows={ICONS[m.id]}
-                      cell={3}
-                      fills={{ x: 'var(--brand)' }}
-                      className="shrink-0"
-                    />
-                    <b className="num sm:text-lg">{MODE_NAMES[m.id]}</b>
-                    {m.rated && (
-                      <span className="num ml-auto rounded bg-raised px-1.5 text-xs text-muted max-sm:hidden">
-                        ranked
-                      </span>
-                    )}
-                  </span>
-                  <span className="text-sm text-muted">{m.note}</span>
-                </button>
-              ))}
-            </div>
-            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <button
-                type="button"
-                className="btn btn-main"
-                disabled={done}
-                onClick={() => void play()}
-              >
-                {done ? 'Done for today' : `Play ${now.name}`}
-              </button>
-              <ul className="panel grid gap-0.5 px-3 py-1.5 text-sm">
-                <li className="flex items-center gap-2">
-                  <Sheep cell={1.5} /> What all say: few points
-                </li>
-                <li className="flex items-center gap-2">
-                  <Sprite rows={WOLF} cell={1.5} /> {HUNTER[shown].replace('the', 'The')}: wrong,
-                  zero
-                </li>
-              </ul>
-            </div>
-          </div>
+              <Shot world={now} of={m.id} part={i + 1} />
+              <span className="relative p-2.5 sm:p-3">
+                <span className="flex items-center gap-2">
+                  <Sprite rows={ICONS[m.id]} cell={2} fills={{ x: 'var(--brand)' }} />
+                  <b className="num sm:text-lg">{MODE_NAMES[m.id]}</b>
+                </span>
+                <span className="block text-sm leading-snug max-sm:hidden">{m.note}</span>
+              </span>
+            </button>
+          ))}
+        </div>
 
-          <div className="grid grid-cols-1 gap-4">
-            <PlayerCard world={now} />
-            <TodayTop about={about} />
-          </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="button" className="btn btn-main max-sm:w-full" onClick={() => void play()}>
+            Play {now.name}
+          </button>
+          <Best world={now} mode={mode} />
         </div>
       </div>
     </main>

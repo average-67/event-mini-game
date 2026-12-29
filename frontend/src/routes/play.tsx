@@ -3,18 +3,8 @@ import { useState } from 'react'
 import { Play } from '@/components/play'
 import type { Mode, WorldId } from '@/lib/api'
 
-const MODES: Mode[] = [
-  'mix',
-  'daily',
-  'type',
-  'climb',
-  'secret',
-  'hunt',
-  'hide',
-  'survival',
-  'duel',
-]
-const WORLDS: WorldId[] = ['lanes', 'site', 'avenue', 'drop', 'house']
+const MODES: Mode[] = ['mix', 'climb', 'type', 'secret']
+const WORLDS: WorldId[] = ['lanes', 'site']
 
 export const Route = createFileRoute('/play')({
   validateSearch: (raw): { mode: Mode; world: WorldId } => ({

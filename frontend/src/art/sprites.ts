@@ -29,21 +29,6 @@ const HAT: Record<WorldId, { rows: [string, string, string]; m: string; n: strin
     m: '#c23b45',
     n: '#8c2630',
   },
-  avenue: {
-    rows: ['.............mmm..', '.............nnn..', '.....wwwwwwmmmmmmm'],
-    m: '#4b3a2f',
-    n: '#ffb454',
-  },
-  drop: {
-    rows: ['..................', '............mmmm..', '.....wwwwwwmmmmmm.'],
-    m: '#5f7337',
-    n: '#46552a',
-  },
-  house: {
-    rows: ['.............mm...', '............mmmm..', '.....wwwwwwnnnnnn.'],
-    m: '#ffd23f',
-    n: '#c79a1c',
-  },
 }
 type Outfit = { rows: string[]; fills: Fills }
 /** A sheep in the gear of its world. */
@@ -54,7 +39,7 @@ export const dressed = Object.fromEntries(
   ]),
 ) as unknown as Record<WorldId, Outfit>
 
-/** What carries a target: lane troops, a crate, a hook on a cable, a parachute, a drone. */
+/** What carries a target: lane troops or a crate. */
 type Prop = { rows: string[]; fills: Fills; under?: boolean }
 export const PROP: Record<WorldId, Prop> = {
   lanes: {
@@ -82,50 +67,6 @@ export const PROP: Record<WorldId, Prop> = {
     ],
     fills: { o: '#4a2136', n: '#a3654f', q: '#c98a68' },
   },
-  avenue: {
-    rows: [
-      'ooooooooooooooooooooooooo',
-      '.....n.............n.....',
-      '.....q.............q.....',
-      '.....n.............n.....',
-      '.....q.............q.....',
-      '.....n.............n.....',
-    ],
-    fills: { o: '#7df0c8', n: '#b98a4a', q: '#5e4527' },
-  },
-  drop: {
-    rows: [
-      '.......oooooooooooo.......',
-      '....ooooonnnnnnooooooo....',
-      '..ooooonnnnnnnnnnoooooo...',
-      '.oooooonnnnnnnnnnooooooo..',
-      '.oo..oo..nn..nn..oo..oo...',
-      '..q...q...q..q...q...q....',
-      '...q...q..q..q..q...q.....',
-      '....q...q.q..q.q...q......',
-      '.....q...qq..qq...q.......',
-    ],
-    fills: { o: '#ff9a52', n: '#f6e7d2', q: '#2b2a1f' },
-  },
-  house: {
-    rows: [
-      'nnnnnnn...........nnnnnnn',
-      '...o.................o...',
-      '...oo...............oo...',
-      '....oooooooooooooooooo...',
-      '.......ooooqqqoooo.......',
-    ],
-    fills: { o: '#8fa3c4', n: '#e6f1f7', q: '#ff5a66' },
-  },
-}
-
-/** The wolf that hunts in each world. */
-export const HUNTER: Record<WorldId, string> = {
-  lanes: 'the Stalker',
-  site: 'the Duelist',
-  avenue: 'the Night Count',
-  drop: 'the Bounty Hunter',
-  house: 'the Tracker',
 }
 
 export const WOLF = [
@@ -189,7 +130,6 @@ const wool = (w: string, h: string, s: string, f = '#3a3142'): Fills => ({
 
 /** You, next to a white flock. */
 export const YOU = wool('#34303f', '#645d78', '#201d29', '#f0d9c0')
-export const RIVAL = { ...wool('#7a2f4b', '#a84c6c', '#511c30', '#f0d9c0'), c: 'var(--brand-2)' }
 
 export type Part = { ink: string; d: string }
 
@@ -251,61 +191,6 @@ export const ICONS: Record<Mode, string[]> = {
     '....xx...',
     '....xx...',
   ],
-  hunt: [
-    'x.......x',
-    'xx.....xx',
-    'xxxxxxxxx',
-    'x..xxx..x',
-    'x.xxxxx.x',
-    'xxxxxxxxx',
-    '.xxxxxxx.',
-    '..xx.xx..',
-    '...xxx...',
-  ],
-  hide: [
-    '..xx.xx..',
-    '.xxxxxxx.',
-    'xxxxxxxxx',
-    'xx..x..xx',
-    'xxxxxxxxx',
-    'xxxxxxxxx',
-    '.xxxxxxx.',
-    '..x...x..',
-    '..x...x..',
-  ],
-  survival: [
-    '.........',
-    'x..x..x..',
-    '.x..x..x.',
-    '..x..x..x',
-    '...x..x..',
-    '..x..x..x',
-    '.x..x..x.',
-    'x..x..x..',
-    '.........',
-  ],
-  daily: [
-    '.x.....x.',
-    'xxxxxxxxx',
-    'x.......x',
-    'xxxxxxxxx',
-    'x.x.x.x.x',
-    'x.......x',
-    'x.x.xxx.x',
-    'x...xxx.x',
-    'xxxxxxxxx',
-  ],
-  duel: [
-    'xx.....xx',
-    'xx.....xx',
-    '.........',
-    'xxx...xxx',
-    'xxx.x.xxx',
-    'xxx...xxx',
-    '.x.....x.',
-    '.x.....x.',
-    '.x.....x.',
-  ],
 }
 
 const mirror = (rows: string[]) =>
@@ -359,75 +244,9 @@ export const EMBLEM: Record<WorldId, { rows: string[]; y: number }> = {
       '.......mm..',
     ]),
   },
-  avenue: {
-    y: 9,
-    rows: mirror([
-      '..........n',
-      '.....n....n',
-      '......n..nn',
-      '.......oooo',
-      '.....ooqqqq',
-      '..m.oqqrrrr',
-      '...moqrrrrr',
-      'mm.oqrrrrrr',
-      '...oqrrrrrr',
-      'mm.oqrrrrrr',
-      '...oqrrrrrr',
-      'mm.oqrrrrrr',
-      '...moqrrrrr',
-      '..m.oqqrrrr',
-      '.....ooqqqq',
-      '.......oooo',
-      '...........',
-    ]),
-  },
-  drop: {
-    y: 7,
-    rows: mirror([
-      '.......n..n',
-      '.......nnnn',
-      '........ooo',
-      '......ooqqq',
-      '....ooqqrrr',
-      '....oqrrrrr',
-      '.mm.oqrrrrr',
-      'mm..oqrrrrr',
-      '.mm.oqrrrrr',
-      '....oqrrrrr',
-      '....ooqqrrr',
-      '......ooqqq',
-      '....r...ooo',
-      '....rrr....',
-      '......rrr..',
-      '....m...rrr',
-      '....mmm...r',
-    ]),
-  },
-  house: {
-    y: 8,
-    rows: mirror([
-      '.....n..n.n',
-      '.....nnnnnn',
-      '..ooooooooo',
-      '..oqqqqqqqq',
-      'm.oqrrrrrrr',
-      'm.oqrrrrrrr',
-      'mmoqrrrrrrr',
-      'm.oqrrrrrrr',
-      'm.oqrrrrrrr',
-      'mmoqrrrrrrr',
-      'm.oqrrrrrrr',
-      'm.oqrrrrrrr',
-      '..oqqqqqqqq',
-      '..ooooooooo',
-      '..o.oo.oo.o',
-      '..oo.oo.oo.',
-      '...........',
-    ]),
-  },
 }
 
-/** What a score is counted in, for the bar at the bottom: coins, chips, spirits, notes, points. */
+/** What a score is counted in, for the bar at the bottom: coins or chips. */
 export const COIN: Record<WorldId, Outfit> = {
   lanes: {
     rows: [
@@ -454,44 +273,5 @@ export const COIN: Record<WorldId, Outfit> = {
       '..qqqq..',
     ],
     fills: { q: '#cfeeea' },
-  },
-  avenue: {
-    rows: [
-      '....q...',
-      '...qq...',
-      '..qqq.q.',
-      '.qqnqqq.',
-      '.qnnnqq.',
-      '.qnnnqq.',
-      '..qnqq..',
-      '...qq...',
-    ],
-    fills: { q: '#5fe6c0', n: '#e0fff4' },
-  },
-  drop: {
-    rows: [
-      '........',
-      'qqqqqqqq',
-      'qnnqqnnq',
-      'qnqooqnq',
-      'qnqooqnq',
-      'qnnqqnnq',
-      'qqqqqqqq',
-      '........',
-    ],
-    fills: { q: '#5f9a46', n: '#a7d885', o: '#e8ffd6' },
-  },
-  house: {
-    rows: [
-      '...qq...',
-      '...qq...',
-      '.qqqqqq.',
-      'qqqqqqqq',
-      '..qqqq..',
-      '.qqqqqq.',
-      '.qq..qq.',
-      'qq....qq',
-    ],
-    fills: { q: '#ffffff' },
   },
 }

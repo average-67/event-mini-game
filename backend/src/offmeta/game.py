@@ -3,7 +3,7 @@ Pure functions, no database and no clock."""
 
 import itertools
 import math
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
 from offmeta.bank import LEVELS, Puzzle, Question, World, shelves
@@ -13,8 +13,7 @@ if TYPE_CHECKING:
     from random import Random
 
 type Kind = Literal["shoot", "type", "hunt", "hide", "take", "secret"]
-type Mode = Literal["mix", "daily", "type", "climb", "secret", "hunt", "hide", "survival", "duel"]
-RATED: tuple[Mode, ...] = ("mix", "daily", "type", "climb", "secret")  # the others are practice
+type Mode = Literal["mix", "climb", "type", "secret"]
 
 
 @dataclass(frozen=True)
@@ -25,7 +24,6 @@ class Step:
     bait: int
     seconds: int
     need: int = 1  # answers to type, wolves to find or favourites to hide in
-    line: int = 0  # survival: a call worth less costs a life
 
 
 CLIMB = (
@@ -55,15 +53,6 @@ TYPE = (
     Step("type", 4, 0, 0, 26, need=3),
     Step("type", 5, 0, 0, 28, need=3),
 )
-HUNT = (
-    Step("hunt", 1, 4, 2, 10, need=2),
-    Step("hunt", 2, 4, 3, 11, need=3),
-    Step("hunt", 3, 4, 3, 11, need=3),
-    Step("hunt", 4, 4, 4, 12, need=4),
-    Step("hunt", 4, 4, 4, 12, need=4),
-    Step("hunt", 5, 4, 5, 14, need=5),
-)
-HIDE = tuple(Step("hide", level, 6, 0, 13 - level, need=3) for level in (1, 1, 2, 2, 3, 3))
 SECRET = (
     Step("secret", 1, 0, 0, 45, need=6),
     Step("secret", 3, 0, 0, 50, need=6),
@@ -71,18 +60,11 @@ SECRET = (
 )
 STEPS: dict[Mode, tuple[Step, ...]] = {
     "mix": MIX,
-    "daily": MIX,
     "type": TYPE,
     "climb": CLIMB,
     "secret": SECRET,
-    "hunt": HUNT,
-    "hide": HIDE,
-    "duel": tuple(CLIMB[i] for i in (0, 0, 2, 2, 4, 4)),  # in pairs: each side is the sheep once
 }
-LIVES = 3
 KNOWN = 8  # answers a warm-up can always show, however short the list
-SURVIVAL_MAX = 20  # a session stays under three minutes
-LINE_FIRST, LINE_STEP, LINE_TOP = 150, 50, 800  # what a survival call must be worth
 ROOM = 4  # a typed question has this many answers for each one it asks
 RECENT = 7  # topics back, or a third of the topics of a small world
 
@@ -95,26 +77,15 @@ GUESS_COST = 120  # what each guess after the first takes off a found secret
 SEEN_BEFORE = 12  # how many showings our own starting guess is worth against real picks
 FADE = 0.98  # each showing makes the older ones count a little less, so the meta keeps moving
 
-START_RATING = 1000
-
 
 def step(mode: Mode, number: int) -> Step | None:
     """The call at this place of a run (0 is the first), None after the last one."""
-    if mode != "survival":
-        return STEPS[mode][number] if number < len(STEPS[mode]) else None
-    if number >= SURVIVAL_MAX:
-        return None
-    line = min(LINE_TOP, LINE_FIRST + LINE_STEP * number)
-    if number % 3 == 2:  # noqa: PLR2004 - every third call is a hunt
-        wolves = 3 + number // 8
-        return Step("hunt", min(5, 1 + number // 3), 4, wolves, 12, need=wolves, line=line)
-    base = CLIMB[min(number // 2, len(CLIMB) - 1)]
-    return replace(base, seconds=max(7, 13 - number // 3), line=line)
+    return STEPS[mode][number] if number < len(STEPS[mode]) else None
 
 
 def is_double(mode: Mode, number: int) -> bool:
-    """The last call of a run counts twice. In a duel only one side would profit from it."""
-    return mode not in ("survival", "duel") and step(mode, number + 1) is None
+    """The last call of a run counts twice."""
+    return step(mode, number + 1) is None
 
 
 def _fits(q: Question, at: Step, recent: list[str]) -> bool:
@@ -193,12 +164,11 @@ def flick(aim: float, ms: float, seconds: int) -> int:
     return round((AIM * aim + SPEED * left) / 10) * 10
 
 
-def perfect(mode: Mode, calls: int) -> int:
-    return BEST_CALL * (calls + (mode != "survival"))
+def perfect(mode: Mode) -> int:
+    """The most a run can score: the last call counts twice."""
+    return BEST_CALL * (len(STEPS[mode]) + 1)
 
 
-def new_rating(rating: float, games: int, share: float) -> float:
-    """The rating moves towards how well this run was played, in big steps at first."""
-    played = 600 + 1400 * share
-    pull = 0.5 if games == 0 else 0.3 if games < 3 else 0.15  # noqa: PLR2004
-    return rating + pull * (played - rating)
+def rating(share: float) -> float:
+    """How well a run was played, on the scale of the ladders."""
+    return 600 + 1400 * share

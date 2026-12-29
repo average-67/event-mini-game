@@ -47,12 +47,9 @@ test('a climb from the start screen to the board', async ({ page }) => {
   await expect(page.getByTestId('name')).not.toHaveText('…')
   const name = await page.getByTestId('name').textContent()
   await sound(page)
-  await page
-    .getByRole('button', { name: /Battle royale/ })
-    .first()
-    .click()
-  await page.getByRole('button', { name: /^(ranked )?Shoot/ }).click()
-  await page.getByRole('button', { name: 'Play Battle royale' }).click()
+  await page.getByRole('button', { name: /^Tactical shooter/ }).click()
+  await page.getByRole('button', { name: /^Shoot/ }).click()
+  await page.getByRole('button', { name: 'Play Tactical shooter' }).click()
   for (let i = 0; i < 7; i++) {
     await phase(page, 'ask')
     await expect(page.getByTestId('question')).not.toBeEmpty()
@@ -61,10 +58,10 @@ test('a climb from the start screen to the board', async ({ page }) => {
     await onward(page)
   }
   await phase(page, 'over')
-  await expect(page.getByText('Rating')).toBeVisible()
+  await expect(page.getByText(/ next$/)).toBeVisible()
   await sound(page)
   await page.getByRole('link', { name: 'Board' }).click()
-  await page.getByRole('button', { name: 'Shoot', exact: true }).click()
+  await expect(page.getByLabel('Mode')).toContainText('Last played: Shoot')
   await expect(page.getByText(name!).first()).toBeVisible()
   await sound(page)
 })
@@ -90,19 +87,19 @@ const answer = async (page: Page) => {
   await page.waitForSelector('main[data-phase=open]', { state: 'attached', timeout: 40_000 })
 }
 
-test('a mix has every kind of call and moves the rating', async ({ page }) => {
+test('a mix has every kind of call and gives a rank', async ({ page }) => {
   await page.goto('/play?mode=mix&world=site')
   for (let i = 0; i < 7; i++) {
     await answer(page)
     await onward(page)
   }
   await phase(page, 'over')
-  await expect(page.getByText(/^Rating/)).toBeVisible()
+  await expect(page.getByText(/ next$/)).toBeVisible()
   await sound(page)
 })
 
 test('typing an answer', async ({ page }) => {
-  // the only fixed question of the day is the daily one, so the server says what fits here
+  // every run asks something else, so the test says what fits
   await page.route('**/type', (route) => {
     const { text } = route.request().postDataJSON() as { text: string }
     const known = text === 'dragon'
@@ -130,7 +127,7 @@ test('typing an answer', async ({ page }) => {
 })
 
 test('the secret gives a clue for every guess', async ({ page }) => {
-  await page.goto('/play?mode=secret&world=avenue')
+  await page.goto('/play?mode=secret&world=site')
   await phase(page, 'aim')
   const input = page.getByLabel('Your answer')
   for (let i = 0; i < 6; i++) {
@@ -145,53 +142,19 @@ test('the secret gives a clue for every guess', async ({ page }) => {
   await expect(page.getByText(/^It was /)).toBeVisible()
 })
 
-test('the wolf catches a sheep that never answers', async ({ page }) => {
-  await page.goto('/play?mode=survival&world=house')
-  for (let i = 0; i < 3; i++) {
-    await phase(page, 'aim')
-    await expect(page.getByLabel(`${3 - i} lives left`)).toBeVisible()
-    await phase(page, 'open')
-    await onward(page)
-  }
-  await expect(page.getByText('The Tracker got you on call 3')).toBeVisible()
-  await expect(page.getByText(/^Rating/)).toHaveCount(0)
+test('a run that is left gives no rank', async ({ page }) => {
+  await page.goto('/play?mode=climb&world=lanes')
+  await shoot(page)
+  await page.goto('/')
+  await expect(page.getByText('Unranked in MOBA')).toBeVisible()
 })
 
 test('the dog finds a wolf, once', async ({ page }) => {
-  await page.goto('/play?mode=climb&world=avenue')
+  await page.goto('/play?mode=climb&world=site')
   await phase(page, 'aim')
   await page.getByRole('button', { name: /Send the dog/ }).click()
   await expect(page.locator('.chip[data-tone=sniffed]')).toHaveCount(1)
   await expect(page.getByRole('button', { name: /resting/ })).toBeDisabled()
-})
-
-test('a daily goes on after a reload', async ({ page }) => {
-  await page.goto('/play?mode=daily&world=lanes')
-  await shoot(page)
-  await onward(page)
-  await phase(page, 'aim')
-  const question = await page.getByTestId('question').textContent()
-  const score = await page.getByTestId('score').textContent()
-  await page.reload()
-  await expect(page.getByTestId('question')).toHaveText(question!)
-  await expect(page.getByLabel('Call 2 of 7')).toBeVisible()
-  await expect(page.getByTestId('score')).toHaveText(score!)
-  await expect(page.getByLabel('Your answer')).toBeVisible()
-})
-
-test('a duel on one keyboard @desktop', async ({ page }) => {
-  await page.goto('/play?mode=duel&world=site')
-  for (let i = 0; i < 6; i++) {
-    await phase(page, 'aim')
-    await expect(page.getByText(`Left: you are the ${i % 2 ? 'wolf' : 'sheep'}`)).toBeVisible()
-    await page.keyboard.press('q')
-    await page.keyboard.press('i')
-    await phase(page, 'open')
-    await onward(page)
-  }
-  await phase(page, 'over')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/side wins|draw/)
-  await sound(page)
 })
 
 test('keys alone play a call, without motion @desktop', async ({ page }) => {
@@ -212,7 +175,7 @@ test('a booth gives the next visitor a fresh player @desktop', async ({ page }) 
   await expect(page.getByTestId('name')).not.toHaveText('…')
   const id = () => page.evaluate(() => JSON.parse(localStorage.getItem('offmeta.player')!).id)
   const first = await id()
-  await page.getByRole('button', { name: /^(ranked )?Shoot/ }).click()
+  await page.getByRole('button', { name: /^Shoot/ }).click()
   await page.getByRole('button', { name: /^Play / }).click()
   for (let i = 0; i < 7; i++) {
     await shoot(page)

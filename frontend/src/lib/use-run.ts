@@ -46,8 +46,7 @@ export const useRun = ({ mode, world, player, name }: Setup) => {
   const [error, setError] = useState<string | null>(null)
   const [left, setLeft] = useState(1) // share of the clock that is left
   const [sniffed, setSniffed] = useState<number | null>(null)
-  const [scout, setScout] = useState(mode !== 'duel')
-  const [locked, setLocked] = useState<(number | null)[]>([null, null])
+  const [scout, setScout] = useState(true)
   const [shots, setShots] = useState<number[]>([]) // of a call that wants more than one
   const [words, setWords] = useState<Word[]>([])
   const [miss, setMiss] = useState<Miss | null>(null)
@@ -57,7 +56,6 @@ export const useRun = ({ mode, world, player, name }: Setup) => {
   const began = useRef(0)
   const opened = useRef(0)
   const started = useRef(false)
-  const lockedRef = useRef(locked) // the same picks for the handlers
   const now = useRef<Phase>('load') // what the handlers see before the next paint
   const go = useCallback((next: Phase) => {
     now.current = next
@@ -72,8 +70,6 @@ export const useRun = ({ mode, world, player, name }: Setup) => {
         const next = await api.next(id)
         setReveal(null)
         setSniffed(null)
-        lockedRef.current = [null, null]
-        setLocked(lockedRef.current)
         shotsRef.current = { at: [], aim: [] }
         setShots([])
         setWords(next.found.map((answer, i) => ({ answer, points: null, clues: next.clues[i] })))
@@ -95,7 +91,7 @@ export const useRun = ({ mode, world, player, name }: Setup) => {
   )
 
   useEffect(() => {
-    if (started.current) return // strict mode runs effects twice; a daily can start once
+    if (started.current) return // strict mode runs effects twice
     started.current = true
     const begin = async () => {
       const own = name || (await api.name()).name // a link can open this page before the start page
@@ -132,9 +128,8 @@ export const useRun = ({ mode, world, player, name }: Setup) => {
   const close = useCallback(async () => {
     await saying.current // a word sent in time counts
     const { at, aim } = shotsRef.current
-    if (mode === 'duel') return send(lockedRef.current, 0)
     return at.length ? send(at, aim.reduce((a, b) => a + b, 0) / at.length) : send([null], 0)
-  }, [mode, send])
+  }, [send])
 
   // the question stands alone, then the clock starts
   useEffect(() => {
@@ -221,20 +216,6 @@ export const useRun = ({ mode, world, player, name }: Setup) => {
     [run, call, close, fail],
   )
 
-  const lock = useCallback(
-    (player: 0 | 1, index: number) => {
-      if (now.current !== 'aim' || !call || index >= call.answers.length) return
-      const next = [...lockedRef.current]
-      if (next[player] !== null) return // no second thoughts
-      next[player] = index
-      lockedRef.current = next
-      setLocked(next)
-      sfx.tap()
-      if (next.every((v) => v !== null)) void send(next, 0)
-    },
-    [call, send],
-  )
-
   const sniff = useCallback(async () => {
     if (!run || !call || !scout || now.current !== 'aim') return
     setScout(false)
@@ -277,14 +258,12 @@ export const useRun = ({ mode, world, player, name }: Setup) => {
     left,
     sniffed,
     scout,
-    locked,
     shots,
     words,
     miss,
     fire,
     say,
     close,
-    lock,
     sniff,
     onward,
   }

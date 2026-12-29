@@ -25,12 +25,9 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: dark;
 }
-/* `--cut` and `--corner` shape every box of a bundle: carved, sliced, deco, stencilled, riveted */
+/* `--cut` and `--corner` shape every box of a bundle: carved or sliced */
 [data-world="lanes"] { --brand: #0be0cf; --brand-2: #dfc590; --cut: 10px; --corner: bevel; --frame: 0 0 0 2px var(--card), 0 0 0 3px #8d7440; }
 [data-world="site"] { --brand: #ff5a66; --brand-2: #7fc8d6; --cut: 0 16px 0 16px; --corner: bevel; --frame: -5px 5px 0 -1px #6d2030; }
-[data-world="avenue"] { --brand: #ffb454; --brand-2: #b9a2ff; --cut: 12px; --corner: scoop; --frame: 0 0 0 2px var(--card), 0 0 0 3px #5b4526; }
-[data-world="drop"] { --brand: #c3ea52; --brand-2: #ff9a52; --cut: 7px; --corner: notch; --frame: 0 4px 0 #39431c; }
-[data-world="house"] { --brand: #ffd23f; --brand-2: #7fb4ff; --cut: 3px; --corner: round; --frame: 0 0 0 3px #1a2036, 0 0 0 4px #3b4260; }
 
 @theme inline {
   --font-sans: "Inter Variable", system-ui, sans-serif;
@@ -95,6 +92,15 @@
 .tile:hover:not(:disabled) { translate: 0 -2px; border-color: var(--brand); }
 .tile:active:not(:disabled) { translate: 0 1px; }
 .tile[aria-pressed="true"] { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand), var(--frame), var(--tile); background: color-mix(in oklab, var(--brand) 14%, var(--card)); }
+
+/* a card that is a picture with a name on it */
+.shot { position: relative; display: flex; align-items: flex-end; overflow: hidden; isolation: isolate; color: #fff; }
+.shot::before { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(to top, rgb(0 0 0 / 0.92), rgb(0 0 0 / 0.6) 38%, transparent 72%); }
+.shot > img, .shot > canvas { z-index: -1; object-position: 78% 12%; transition: scale 0.5s var(--ease), filter 0.2s; }
+.shot:not([aria-pressed="true"]) > :is(img, canvas) { filter: brightness(0.85) saturate(0.85); }
+.shot:hover:not(:disabled) > :is(img, canvas) { filter: none; }
+.shot:hover:not(:disabled) > img { scale: 1.06; }
+.shot[aria-pressed="true"] { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand), var(--tile); }
 
 /* a target */
 .arena { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cg stroke='%23000' stroke-width='5'%3E%3Cpath d='M20 2v11M20 27v11M2 20h11M27 20h11'/%3E%3C/g%3E%3Cg stroke='%23fff' stroke-width='2.4'%3E%3Cpath d='M20 3v9M20 28v9M3 20h9M28 20h9'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='2.4' fill='%23fff' stroke='%23000'/%3E%3C/svg%3E") 20 20, crosshair; touch-action: none; user-select: none; }

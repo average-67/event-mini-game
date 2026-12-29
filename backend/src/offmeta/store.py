@@ -1,4 +1,4 @@
-"""One SQLite file: players, runs and what the crowd picked."""
+"""One SQLite file: the runs and what the crowd picked."""
 
 import json
 import sqlite3
@@ -6,7 +6,7 @@ import threading
 from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any
 
-from offmeta.game import FADE, RATED, START_RATING
+from offmeta.game import FADE
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable
@@ -14,15 +14,12 @@ if TYPE_CHECKING:
 
 SCHEMA = """
 PRAGMA journal_mode = WAL;
-CREATE TABLE IF NOT EXISTS standing (
-  player TEXT, world TEXT, rating REAL NOT NULL, games INTEGER NOT NULL,
-  PRIMARY KEY (player, world));
 CREATE TABLE IF NOT EXISTS run (
   id TEXT PRIMARY KEY, player TEXT NOT NULL, name TEXT NOT NULL, mode TEXT NOT NULL,
   world TEXT NOT NULL, day TEXT NOT NULL, started REAL NOT NULL, state TEXT NOT NULL,
   score INTEGER, rating REAL);
 CREATE INDEX IF NOT EXISTS run_board ON run (mode, day, score);
-CREATE INDEX IF NOT EXISTS run_player ON run (player, mode, day);
+CREATE INDEX IF NOT EXISTS run_player ON run (player, world);
 CREATE TABLE IF NOT EXISTS crowd (
   world TEXT, topic TEXT, answer TEXT, shown REAL NOT NULL, picks REAL NOT NULL,
   shown_n INTEGER NOT NULL, picks_n INTEGER NOT NULL, touched REAL NOT NULL,
@@ -58,15 +55,11 @@ class Store:
     def _one(self, sql: str, *args: object) -> dict[str, Any] | None:
         return next(iter(self._all(sql, *args)), None)
 
-    def standing(self, player: str, world: str) -> tuple[float, int]:
-        """The rating of a player in one world and the rated games behind it."""
-        sql = "SELECT rating, games FROM standing WHERE player = ? AND world = ?"
+    def best(self, player: str, world: str) -> float | None:
+        """The rating of the best run of a player in one world."""
+        sql = "SELECT MAX(rating) AS best FROM run WHERE player = ? AND world = ?"
         row = self._one(sql, player, world)
-        return (row["rating"], row["games"]) if row else (START_RATING, 0)
-
-    def save_standing(self, player: str, world: str, rating: float, games: int) -> None:
-        sql = "INSERT OR REPLACE INTO standing VALUES (?, ?, ?, ?)"
-        self._all(sql, player, world, rating, games)
+        return row["best"] if row else None
 
     def run(self, run: str) -> dict[str, Any] | None:
         row = self._one("SELECT * FROM run WHERE id = ?", run)
@@ -84,19 +77,6 @@ class Store:
         sql = """UPDATE run SET state = ?, score = COALESCE(?, score), rating = COALESCE(?, rating)
           WHERE id = ?"""
         self._all(sql, json.dumps(state), score, rating, run)
-
-    def daily(self, player: str, day: str) -> dict[str, Any] | None:
-        sql = "SELECT id, score FROM run WHERE player = ? AND mode = 'daily' AND day = ?"
-        return self._one(sql, player, day)
-
-    def drop_run(self, run: str) -> None:
-        self._all("DELETE FROM run WHERE id = ?", run)
-
-    def left(self, player: str, day: str) -> list[dict[str, Any]]:
-        """Rated runs nobody finished. The daily of this day can go on, so it is not one of them."""
-        rows = self._all("SELECT * FROM run WHERE player = ? AND score IS NULL", player)
-        rows = [r for r in rows if r["mode"] in RATED and (r["mode"], r["day"]) != ("daily", day)]
-        return [row | {"state": json.loads(row["state"])} for row in rows]
 
     def wish(self, world: str, topic: str, word: str) -> None:
         """A typed word that is on no list: the ones many players miss belong in the bank."""
@@ -141,7 +121,7 @@ class Store:
     def latest(self) -> list[dict[str, Any]]:
         return self._all(
             """SELECT id, name, mode, world, score FROM run
-            WHERE score IS NOT NULL AND mode != 'duel' ORDER BY started DESC LIMIT 6"""
+            WHERE score IS NOT NULL ORDER BY started DESC LIMIT 6"""
         )
 
     def totals(self) -> dict[str, Any]:

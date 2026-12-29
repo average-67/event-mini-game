@@ -1,5 +1,5 @@
-/** Where a target is at a moment. Every world moves its targets in its own way, and in none of them
- * do two targets overlap. Pure: the arena calls it for each frame, the tests for many. */
+/** Where a target is at a moment. Each world moves its targets in its own way, and in neither do
+ * two targets overlap. Pure: the arena calls it for each frame, the tests for many. */
 import type { WorldId } from '@/lib/api'
 
 export type Size = { w: number; h: number }
@@ -26,9 +26,9 @@ export const chipSize = (count: number, field: Size): Size => {
 
 type Where = { i: number; count: number; field: Size; chip: Size; t: number; level: number }
 
-/** The centre of target `i` after `t` seconds, inside the field. */
-export const drift = (world: WorldId, { i, count, field, chip, t, level }: Where): Spot => {
-  const { cols, rows, cell } = grid(count, field)
+/** The centre of target `i` after `t` seconds, inside the field. Without a world it stands still. */
+export const drift = (world: WorldId | null, { i, count, field, chip, t, level }: Where): Spot => {
+  const { cols, cell } = grid(count, field)
   const col = i % cols
   const row = Math.floor(i / cols)
   const centre = { x: (col + 0.5) * cell.w, y: (row + 0.5) * cell.h }
@@ -47,17 +47,6 @@ export const drift = (world: WorldId, { i, count, field, chip, t, level }: Where
       const x = wrap((col + 0.5) * (long / cols) + way * t * 34 * pace, long) - chip.w / 2
       return { x, y: centre.y + Math.sin(t * 2.4 + i) * Math.min(5, room.y) }
     }
-    case 'drop': {
-      // parachutes: down each column, then again from the top
-      const long = field.h + chip.h
-      const y = wrap((row + 0.5) * (long / rows) + t * 24 * pace + col * 19, long) - chip.h / 2
-      return { x: centre.x + Math.sin(t * 1.3 + col * 2) * room.x * 0.8, y }
-    }
-    case 'avenue': {
-      // signs on a cable, swinging
-      const a = Math.sin(t * 1.5 * pace + i * 1.7)
-      return { x: centre.x + a * room.x, y: centre.y + (0.5 - a * a) * room.y }
-    }
     case 'site': {
       // out of cover, a short hold, and back
       const phase = wrap(t * 0.42 * pace + i * 0.31, 2)
@@ -65,15 +54,8 @@ export const drift = (world: WorldId, { i, count, field, chip, t, level }: Where
       const hold = smooth(Math.min(1, Math.max(0, (out - 0.22) / 0.56)))
       return { x: centre.x + (hold * 2 - 1) * room.x, y: centre.y + chance(i, 1) * room.y * 0.7 }
     }
-    case 'house': {
-      // drones: hover, then dart to a new place
-      const beat = t * 0.72 * pace + i * 0.37
-      const n = Math.floor(beat)
-      const go = smooth(Math.min(1, (beat - n) / 0.45))
-      const at = (axis: number) =>
-        chance(i + axis * 9, n) * (1 - go) + chance(i + axis * 9, n + 1) * go
-      return { x: centre.x + at(1) * room.x, y: centre.y + at(2) * room.y }
-    }
+    default:
+      return centre
   }
 }
 

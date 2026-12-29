@@ -115,9 +115,6 @@ export const sfx = {
 const BASS: Record<WorldId, { ms: number; notes: number[]; type: OscillatorType }> = {
   lanes: { ms: 230, notes: [110, 0, 165, 0, 131, 0, 196, 165], type: 'triangle' },
   site: { ms: 210, notes: [98, 98, 0, 117, 98, 0, 147, 0], type: 'square' },
-  avenue: { ms: 260, notes: [87, 110, 131, 147, 156, 147, 131, 110], type: 'triangle' },
-  drop: { ms: 180, notes: [82, 82, 82, 98, 82, 82, 123, 110], type: 'square' },
-  house: { ms: 280, notes: [73, 0, 0, 110, 0, 104, 0, 0], type: 'triangle' },
 }
 
 export const music = (world: WorldId | null) => {

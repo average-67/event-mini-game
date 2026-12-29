@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { X } from 'lucide-react'
 import { useEffect } from 'react'
-import { HUNTER, YOU } from '@/art/sprites'
+import { YOU } from '@/art/sprites'
 import { Arena } from '@/components/arena'
 import { Count } from '@/components/count'
 import { Emblem } from '@/components/emblem'
@@ -11,24 +11,13 @@ import { ResultView } from '@/components/result'
 import { Scene } from '@/components/scene'
 import { SoundButton } from '@/components/sound-button'
 import { TypePanel } from '@/components/type-panel'
-import type { Call, Mode, Reveal, WorldId, Worlds } from '@/lib/api'
-import { LEFT, RIGHT } from '@/lib/keys'
+import type { Call, Mode, Reveal, World, WorldId, Worlds } from '@/lib/api'
 import { getPlayer } from '@/lib/player'
 import { music } from '@/lib/sound'
 import { useRun } from '@/lib/use-run'
-import {
-  favourites,
-  inTint,
-  list,
-  number,
-  percent,
-  sheepSide,
-  type Tone,
-  verdict,
-} from '@/lib/words'
+import { favourites, inTint, list, number, percent, type Tone, verdict } from '@/lib/words'
 
 const ERRORS: Record<string, string> = {
-  daily_done: 'You have already played today’s daily. A new one opens tomorrow.',
   offline: 'The game server does not answer. Is it running?',
   bad_name: 'This name cannot go on the board. Pick another one.',
   slow_down: 'Too many games from here in one minute. Take a breath.',
@@ -114,33 +103,9 @@ const source = ({ kind, answers }: Reveal) => {
     : 'Our first guess, your pick moves it'
 }
 
-type VerdictProps = { reveal: Reveal; double: boolean; duel: boolean; world: WorldId }
-const Verdict = ({ reveal, double, duel, world }: VerdictProps) => {
-  if (duel) {
-    const prey = sheepSide(reveal.number)
-    const at = reveal.picks[prey]
-    const [sheep, wolf] = [reveal.scores[prey].points, reveal.scores[1 - prey].points]
-    const eaten = reveal.caught && wolf > 0
-    const title = eaten
-      ? 'The wolf guessed it'
-      : sheep > 0
-        ? 'The sheep got away'
-        : at === null
-          ? 'The sheep fell asleep'
-          : 'A wrong answer'
-    const side = (n: number) => (n ? 'text-brand-2' : 'text-brand')
-    return (
-      <>
-        <h2 className="text-3xl font-extrabold sm:text-4xl">{title}</h2>
-        <p className={`num mt-1 text-lg ${side(eaten ? 1 - prey : prey)}`}>
-          {(eaten ? 1 - prey : prey) ? 'Right' : 'Left'} +{number(eaten ? wolf : sheep)}
-        </p>
-      </>
-    )
-  }
+const Verdict = ({ reveal, double }: { reveal: Reveal; double: boolean }) => {
   const { tone, title } = verdict(reveal)
-  const { points, flick, base } = reveal.scores[0]
-  const short = reveal.line > 0 && base < reveal.line
+  const { points, hand } = reveal
   return (
     <>
       <h2 className={`text-2xl font-extrabold sm:text-4xl ${TONES[tone]}`}>
@@ -148,36 +113,27 @@ const Verdict = ({ reveal, double, duel, world }: VerdictProps) => {
       </h2>
       <p className="mt-1 text-sm text-balance text-muted sm:text-base">
         {after(reveal)}
-        {flick > 0 &&
-          `. +${flick} for speed${['type', 'secret'].includes(reveal.kind) ? '' : ' and aim'}`}
+        {hand > 0 &&
+          `. +${hand} for speed${['type', 'secret'].includes(reveal.kind) ? '' : ' and aim'}`}
         {double && '. Counts double'}
       </p>
       {source(reveal) && <p className="num text-xs text-faint">{source(reveal)}</p>}
-      {reveal.line > 0 && (
-        <p className={`num text-sm ${short ? 'text-negative' : 'text-positive'}`}>
-          {number(base)} of {number(reveal.line)} needed
-          {short ? `, ${HUNTER[world]} gets closer` : ', you keep your lead'}
-        </p>
-      )}
     </>
   )
 }
 
 type PlayProps = { mode: Mode; world: WorldId; about: Worlds; onAgain: () => void }
 
-export const Play = ({ mode, world: asked, about, onAgain }: PlayProps) => {
+export const Play = ({ mode, world, about, onAgain }: PlayProps) => {
   const { id, name } = getPlayer()
-  const game = useRun({ mode, world: asked, player: id, name })
-  const { phase, run, call, reveal, log, left, scout, locked, fire, lock, sniff, onward } = game
+  const game = useRun({ mode, world, player: id, name })
+  const { phase, run, call, reveal, log, left, scout, fire, sniff, onward } = game
   const { shots, words, miss, say, close } = game
-  const world = run?.world ?? asked
-  const duel = mode === 'duel'
-  const here = about.worlds.find((w) => w.id === world) ?? about.worlds[0]
+  const here: World = about.worlds.find((w) => w.id === world) ?? about.worlds[0]
   const title = here.name
   const typing = call?.kind === 'type' || call?.kind === 'secret'
-  const total = reveal?.total ?? call?.total ?? [0, 0]
-  const before = call?.total ?? [0, 0]
-  const lives = reveal?.lives ?? call?.lives ?? 3
+  const total = reveal?.total ?? call?.total ?? 0
+  const before = call?.total ?? 0
 
   useEffect(() => {
     music(phase === 'over' ? null : world)
@@ -191,13 +147,6 @@ export const Play = ({ mode, world: asked, about, onAgain }: PlayProps) => {
         e.preventDefault()
         return onward()
       }
-      if (duel) {
-        const l = LEFT.indexOf(e.code)
-        const r = RIGHT.indexOf(e.code)
-        if (l >= 0) lock(0, l)
-        if (r >= 0) lock(1, r)
-        return
-      }
       if (typing) return // letters belong to the answer
       const digit = Number(e.key)
       if (digit >= 1 && call && digit <= call.answers.length) fire(digit - 1, 0.5)
@@ -205,7 +154,7 @@ export const Play = ({ mode, world: asked, about, onAgain }: PlayProps) => {
     }
     window.addEventListener('keydown', press)
     return () => window.removeEventListener('keydown', press)
-  }, [phase, duel, call, typing, fire, lock, sniff, onward])
+  }, [phase, call, typing, fire, sniff, onward])
 
   if (game.error)
     return (
@@ -226,15 +175,7 @@ export const Play = ({ mode, world: asked, about, onAgain }: PlayProps) => {
     )
 
   if (phase === 'over' && reveal?.result)
-    return (
-      <ResultView
-        result={reveal.result}
-        mode={mode}
-        world={world}
-        about={about}
-        onAgain={onAgain}
-      />
-    )
+    return <ResultView result={reveal.result} world={world} about={about} onAgain={onAgain} />
 
   const wrong = reveal && ['wolf', 'slow'].includes(verdict(reveal).tone)
   return (
@@ -246,47 +187,23 @@ export const Play = ({ mode, world: asked, about, onAgain }: PlayProps) => {
     >
       <div className={`absolute inset-0 ${wrong ? 'shake' : ''}`}>
         <Arena
-          world={world}
+          about={here}
           call={call}
           live={phase === 'aim'}
           hidden={phase === 'ask'}
           reveal={reveal}
           sniffed={game.sniffed}
-          duel={duel}
-          locked={locked.map((v) => v !== null)}
           shots={shots}
           said={words.length}
-          lives={mode === 'survival' ? lives : null}
           onFire={fire}
         />
       </div>
 
       <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 p-3 sm:p-4">
         <div className="panel flex min-h-11 items-center gap-3 px-3 py-2">
-          {duel ? (
-            <span className="text-2xl font-extrabold text-brand">
-              <Count key={total[0]} from={before[0]} to={total[0]} />
-            </span>
-          ) : mode === 'survival' ? (
-            <span className="flex items-center gap-1" aria-label={`${lives} lives left`} role="img">
-              {[0, 1, 2].map((i) => (
-                <Sheep key={i} cell={1.5} fills={YOU} className={i < lives ? '' : 'opacity-20'} />
-              ))}
-              <span className="num ml-2 text-sm text-muted">Call {(call?.number ?? 0) + 1}</span>
-              {call && call.line > 0 && (
-                <b className="num ml-1 text-sm max-sm:hidden">needs {call.line}</b>
-              )}
-            </span>
-          ) : (
-            <Pips log={log} at={call?.number ?? 0} calls={run?.calls ?? 7} />
-          )}
+          <Pips log={log} at={call?.number ?? 0} calls={run?.calls ?? 7} />
         </div>
         <div className="flex items-start gap-2">
-          {duel && (
-            <div className="panel num grid min-h-11 place-items-center px-3 text-2xl font-extrabold text-brand-2">
-              <Count key={total[1]} from={before[1]} to={total[1]} />
-            </div>
-          )}
           <div
             className="pointer-events-auto flex gap-2"
             onPointerDown={(e) => e.stopPropagation()}
@@ -312,7 +229,7 @@ export const Play = ({ mode, world: asked, about, onAgain }: PlayProps) => {
         >
           <div className="grid min-h-[96px] place-content-center px-4 py-3 sm:min-h-[112px]">
             {reveal ? (
-              <Verdict reveal={reveal} double={call.double} duel={duel} world={world} />
+              <Verdict reveal={reveal} double={call.double} />
             ) : (
               <>
                 <h1
@@ -332,10 +249,7 @@ export const Play = ({ mode, world: asked, about, onAgain }: PlayProps) => {
                     </b>
                   )}
                   {call.double && 'Counts double. '}
-                  {duel ? 'The sheep picks a rare answer, the wolf guesses which one' : task(call)}
-                  {call.line > 0 && (
-                    <b className="num whitespace-nowrap text-brand"> Needs {call.line}</b>
-                  )}
+                  {task(call)}
                 </p>
               </>
             )}
@@ -354,6 +268,7 @@ export const Play = ({ mode, world: asked, about, onAgain }: PlayProps) => {
       {call && typing && phase === 'aim' && (
         <TypePanel
           key={call.number}
+          world={here}
           call={call}
           words={words}
           miss={miss}
@@ -368,7 +283,7 @@ export const Play = ({ mode, world: asked, about, onAgain }: PlayProps) => {
         </div>
       )}
 
-      {!duel && call && (
+      {call && (
         <div className={typing && !reveal ? 'max-sm:hidden' : ''}>
           <Hud
             world={world}
@@ -378,15 +293,13 @@ export const Play = ({ mode, world: asked, about, onAgain }: PlayProps) => {
             dog={
               !scout ? 'resting' : call.kind === 'shoot' && phase === 'aim' ? 'ready' : 'waiting'
             }
-            score={<Count key={total[0]} from={before[0]} to={total[0]} />}
+            score={<Count key={total} from={before} to={total} />}
             onDog={() => void sniff()}
           />
         </div>
       )}
       {reveal && (
-        <p
-          className={`num pointer-events-none absolute inset-x-0 z-20 ${duel ? 'bottom-3' : 'bottom-28'} text-center text-sm`}
-        >
+        <p className="num pointer-events-none absolute inset-x-0 bottom-28 z-20 text-center text-sm">
           <span className="rounded bg-card px-2 py-1 text-muted">Press anywhere to go on</span>
         </p>
       )}

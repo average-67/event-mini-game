@@ -1,4 +1,4 @@
-import { Crosshair, Plus, Shield } from 'lucide-react'
+import { Crosshair, Shield } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { COIN, DOG, dressed } from '@/art/sprites'
 import { Sprite } from '@/components/sprite'
@@ -24,22 +24,17 @@ const tone = (health: number) =>
   health > 60 ? 'var(--positive)' : health > 30 ? '#ffc94d' : 'var(--negative)'
 
 /** The bar at the bottom of the screen, laid out the way players of each world know it. What it
- * shows is the same everywhere: health falls with every weak answer (in a chase with the lives),
- * the slots are the dog and the shots, and the score is the money. */
+ * shows is the same everywhere: health falls with every weak answer, the slots are the dog and the shots, and the score is the money. */
 export const Hud = ({ world, health, call, shots, dog, score, onDog }: HudProps) => {
-  const bar = (className: string, cuts = 1) => (
-    <span className={`flex gap-0.5 ${className}`} aria-hidden>
-      {Array.from({ length: cuts }, (_, i) => (
-        <span key={i} className="relative flex-1 overflow-hidden rounded-xs bg-black/70">
-          <span
-            className="absolute inset-y-0 left-0 transition-[width] duration-700"
-            style={{
-              width: `${Math.min(1, Math.max(0, (health / 100) * cuts - i)) * 100}%`,
-              background: tone(health),
-            }}
-          />
-        </span>
-      ))}
+  const bar = (className: string) => (
+    <span
+      className={`relative block overflow-hidden rounded-xs bg-black/70 ${className}`}
+      aria-hidden
+    >
+      <span
+        className="absolute inset-y-0 left-0 transition-[width] duration-700"
+        style={{ width: `${health}%`, background: tone(health) }}
+      />
     </span>
   )
   const life = (className: string) => (
@@ -132,55 +127,6 @@ export const Hud = ({ world, health, call, shots, dog, score, onDog }: HudProps)
           <Crosshair size={22} className="text-brand" aria-hidden />
           {shotCount}
         </span>
-      </div>
-    ),
-    avenue: (
-      <div className="flex items-end gap-3 px-3 pb-3 sm:px-5">
-        <span className="max-sm:hidden">{face('size-20 rounded-full')}</span>
-        <span className="panel grid gap-1.5 px-3 py-2">
-          {money('text-2xl text-[#8ff5d8]')}
-          <span className="flex items-center gap-2">
-            {bar('h-3 w-32 sm:w-72', 8)}
-            {life('text-sm')}
-          </span>
-        </span>
-        <span className="ml-auto flex gap-1.5">
-          {dogSlot}
-          {shotSlot}
-        </span>
-      </div>
-    ),
-    drop: (
-      <div className="flex items-end justify-between px-3 pb-3 sm:px-5">
-        <span className="panel flex items-center gap-3 px-3 py-2">
-          <span className="max-sm:hidden">{face('size-12')}</span>
-          <span className="grid gap-1.5">
-            {money('text-xl')}
-            <span className="flex items-center gap-2">
-              {bar('h-3 w-24 sm:w-44', 3)}
-              {life('text-sm')}
-            </span>
-          </span>
-        </span>
-        <span className="panel flex items-center gap-3 px-3 py-2">
-          {dogSlot}
-          <Crosshair size={22} className="text-brand" aria-hidden />
-          {shotCount}
-        </span>
-      </div>
-    ),
-    house: (
-      <div className="mx-auto flex items-stretch gap-1 pb-3">
-        <span className="panel flex items-center gap-2 px-3">
-          <Plus size={18} strokeWidth={4} aria-hidden />
-          {life('text-3xl')}
-          {bar('h-8 w-1.5')}
-        </span>
-        <span className="panel flex items-center gap-1.5 p-1.5">
-          {dogSlot}
-          {shotSlot}
-        </span>
-        <span className="panel flex items-center px-3">{money('text-xl sm:text-2xl')}</span>
       </div>
     ),
   }

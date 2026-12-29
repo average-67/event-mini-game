@@ -5,7 +5,7 @@ import { aimOf, chipSize, drift } from '@/lib/drift'
 import { FLOCK, gather, headcount } from '@/lib/herd'
 import { fitText } from '@/lib/words'
 
-const WORLDS: WorldId[] = ['lanes', 'site', 'avenue', 'drop', 'house']
+const WORLDS: WorldId[] = ['lanes', 'site']
 const FIELDS = [
   { w: 1200, h: 420 },
   { w: 366, h: 380 },

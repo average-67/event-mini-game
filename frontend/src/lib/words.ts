@@ -7,11 +7,6 @@ export const MODE_NAMES: Record<Mode, string> = {
   type: 'Type it',
   climb: 'Shoot',
   secret: 'Secret',
-  hunt: 'Wolf hunt',
-  hide: 'Hide',
-  survival: 'Chase',
-  daily: 'Daily',
-  duel: 'Two players',
 }
 
 /** The colour of a rank, light enough to read on a dark card. */
@@ -21,16 +16,13 @@ export const inTint = (tint: string) => `color-mix(in oklab, ${tint} 65%, white)
 export const points = (world: World, at: Standing) =>
   world.unit ? `${at.points} ${world.unit}` : `${at.points}%`
 
-/** In a duel both sides are the sheep in turn; the left one starts. */
-export const sheepSide = (call: number) => call % 2
-
 /** Where most of the flock goes: the three places to hide in. */
 export const favourites = (answers: Shown[]) =>
   [...answers].sort((a, b) => b.share - a.share).slice(0, 3)
 
 /** What the player hears about a pick. */
 export const verdict = (reveal: Reveal): { tone: Tone; title: string } => {
-  const { base } = reveal.scores[0]
+  const { base } = reveal
   const at = reveal.picks[0]
   if (reveal.kind === 'secret') {
     if (at === null) return { tone: 'slow', title: 'Still hidden' }
@@ -70,7 +62,7 @@ export const shareText = (world: string, name: string, result: Result, url: stri
   const marks = result.log.map((x) =>
     x.answer === null ? '⏱️' : x.bait ? '🐺' : x.worth >= 900 ? '🖤' : x.worth >= 350 ? '🩶' : '🐑',
   )
-  return `Offmeta · ${world}\n${name}: ${number(result.score[0])}\n${marks.join('')}\n${url}`
+  return `Offmeta · ${world}\n${name}: ${number(result.score)}\n${marks.join('')}\n${url}`
 }
 
 /** The largest font size at which a label breaks into lines that fit its box. The font is monospaced. */

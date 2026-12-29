@@ -112,7 +112,7 @@ def test_wide_lists_hold_no_wolf_and_leave_enough_to_type() -> None:
             assert len(set(q.typed)) == len(q.typed), q.text
 
 
-@pytest.mark.parametrize("mode", ["climb", "duel", "survival", "hunt", "hide", "mix", "type"])
+@pytest.mark.parametrize("mode", ["mix", "climb", "type"])
 def test_draw_fills_the_screen_for_every_step(mode: game.Mode) -> None:
     for world in bank.worlds().values():
         for seed in range(30):
@@ -155,11 +155,6 @@ def test_rare_answers_are_worth_more_and_picks_move_them() -> None:
     assert crowded["selkie"] < points["selkie"]
 
 
-def test_rating_moves_towards_the_run() -> None:
-    assert game.new_rating(1000, 0, 1) > game.new_rating(1000, 5, 1) > 1000
-    assert game.new_rating(1000, 5, 0) < 1000
-
-
 LADDER = Ladder.of(
     {
         "ranks": [["Tin", "#aaaaaa"], ["Copper", "#cc8844"], ["Star", "#ffffff"]],
@@ -192,9 +187,20 @@ def test_each_world_has_its_own_rank_and_ranks_its_questions(client: TestClient)
     for world in bank.worlds().values():
         ranks = {int(q.hard * len(world.ladder.ranks)) for q in world.questions}
         assert max(ranks) < len(world.ladder.ranks)
-    play(client, start(client)["run"], first(bait=False))
-    worlds = client.get(f"/api/players/{PLAYER}").json()["worlds"]
-    assert [w for w, at in worlds.items() if at["games"]] == ["lanes"]
+    assert set(client.get(f"/api/players/{PLAYER}").json().values()) == {None}
+    good = play(client, start(client)["run"], first(bait=False))["result"]
+    assert good["best"] is None
+    bad = play(client, start(client)["run"], first(bait=True))["result"]
+    assert bad["rank"]["step"] == 0 < good["rank"]["step"]
+    assert bad["best"] == good["rank"]  # a bad run takes nothing away
+    assert client.get(f"/api/players/{PLAYER}").json() == {"lanes": good["rank"], "site": None}
+
+
+def test_every_session_ends_in_three_minutes() -> None:
+    # the longest the browser shows a question before its clock and an answer after it, see
+    # `READ_MS`, `SHOW_MS` and `SHOW_MORE_MS` in use-run.ts
+    for steps in game.STEPS.values():
+        assert sum(at.seconds + 2 + (5 if at.need > 1 else 3.6) for at in steps) < 180
 
 
 def test_names() -> None:
@@ -210,8 +216,7 @@ def test_a_run_from_start_to_board(client: TestClient) -> None:
     assert run["calls"] == 7
     out = play(client, run["run"], first(bait=False))
     result = out["result"]
-    assert result["score"][0] == out["total"][0] > 0
-    assert result["after"]["rating"] != result["before"]["rating"]
+    assert result["score"] == out["total"] > 0
     assert (result["place"], result["runs"]) == (1, 1)
     assert client.post(f"/api/runs/{run['run']}/next").status_code == 409
 
@@ -234,7 +239,7 @@ def test_bait_and_a_late_pick_score_nothing(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     out = play(client, start(client)["run"], first(bait=True))
-    assert out["total"] == [0]
+    assert out["total"] == 0
     assert out["result"]["rarest"] is None
 
     run = start(client)["run"]
@@ -243,7 +248,7 @@ def test_bait_and_a_late_pick_score_nothing(
     monkeypatch.setattr(app_module.time, "time", lambda: real() + 60)
     late = post(client, run, "pick", picks=[0], ms=1, aim=1).json()
     assert late["picks"] == [None]
-    assert late["total"] == [0]
+    assert late["total"] == 0
 
 
 def test_scout_points_at_a_bait_once(client: TestClient) -> None:
@@ -252,51 +257,6 @@ def test_scout_points_at_a_bait_once(client: TestClient) -> None:
     found = post(client, run, "scout").json()["bait"]
     assert call_of(client, run)["bait"][found]
     assert post(client, run, "scout").status_code == 409
-
-
-def test_survival_ends_after_three_lives(client: TestClient) -> None:
-    out = play(client, start(client, "survival")["run"], lambda _: [None])
-    assert out["lives"] == 0
-    assert len(out["result"]["log"]) == game.LIVES
-
-
-def test_survival_asks_for_rarer_answers_every_time(client: TestClient) -> None:
-    lines = [step.line for n in range(game.SURVIVAL_MAX) if (step := game.step("survival", n))]
-    assert lines == sorted(lines)
-    assert lines[0] < lines[-1] == game.LINE_TOP
-    run = start(client, "survival")["run"]
-    line = client.post(f"/api/runs/{run}/next").json()["line"]
-    call = call_of(client, run)
-    fame = bank.worlds()["lanes"].fame[call["topic"]]
-    common = max((a for a in call["answers"] if a in call["valid"]), key=lambda a: fame[a])
-    body = {"picks": [call["answers"].index(common)], "ms": 0, "aim": 1}
-    out = post(client, run, "pick", **body).json()
-    assert out["scores"][0]["base"] == game.BOTTOM < line
-    assert out["lives"] == game.LIVES - 1
-
-
-def duel_call(client: TestClient, run: str, choose: Choice) -> dict:
-    client.post(f"/api/runs/{run}/next")
-    state = call_of(client, run)
-    body = {"picks": choose(list(zip(state["answers"], state["bait"], strict=True)))}
-    return post(client, run, "pick", **body).json()
-
-
-def test_in_a_duel_a_wolf_that_guesses_right_takes_the_points(client: TestClient) -> None:
-    def two(truth: Truth) -> list[int]:
-        return [i for i, (_, bait) in enumerate(truth) if not bait][:2]
-
-    run = start(client, "duel")
-    assert run["calls"] == 6
-    apart = duel_call(client, run["run"], two)  # left is the sheep and gets away
-    assert not apart["caught"]
-    assert [s["points"] > 0 for s in apart["scores"]] == [True, False]
-    same = duel_call(client, run["run"], lambda t: two(t)[:1] * 2)  # now right is the sheep
-    assert same["caught"]
-    assert [s["points"] > 0 for s in same["scores"]] == [True, False]
-    apart = duel_call(client, run["run"], two)
-    again = duel_call(client, run["run"], two)
-    assert [s["points"] > 0 for s in again["scores"]] == [False, True]
 
 
 def typed_call(client: TestClient) -> tuple[str, dict]:
@@ -321,7 +281,7 @@ def test_a_typed_call(client: TestClient) -> None:
     assert out["picks"] == [0]
     assert out["answers"][0]["answer"] == rare
     assert len(out["answers"]) == 1 + app_module.COMMON + app_module.RARE
-    assert out["scores"][0]["base"] == hit["points"]
+    assert out["base"] == hit["points"]
     # the next call wants more than one, or a rule: half of the answers is half of the points
     while client.post(f"/api/runs/{run}/next").json()["need"] == 1:
         post(client, run, "pick", picks=[None])
@@ -329,7 +289,7 @@ def test_a_typed_call(client: TestClient) -> None:
     points = say(word)["points"]
     assert say(word) == {"miss": "taken"}
     out = post(client, run, "pick", picks=[None]).json()
-    assert out["scores"][0]["base"] == round(points / 2)
+    assert out["base"] == round(points / 2)
 
 
 def test_typing_after_the_clock_is_refused(
@@ -361,7 +321,7 @@ def test_the_secret_is_found_by_its_clues(client: TestClient) -> None:
     assert post(client, run, "type", text=secret).json()["done"]
     assert post(client, run, "type", text=shown["names"][-1]).status_code == 409
     out = post(client, run, "pick", picks=[None]).json()
-    assert out["scores"][0]["base"] == game.found(2)
+    assert out["base"] == game.found(2)
     assert out["health"] == round(100 - (game.TOP - game.found(2)) / game.TOP * 100 / 3)
     assert store_of(client).totals()["picks"] == 0  # looking for one answer is no opinion
 
@@ -374,7 +334,7 @@ def test_a_secret_nobody_finds_pays_nothing(client: TestClient) -> None:
     done = [post(client, run, "type", text=n).json()["done"] for n in wrong]
     assert done == [False] * 5 + [True]
     out = post(client, run, "pick", picks=[0]).json()
-    assert (out["picks"], out["scores"][0]["points"]) == ([None], 0)
+    assert (out["picks"], out["points"]) == ([None], 0)
     assert out["answers"][0]["answer"] == secret
 
 
@@ -385,15 +345,16 @@ def test_an_unsure_fact_gives_no_clue() -> None:
 
 
 def test_a_hunt_pays_for_wolves_only(client: TestClient) -> None:
-    every = play(
-        client, start(client, "hunt")["run"], lambda t: [i for i, x in enumerate(t) if x[1]]
-    )
-    assert every["result"]["share"] == 1
-    assert not every["result"]["rated"]
-    none = play(
-        client, start(client, "hunt")["run"], lambda t: [i for i, x in enumerate(t) if not x[1]][:2]
-    )
-    assert none["total"] == [0]
+    run = start(client, "mix")["run"]
+    for _ in range(2):
+        client.post(f"/api/runs/{run}/next")
+        post(client, run, "pick", picks=[None])
+    call = client.post(f"/api/runs/{run}/next").json()
+    assert call["kind"] == "hunt"
+    bait = call_of(client, run)["bait"]
+    assert post(client, run, "pick", picks=[1, 1]).status_code == 422  # one target, one shot
+    picks = [bait.index(True), bait.index(False)]
+    assert post(client, run, "pick", picks=picks).json()["base"] == round(game.TOP / call["need"])
 
 
 def test_hiding_pays_for_the_favourites_of_the_flock() -> None:
@@ -410,58 +371,8 @@ def test_a_mix_has_every_kind_and_gets_harder(client: TestClient) -> None:
         call = client.post(f"/api/runs/{run}/next").json()
         kinds.append(call["kind"])
         picks = list(range(call["need"])) if call["answers"] else [None]
-        out = post(client, run, "pick", picks=picks, ms=0, aim=1).json()
+        post(client, run, "pick", picks=picks, ms=0, aim=1).json()
     assert kinds == [s.kind for s in game.MIX]
-    assert out["result"]["rated"]
-
-
-def test_one_target_cannot_be_shot_twice(client: TestClient) -> None:
-    run = start(client, "hunt")["run"]
-    client.post(f"/api/runs/{run}/next")
-    assert post(client, run, "pick", picks=[1, 1]).status_code == 422
-
-
-def test_daily_is_the_same_for_all_and_once_per_player(client: TestClient) -> None:
-    one, two = start(client, "daily"), start(client, "daily", "test-player-2")
-    calls = [client.post(f"/api/runs/{r['run']}/next").json() for r in (one, two)]
-    assert [c | {"spent": 0} for c in calls[:1]] == [calls[1] | {"spent": 0}]
-    assert start(client, "daily")["run"] == one["run"]  # a reload goes on
-    play(client, one["run"], lambda _: [None])
-    body = {"mode": "daily", "world": "lanes", "player": PLAYER, "name": "Ram"}
-    assert client.post("/api/runs", json=body).json() == {"detail": "daily_done"}
-
-
-def test_leaving_a_bad_climb_still_costs_rating(client: TestClient) -> None:
-    run = start(client)["run"]
-    client.post(f"/api/runs/{run}/next")
-    post(client, run, "pick", picks=[None])
-    start(client)
-    after = client.get(f"/api/players/{PLAYER}").json()["worlds"]["lanes"]
-    assert (after["games"], after["rating"]) == (1, 800)
-    assert client.post(f"/api/runs/{run}/next").json() == {"detail": "run_over"}
-
-
-def games(client: TestClient) -> int:
-    worlds = client.get(f"/api/players/{PLAYER}").json()["worlds"]
-    return sum(at["games"] for at in worlds.values())
-
-
-def test_a_run_nobody_played_cannot_be_kept_for_later(client: TestClient) -> None:
-    kept = start(client)["run"]
-    start(client)
-    assert client.post(f"/api/runs/{kept}/next").status_code == 404
-    assert games(client) == 0
-
-
-def test_a_daily_left_yesterday_counts(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    run = start(client, "daily")["run"]
-    client.post(f"/api/runs/{run}/next")
-    post(client, run, "pick", picks=[None])
-    start(client)
-    assert games(client) == 0  # it can still go on today
-    monkeypatch.setattr(app_module, "_today", lambda: "2999-01-01")
-    start(client)
-    assert games(client) == 1
 
 
 def test_a_pick_sent_twice_counts_once_and_never_for_the_next_call(client: TestClient) -> None:
@@ -487,16 +398,7 @@ def test_the_browser_cannot_claim_to_be_fast(
     monkeypatch.setattr(app_module.time, "time", lambda: real() + call["seconds"] + 2)
     good = call_of(client, run)["bait"].index(False)
     out = post(client, run, "pick", picks=[good], ms=0, aim=0).json()
-    assert 0 < out["scores"][0]["flick"] < game.SPEED / 4
-
-
-def test_a_duel_where_one_side_sends_nothing(client: TestClient) -> None:
-    run = start(client, "duel")["run"]
-    for _ in range(2):
-        client.post(f"/api/runs/{run}/next")
-        out = post(client, run, "pick", picks=[0])
-        assert out.status_code == 200
-        assert len(out.json()["scores"]) == 2
+    assert 0 < out["hand"] < game.SPEED / 4
 
 
 def test_every_listed_answer_is_accepted_as_itself() -> None:
@@ -598,6 +500,14 @@ def test_a_folder_of_packs_replaces_ours(tmp_path: Path, monkeypatch: pytest.Mon
         assert bank.worlds()["site"].name == "Space site"
         assert [q.text for q in bank.worlds()["site"].questions][:1] == ["A planet"]
         assert bank.match("site", "a planet", "Red One") == "Mars"
+        icons = tmp_path / "art" / "site" / "icons"
+        icons.mkdir(parents=True)
+        (icons / "MARS.webp").write_bytes(b"x")
+        (tmp_path / "art" / "site" / "card.jpg").write_bytes(b"x")
+        client = TestClient(create_app(":memory:"))
+        site = client.get("/api/worlds").json()["worlds"][1]
+        assert (site["art"], site["icons"]) == ({"card": "/art/site/card.jpg"}, ["MARS"])
+        assert client.get(site["art"]["card"]).status_code == 200
     finally:
         for cache in caches:
             cache.cache_clear()

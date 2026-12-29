@@ -5,7 +5,7 @@
 | `PORT` | `8300` | Port of `offmeta serve` |
 | `OFFMETA_DB` | `data/offmeta.sqlite` | Players, runs and what the crowd picked |
 | `OFFMETA_CLIENT_IP_HEADER` | unset; `x-real-ip` in the image | Proxy header that names the client, for the limit of 60 new runs a minute per address |
-| `TZ` | the system's | When the day of the board and the daily begins |
+| `TZ` | the system's | When the day of the board begins |
 
 ## Railway
 

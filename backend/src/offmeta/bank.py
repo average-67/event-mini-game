@@ -17,7 +17,7 @@ from offmeta import facts
 from offmeta.ladder import OURS, Ladder
 
 WORLDS = Path(__file__).parent / "worlds"
-ORDER = ("lanes", "site", "avenue", "drop", "house")
+ORDER = ("lanes", "site")
 MIN_VALID = 4  # answers on the screen need room to differ
 MIN_BAIT = 4
 VOWELS = "AEIOU"
@@ -259,13 +259,26 @@ def _told(table: facts.Table) -> Puzzle:
     return Puzzle(table.ask, tuple(table.rows), true, unsure)
 
 
+def packs() -> Path:
+    return Path(os.environ.get("OFFMETA_PACKS") or WORLDS)
+
+
+def art(world: str) -> dict[str, str]:
+    """The pictures a pack brings for a world, by name: `card`, `back` or a mode."""
+    return {p.stem: f"/art/{world}/{p.name}" for p in sorted((packs() / "art" / world).glob("*.*"))}
+
+
+def icons(world: str) -> list[str]:
+    """The answers a pack has a small picture for, by their letters."""
+    return sorted(p.stem for p in (packs() / "art" / world / "icons").glob("*.webp"))
+
+
 @cache
 def worlds() -> dict[str, World]:
     rules = _rules()
     loaded = {}
-    folder = Path(os.environ.get("OFFMETA_PACKS") or WORLDS)
     for name in ORDER:
-        raw = tomllib.loads((folder / f"{name}.toml").read_text(encoding="utf-8"))
+        raw = tomllib.loads((packs() / f"{name}.toml").read_text(encoding="utf-8"))
         fame: dict[str, dict[str, float]] = defaultdict(dict)
         questions = []
         tables = [facts.Table(table) for table in raw.get("table", [])]

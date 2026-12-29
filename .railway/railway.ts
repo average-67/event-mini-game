@@ -19,7 +19,7 @@ export default defineRailway(() => {
       limitOverride: { containers: { cpu: 1, memoryBytes: 512 * 1024 ** 2 } },
     },
     volumeMounts: { "/data": data },
-    env: { TZ: "America/Los_Angeles" }, // when a new daily and a new board begin
+    env: { TZ: "America/Los_Angeles" }, // when a new board begins
   });
   return project("offmeta", { resources: [data, app] });
 });
