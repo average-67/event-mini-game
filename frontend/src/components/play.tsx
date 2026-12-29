@@ -255,19 +255,20 @@ export const Play = ({ mode, world, about, onAgain }: PlayProps) => {
               </>
             )}
           </div>
-          {!reveal && (
-            <div className="h-2.5 bg-raised">
+          <div className="h-2.5 bg-raised">
+            {!reveal && (
               <div
                 className={`h-full bg-brand ${left < 0.28 ? 'urgent' : ''}`}
                 style={{ width: `${left * 100}%` }}
                 role="progressbar"
                 aria-label="Time left"
+                aria-live="off"
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(left * 10) * 10}
               />
-            </div>
-          )}
+            )}
+          </div>
         </section>
       )}
 

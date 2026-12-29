@@ -43,7 +43,7 @@ npm run setup && npm run build   # the web app
 uv run offmeta serve             # http://localhost:8300
 ```
 
-`OFFMETA_PACKS` names a folder with other question packs (`lanes.toml` and `site.toml`), each with its own questions and rank ladder. Pictures are optional: `art/<pack>/card.jpg`, `back.png` and one per mode (`mix.jpg`, `climb.jpg`, `type.jpg`, `secret.jpg`), and `art/<pack>/icons/<ANSWER>.webp` for single answers. Packs about real games need the permission of their owners before they are shown in public or in the video.
+`OFFMETA_PACKS` names a folder with other question packs (`lanes.toml` and `site.toml`), each with its own questions and rank ladder. Pictures are optional: `art/<pack>/card.jpg`, `back.jpg` and one per mode (`mix.jpg`, `climb.jpg`, `type.jpg`, `secret.jpg`), and `art/<pack>/icons/<ANSWER>.webp` for single answers. A line `teams = [...]` in a pack lets players pick a team, with its picture from the same folder. Packs about real games need the permission of their owners before they are shown in public or in the video.
 
 ## At a booth
 

@@ -48,7 +48,7 @@ Each world has 19 topics and 14 either-or questions in one file, such as [site.t
 
 Questions have five levels, from what everybody knows to what few do. The card shows the hardness as a rank of the world's ladder, so a player sees at once what a question is made for. A run does not repeat a topic within a few calls.
 
-`OFFMETA_PACKS` names a folder with other packs. These can be tables of facts instead of word lists: each answer has tags, and [facts.py](../backend/src/offmeta/facts.py) asks for one fact ("A planet made of rock") or two at once, takes answers that are half right as wolves, and sorts everything into five levels of 200 questions. A table marked `secret = true` can hide one of its answers. A pack can also bring pictures: for the cards, for the background and for single answers. While a call is open, the targets show pictures only if every one of them has one, because a missing picture would point at a wolf.
+`OFFMETA_PACKS` names a folder with other packs. These can be tables of facts instead of word lists: each answer has tags, and [facts.py](../backend/src/offmeta/facts.py) asks for one fact ("A planet made of rock") or two at once, takes answers that are half right as wolves, and sorts everything into five levels of 200 questions. A table marked `secret = true` can hide one of its answers. A pack can also bring pictures: for the cards, for the background and for single answers. It can name teams too: a player then picks one, and its picture stands beside the name on the board. While a call is open, the targets show pictures only if every one of them has one, because a missing picture would point at a wolf.
 
 To add a topic, add it to a world's file and run `uv run pytest`.
 

@@ -143,10 +143,12 @@ export const BoardView = ({ about }: { about: Worlds }) => {
               {data?.rows.map((row, i) => (
                 <li
                   key={row.id}
-                  className={`rise flex items-center gap-4 rounded-lg px-3 py-2 ${i === 0 ? 'bg-brand text-black' : 'bg-raised'} ${row.id === data.latest[0]?.id ? 'outline-2 outline-brand-2' : ''}`}
+                  className={`rise flex items-center gap-2.5 rounded-lg px-3 py-2 sm:gap-4 ${i === 0 ? 'bg-brand text-black' : 'bg-raised'} ${row.id === data.latest[0]?.id ? 'outline-2 outline-brand-2' : ''}`}
                 >
                   <span className="num w-8 text-right text-xl font-extrabold">{i + 1}</span>
-                  <Emblem world={named(row.world)} rank={row.rank} cell={2} />
+                  <span className={row.team ? 'max-sm:hidden' : ''}>
+                    <Emblem world={named(row.world)} rank={row.rank} cell={2} />
+                  </span>
                   {row.team && (
                     <span className="grid size-11 shrink-0 place-items-center rounded-md bg-[#101015]">
                       <Icon world={named(row.world)} of={row.team} size={34} />
