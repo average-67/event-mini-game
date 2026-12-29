@@ -61,6 +61,71 @@ export const dressed = Object.fromEntries(
   ]),
 ) as unknown as Record<WorldId, Outfit>
 
+/** What carries a target: lane troops, a crate, a hook on a cable, a parachute, a drone. */
+type Prop = { rows: string[]; fills: Fills; under?: boolean }
+export const PROP: Record<WorldId, Prop> = {
+  lanes: {
+    under: true,
+    rows: [
+      '..oo...................oo..',
+      '.oooo.................oooo.',
+      '.onno.................onno.',
+      'ooooooq.............qoooooo',
+      '.oooo.q.............q.oooo.',
+      '.o..o.................o..o.',
+    ],
+    fills: { o: '#3f6fb5', n: '#ffe9a0', q: '#dfc590' },
+  },
+  site: {
+    under: true,
+    rows: [
+      'oooooooooooooooooooo',
+      'onnnnnnnnoonnnnnnnno',
+      'onqqqqqnnoonnqqqqqno',
+      'onnnnnnnnoonnnnnnnno',
+      'onqqqqqnnoonnqqqqqno',
+      'onnnnnnnnoonnnnnnnno',
+      'oooooooooooooooooooo',
+    ],
+    fills: { o: '#4a2136', n: '#a3654f', q: '#c98a68' },
+  },
+  avenue: {
+    rows: [
+      'ooooooooooooooooooooooooo',
+      '.....n.............n.....',
+      '.....q.............q.....',
+      '.....n.............n.....',
+      '.....q.............q.....',
+      '.....n.............n.....',
+    ],
+    fills: { o: '#7df0c8', n: '#b98a4a', q: '#5e4527' },
+  },
+  drop: {
+    rows: [
+      '.......oooooooooooo.......',
+      '....ooooonnnnnnooooooo....',
+      '..ooooonnnnnnnnnnoooooo...',
+      '.oooooonnnnnnnnnnooooooo..',
+      '.oo..oo..nn..nn..oo..oo...',
+      '..q...q...q..q...q...q....',
+      '...q...q..q..q..q...q.....',
+      '....q...q.q..q.q...q......',
+      '.....q...qq..qq...q.......',
+    ],
+    fills: { o: '#ff9a52', n: '#f6e7d2', q: '#2b2a1f' },
+  },
+  house: {
+    rows: [
+      'nnnnnnn...........nnnnnnn',
+      '...o.................o...',
+      '...oo...............oo...',
+      '....oooooooooooooooooo...',
+      '.......ooooqqqoooo.......',
+    ],
+    fills: { o: '#8fa3c4', n: '#e6f1f7', q: '#ff5a66' },
+  },
+}
+
 /** The wolf that hunts in each world. */
 export const HUNTER: Record<WorldId, string> = {
   lanes: 'the Stalker',

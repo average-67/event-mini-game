@@ -500,11 +500,14 @@ def create_app(db: Path | str, web: Path | None = None) -> FastAPI:
     @app.get("/api/worlds")
     def worlds() -> dict[str, Any]:
         day = _today()
-        about = ("id", "name", "blurb")
+        packs = list(bank.worlds().values())
+        # other names for a private showing: five, with commas between them
+        own = [n.strip() for n in os.environ.get("OFFMETA_NAMES", "").split(",")]
+        titles = own if len(own) == len(packs) and all(own) else [w.name for w in packs]
         return {
             "worlds": [
-                {k: getattr(w, k) for k in about} | {"questions": len(w.questions)}
-                for w in bank.worlds().values()
+                {"id": w.id, "name": title, "blurb": w.blurb, "questions": len(w.questions)}
+                for w, title in zip(packs, titles, strict=True)
             ],
             "daily": {"day": day, "world": _daily_world(day)},
             "ranks": [{"name": name, "floor": floor} for name, floor in game.RANKS],

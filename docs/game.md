@@ -58,8 +58,8 @@ The server holds the answers, the clock and the score. The browser gets the ques
 ## Look and sound
 
 - One black sheep, one flock, one wolf: the same three figures explain the rules, show the result and carry the rank (the wool gets darker, and the top rank wears a crown). Each world gives the wolf a name and a hat of its own, such as the Stalker or the Bounty Hunter. They are our own archetypes, not characters of any game.
-- Near-black cards and one accent per world. The picture behind them is 480 × 270 pixels, drawn in code.
-- Each world moves its targets in its own way: lanes that march, defenders that peek, signs that swing, parachutes, drones. They never overlap.
+- Near-black cards and one accent per world. Each world cuts its cards in its own shape: carved, sliced, deco, stencilled or riveted. Browsers without `corner-shape` show plain round corners. The picture behind them is 480 × 270 pixels, drawn in code.
+- Each world moves its targets in its own way, and draws what carries them: lane troops that march, crates to peek from, signs on a cable, parachutes, drones. They never overlap.
 - A session stays under three minutes, and every answer can be skipped after 0.7 s.
 - With reduced motion set in the system, targets stand still. Number keys, Tab and Enter work without a mouse. The browser tests check every screen for accessibility.
 

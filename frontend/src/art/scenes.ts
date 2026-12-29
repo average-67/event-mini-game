@@ -118,6 +118,16 @@ const dust = (seed: number, count: number): Dust[] => {
 }
 const wrap = (v: number, size: number) => ((v % size) + size) % size
 
+/** A small figure with a hood or a helmet; `step` moves the legs. */
+const figure = (ctx: Ctx, coat: string, face: string, x: number, y: number, step: number) => {
+  box(ctx, coat, x + 1, y - 10, 4, 2)
+  box(ctx, coat, x, y - 8, 6, 5)
+  box(ctx, face, x + 1, y - 8, 4, 2)
+  const leg = Math.sin(step) > 0 ? 1 : 0
+  box(ctx, coat, x + leg, y - 3, 2, 3)
+  box(ctx, coat, x + 4 - leg, y - 3, 2, 3)
+}
+
 const lanes = (): Scene => {
   const flies = dust(5, 34)
   const tower = (ctx: Ctx, x: number, y: number, s: number, gem: string) => {
@@ -157,11 +167,35 @@ const lanes = (): Scene => {
       layer(18, (ctx) => {
         ground(ctx, ['#1c5a4c', '#2f8064', '#12402f'], 4, 4)
         const next = seeded(31)
+        for (let x = 0; x < FULL; x += 9)
+          for (let row = 0; row < 3; row++) {
+            const tone = ['#6f7f7a', '#83948c', '#5b6b68'][Math.floor(next() * 3)]
+            box(ctx, tone, x + (row % 2) * 4, GROUND - 5 + row * 4, 8, 3)
+          }
         for (const x of [4, 22, 44, 492, 508, 524])
           pine(ctx, '#082430', '#0f3a47', x, 218, 52 + next() * 26)
       }),
     ],
     tick: (ctx, t) => {
+      // two waves march along the lane, meet and are gone, while the towers shoot
+      const u = t % 18
+      const met = u > 13
+      for (let i = 0; i < 4; i++) {
+        if (met && u > 13.6 + i) continue
+        const walk = Math.min(u * 16, 196 - i * 12)
+        const hop = walk < 196 - i * 12 ? t * 9 + i : t * 3 + i
+        figure(ctx, '#3f6fb5', '#ffe9a0', 24 + walk, GROUND + 1, hop)
+        figure(ctx, '#c4475a', '#ffe9a0', 450 - walk, GROUND + 1, hop)
+      }
+      if (met && u < 17) {
+        const shot = (u * 1.4) % 1
+        for (const [x, to, colour] of [
+          [72, 246, '#9ff3ff'],
+          [418, 226, '#ffb3bb'],
+        ] as const)
+          disc(ctx, colour, x + (to - x) * shot, 118 + 88 * shot * shot, 2)
+        if (Math.sin(t * 30) > 0) box(ctx, '#ffffff', 232 + Math.sin(t * 17) * 8, GROUND - 7, 3, 3)
+      }
       for (const f of flies) {
         const x = wrap(f.x * W + Math.sin(t * 0.4 + f.p) * 22, W)
         const y = 110 + f.y * 130 + Math.sin(t * 0.9 + f.p * 2) * 8
@@ -227,6 +261,24 @@ const site = (): Scene => {
         arch(ctx, '#4a2136', 470, GROUND, 28, 50)
         for (let i = 0; i < 6; i++) box(ctx, i % 2 ? '#f6e7d2' : '#e0484f', 20 + i * 8, 150, 8, 9)
         for (let i = 0; i < 5; i++) box(ctx, i % 2 ? '#f6e7d2' : '#3f8f9c', 456 + i * 8, 142, 8, 9)
+        disc(ctx, '#f6e7d2', 113, 160, 11) // the letter of the site
+        disc(ctx, '#c98a68', 113, 160, 9)
+        for (let i = 0; i < 11; i++) {
+          box(ctx, '#e0484f', 112 - i * 0.42, 154 + i, 2, 1)
+          box(ctx, '#e0484f', 113 + i * 0.42, 154 + i, 2, 1)
+        }
+        box(ctx, '#e0484f', 110, 161, 6, 1)
+        for (const [x, y, s] of [
+          [318, GROUND, 26],
+          [345, GROUND, 22],
+          [326, GROUND - 26, 19],
+          [206, GROUND, 20],
+        ] as const) {
+          box(ctx, '#6b3b3c', x, y - s, s, s)
+          box(ctx, '#b97a55', x + 2, y - s + 2, s - 4, s - 4)
+          for (let i = 2; i < s - 2; i++) box(ctx, '#6b3b3c', x + i, y - s + i, 2, 1)
+          box(ctx, '#d99a6c', x + 2, y - s + 2, s - 4, 1)
+        }
         for (const [x, h] of [
           [166, 62],
           [428, 74],
@@ -251,6 +303,41 @@ const site = (): Scene => {
       layer(18, (ctx) => ground(ctx, ['#b0674f', '#d99068', '#8a4a40'], 12, 6)),
     ],
     tick: (ctx, t) => {
+      // a smoke opens in the middle, a planted case blinks faster and faster
+      const u = t % 16
+      const grown = Math.min(1, u) * Math.min(1, Math.max(0, 11 - u))
+      if (grown > 0)
+        for (const [x, y, r, tone] of [
+          [262, 184, 24, '#8f7c86'],
+          [286, 190, 20, '#8f7c86'],
+          [240, 192, 18, '#8f7c86'],
+          [260, 178, 17, '#b7a3a8'],
+          [280, 186, 12, '#b7a3a8'],
+        ] as const)
+          disc(
+            ctx,
+            tone,
+            x + Math.sin(t + r) * 2,
+            y + Math.cos(t * 0.8 + r) * 2,
+            Math.round(r * grown),
+          )
+      box(ctx, '#2a1238', 214, GROUND - 1, 12, 7)
+      box(ctx, '#7a5a6b', 214, GROUND - 1, 12, 1)
+      if (Math.sin(t * (3 + u)) > 0) {
+        box(ctx, '#ff3b4a', 219, GROUND - 4, 2, 3)
+        ctx.globalAlpha = 0.22
+        box(ctx, '#ff3b4a', 219, 60, 2, GROUND - 64)
+        ctx.globalAlpha = 1
+      }
+      for (const [x, y, p] of [
+        [372, 142, 0],
+        [226, 164, 4],
+        [52, 118, 7],
+      ])
+        if (u > p && u < p + 1.2 && Math.sin(t * 40) > 0) {
+          box(ctx, '#fff3cf', x, y, 5, 3)
+          box(ctx, '#ffd23f', x + 5, y + 1, 9, 1)
+        }
       for (const s of sand)
         box(
           ctx,
@@ -325,6 +412,16 @@ const avenue = (): Scene => {
         ])
           block(ctx, x, w, h, '#1f1238', lit, x + 7, 0.42)
         box(ctx, '#1f1238', 374, GROUND - 168, 3, 28)
+        // a hooded statue over the roofs, with lit eyes
+        const stone = '#2b1a4a'
+        for (let i = 0; i < 46; i++) box(ctx, stone, 272 - 5 - i * 0.42, 92 + i, 10 + i * 0.84, 1)
+        disc(ctx, stone, 272, 88, 11)
+        for (let i = 0; i < 9; i++) box(ctx, stone, 272 - i, 70 + i, i * 2 + 1, 1)
+        disc(ctx, '#12092a', 272, 90, 7)
+        box(ctx, '#7df0c8', 268, 88, 3, 2)
+        box(ctx, '#7df0c8', 274, 88, 3, 2)
+        box(ctx, stone, 246, 118, 52, 6)
+        box(ctx, '#3f2a66', 246, 118, 52, 1)
         for (const [x, y] of [
           [164, GROUND - 116],
           [414, GROUND - 88],
@@ -369,6 +466,21 @@ const avenue = (): Scene => {
       }),
     ],
     tick: (ctx, t) => {
+      const cable = (x: number) => 96 + (x / W) * 34 + Math.sin((x / W) * Math.PI) * 9
+      for (let x = 0; x < W; x += 2) box(ctx, x % 8 < 4 ? '#7df0c8' : '#3a9c86', x, cable(x), 2, 1)
+      for (let i = 0; i < 3; i++) {
+        const x = wrap(t * 58 + i * 210, W + 260) - 40
+        box(ctx, '#c9fff0', x + 2, cable(x), 2, 3)
+        figure(ctx, i % 2 ? '#e08a4e' : '#4f7fd0', '#fff0b8', x, cable(x) + 13, 1)
+      }
+      for (let i = 0; i < 9; i++) {
+        const rise = wrap(t * 11 + i * 23, 120)
+        const x = 30 + i * 52 + Math.sin(t + i * 2) * 7
+        ctx.globalAlpha = Math.min(1, (120 - rise) / 50)
+        disc(ctx, '#2f9f86', x, GROUND + 4 - rise, 3)
+        disc(ctx, '#c9fff0', x, GROUND + 4 - rise, 1)
+        ctx.globalAlpha = 1
+      }
       const train = wrap(t * 70, W + 700) - 190
       for (let car = 0; car < 3; car++) {
         const x = train + car * 58
@@ -467,6 +579,52 @@ const drop = (): Scene => {
       }),
     ],
     tick: (ctx, t) => {
+      const ink = '#2b2a1f'
+      const plane = wrap(t * 34, W + 420) - 110
+      box(ctx, ink, plane, 26, 84, 11)
+      box(ctx, ink, plane + 84, 29, 7, 6)
+      box(ctx, ink, plane - 4, 13, 9, 16)
+      box(ctx, ink, plane + 34, 34, 22, 5)
+      box(ctx, '#e8c46a', plane + 80, 28, 5, 3)
+      for (const at of [36, 50]) box(ctx, '#77714f', plane + at + 7, 32, 2, 9)
+      for (let i = 0; i < 6; i++) {
+        const u = wrap(t * 0.09 + i / 6, 1)
+        const x = 40 + ((i * 173) % 400) + Math.sin(t * 0.9 + i) * 9
+        const y = 40 + u * 168
+        const canopy = ['#ff9a52', '#f6e7d2', '#c3ea52'][i % 3]
+        box(ctx, canopy, x - 5, y - 15, 11, 2)
+        box(ctx, canopy, x - 8, y - 13, 17, 3)
+        for (let s = 0; s < 5; s++) {
+          box(ctx, ink, x - 7 + s, y - 10 + s, 1, 1)
+          box(ctx, ink, x + 7 - s, y - 10 + s, 1, 1)
+        }
+        box(ctx, ink, x - 1, y - 6, 3, 6)
+      }
+      // the storm closes in from the right, and goes back
+      const storm = W - 34 - (Math.sin(t * 0.12) + 1) * 34
+      for (let x = Math.round(storm); x < W; x += 2) {
+        const thick = Math.min(1, (x - storm) / 60)
+        ctx.globalAlpha = 0.18 + thick * 0.4
+        box(ctx, x % 6 < 2 ? '#a06be0' : '#6d3fb0', x, wrap(x * 7 + t * 60, 9) - 9, 2, H)
+      }
+      ctx.globalAlpha = 0.8
+      box(ctx, '#e6c7ff', storm, 0, 1, H)
+      ctx.globalAlpha = 1
+      box(ctx, '#3f5a2a', 226, GROUND - 13, 24, 14)
+      box(ctx, '#c3ea52', 226, GROUND - 8, 24, 2)
+      box(ctx, '#5f7d3c', 226, GROUND - 13, 24, 1)
+      for (let i = 0; i < 9; i++) {
+        const up = wrap(t * 15 + i * 9, 81)
+        ctx.globalAlpha = 0.75 * (1 - up / 81)
+        disc(
+          ctx,
+          '#ff6b4a',
+          238 + Math.sin(t + up / 13) * (up / 9),
+          GROUND - 14 - up,
+          2 + Math.floor(up / 16),
+        )
+      }
+      ctx.globalAlpha = 1
       copter(ctx, wrap(t * 26, W + 160) - 60, 58 + Math.sin(t) * 4, t, 1.3)
       copter(ctx, wrap(t * 17 + 260, W + 160) - 60, 96 + Math.sin(t + 2) * 3, t, 0.8)
       for (const e of embers) {
@@ -541,7 +699,12 @@ const house = (): Scene => {
           box(ctx, '#161a2b', wx, wy + 12, 24, 2)
           box(ctx, '#e6f1f7', wx - 3, wy + 27, 30, 2)
         })
-        for (let i = 0; i < 5; i++) box(ctx, '#8a6b4a', x + 182 + (i % 2), 174 + i * 5, 24, 3)
+        for (const [bx, by] of [
+          [182, 174],
+          [56, 124],
+          [98, 174],
+        ])
+          for (let i = 0; i < 5; i++) box(ctx, '#8a6b4a', x + bx + (i % 2), by + i * 5, 24, 3)
       }),
       layer(15, (ctx) => {
         for (let i = 0; i < 26; i++) {
@@ -571,6 +734,52 @@ const house = (): Scene => {
       }),
     ],
     tick: (ctx, t) => {
+      // a team on ropes, a charge on the wall that goes off, a small drone on wheels
+      for (const [x, p] of [
+        [178, 0],
+        [303, 2],
+      ]) {
+        const y = 134 + Math.sin(t * 0.5 + p) * 22
+        box(ctx, '#0e1322', x + 2, 84, 1, y - 92)
+        figure(ctx, '#0e1322', '#ffd23f', x, y, t * 4 + p)
+      }
+      const u = t % 9
+      if (u < 5) {
+        box(ctx, '#ff8a3c', 344, 176, 10, 16)
+        box(ctx, '#1b1f33', 346, 178, 6, 12)
+        if (Math.sin(t * (4 + u * 3)) > 0) box(ctx, '#ff3b4a', 348, 182, 2, 2)
+      } else {
+        box(ctx, '#0b0e1a', 338, 168, 22, 32)
+        for (let i = 0; i < 7; i++) box(ctx, '#0b0e1a', 334 + (i % 2) * 26, 170 + i * 4, 6, 3)
+        const blast = u - 5
+        if (blast < 0.5)
+          disc(ctx, blast < 0.2 ? '#fff6c9' : '#ff8a3c', 349, 184, 8 + Math.round(blast * 40))
+        if (blast < 1.6)
+          for (let i = 0; i < 12; i++) {
+            const a = i * 0.55
+            box(
+              ctx,
+              i % 2 ? '#8a6b4a' : '#3b4260',
+              349 + Math.cos(a) * blast * 60,
+              184 - Math.abs(Math.sin(a)) * blast * 70 + blast * blast * 60,
+              3,
+              3,
+            )
+          }
+      }
+      const roll = 60 + (Math.sin(t * 0.35) + 1) * 170
+      box(ctx, '#0e1322', roll, GROUND + 1, 14, 5)
+      box(ctx, '#ff3b4a', roll + 6, GROUND + 2, 3, 2)
+      for (const wheel of [0, 14]) disc(ctx, '#0e1322', roll + wheel, GROUND + 4, 4)
+      for (const wheel of [0, 14])
+        box(
+          ctx,
+          '#7394b4',
+          roll + wheel + Math.cos(roll / 4) * 2,
+          GROUND + 4 + Math.sin(roll / 4) * 2,
+          1,
+          1,
+        )
       ctx.globalAlpha = 0.16
       for (const [x, p] of [
         [96, 0],

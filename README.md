@@ -46,6 +46,8 @@ npm run setup && npm run build   # the web app
 uv run offmeta serve             # http://localhost:8300
 ```
 
+`OFFMETA_NAMES` gives the five bundles other names, with commas between them. Names that belong to somebody else need their permission before the game is shown in public or in the video.
+
 ## At a booth
 
 One computer and no internet: the server, the questions, the fonts and the scores are all on it.

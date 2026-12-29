@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type PointerEvent } from 'react'
-import { DOG, RIVAL, SHEEP, WOLF, YOU } from '@/art/sprites'
+import { DOG, PROP, RIVAL, SHEEP, WOLF, YOU } from '@/art/sprites'
 import { Flock, Sheep } from '@/components/flock'
 import { Scene } from '@/components/scene'
 import { type Sparks, SparkField } from '@/components/sparks'
@@ -267,6 +267,13 @@ export const Arena = ({
                   }}
                 >
                   <span>{answer}</span>
+                  {!reveal && (
+                    <span
+                      className={`pointer-events-none absolute left-1/2 -translate-x-1/2 max-sm:hidden ${PROP[world].under ? 'top-full' : 'bottom-full'}`}
+                    >
+                      <Sprite rows={PROP[world].rows} fills={PROP[world].fills} cell={3} />
+                    </span>
+                  )}
                   {!reveal && hit >= 0 && (
                     <span className="pop num absolute -top-3 -right-2 grid size-7 place-items-center rounded-md bg-foreground text-sm font-extrabold text-black">
                       {hit + 1}

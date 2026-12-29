@@ -218,7 +218,7 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
             >
               <Scene world={x.id} still className="block aspect-[16/5] w-full object-cover" />
               <span className="block px-3 py-1.5">
-                <b className="num block text-sm sm:text-base">{x.name}</b>
+                <b className="num block text-sm text-brand sm:text-base">{x.name}</b>
                 <span className="block text-sm text-muted max-sm:hidden">{x.blurb}</span>
               </span>
             </button>

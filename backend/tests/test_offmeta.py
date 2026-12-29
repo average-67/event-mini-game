@@ -414,6 +414,17 @@ def test_every_listed_answer_is_accepted_as_itself() -> None:
                 assert found == answer, (world.id, question.text, answer)
 
 
+def test_bundles_can_get_other_names(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    def shown() -> list[str]:
+        return [w["name"] for w in client.get("/api/worlds").json()["worlds"]]
+
+    ours = shown()
+    monkeypatch.setenv("OFFMETA_NAMES", "a, b, c, d, e")
+    assert shown() == ["a", "b", "c", "d", "e"]
+    monkeypatch.setenv("OFFMETA_NAMES", "too, few")
+    assert shown() == ours
+
+
 def test_numbers_that_are_none_are_refused(client: TestClient) -> None:
     run = start(client)["run"]
     client.post(f"/api/runs/{run}/next")
