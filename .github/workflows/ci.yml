@@ -21,22 +21,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: j178/prek-action@v3.1.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          install-only: true
-          prek-version: "0.5.12"
+          enable-cache: true
+      - run: uv sync --locked
       - name: prek hooks on all files
         env:
-          SKIP: no-commit-to-branch
-        run: prek run --all-files
+          SKIP: no-commit-to-branch,oxfmt
+        run: uv run prek run --all-files
       - name: PR title is a conventional commit
         if: github.event_name == 'pull_request'
         env:
           TITLE: ${{ github.event.pull_request.title }}
         run: |
           printf '%s\n' "$TITLE" > "$RUNNER_TEMP/title"
-          prek run --stage commit-msg --commit-msg-filename "$RUNNER_TEMP/title"
+          uv run prek run --stage commit-msg --commit-msg-filename "$RUNNER_TEMP/title"
 
+  backend-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run pytest
+
+  # Light by design: the browser tests run locally (`npm run e2e`).
   # frontend
   frontend-test:
     runs-on: ubuntu-latest
@@ -52,5 +63,6 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - run: npm run format:check
       - run: npm run build
       - run: npm test

@@ -1,0 +1,25 @@
+[project]
+name = "offmeta"
+version = "0.1.0"
+description = "Offmeta: shoot the answer nobody else would pick."
+requires-python = ">=3.14"
+license = "MIT"
+authors = [
+  { name = "bury7" },
+  { name = "zdtexus" },
+]
+dependencies = [
+  "fastapi>=0.168.0",
+  "uvicorn[standard]>=0.56.0",
+  "pydantic>=2.14.4",
+]
+
+[project.urls]
+Repository = "https://github.com/average-67/event-mini-game"
+
+[project.scripts]
+offmeta = "offmeta.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14"]
+build-backend = "uv_build"

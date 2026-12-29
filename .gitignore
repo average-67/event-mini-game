@@ -5,7 +5,17 @@
 *.key
 .mcp.json
 
+# backend
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+/data/
+*.sqlite*
+
 # frontend
+frontend/test-results/
+frontend/playwright-report/
 frontend/dist/
 node_modules/
 frontend/.tanstack/

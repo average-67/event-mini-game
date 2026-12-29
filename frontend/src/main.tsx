@@ -6,7 +6,11 @@ import './index.css'
 import { routeTree } from './routeTree.gen'
 
 const queryClient = new QueryClient()
-const router = createRouter({ routeTree, context: { queryClient } })
+const router = createRouter({
+  routeTree,
+  context: { queryClient },
+  defaultViewTransition: true,
+})
 
 declare module '@tanstack/react-router' {
   interface Register {

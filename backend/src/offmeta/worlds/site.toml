@@ -1,0 +1,385 @@
+# Answers go from the one everybody says first to the one almost nobody thinks of.
+# `kinds` are parts of the topic that never overlap; "" holds the rest, "=" replaces the words of the
+# topic instead of following them. `bait` looks right, or silly, and does not fit. `funny` topics have no
+# complete list, so nobody has to type an answer to them.
+name = "Tactical shooter"
+blurb = "Rounds, aim and clutches"
+
+[[topic]]
+ask = "a word from tactical shooters"
+also = "aim, shoot, reload, bomb, site, attack, defend, defence, attacker, defender, push, hold, angle, corner, cover, grenade, smoke grenade, flashbang, molotov, utility, economy, buy, buy phase, drop, armour, knife, rifle, pistol, sniper, scope, no-scope, flick, tracking, burst, tap, spray control, spray transfer, wall, choke point, mid, callout, comms, rank, round, half, overtime, match point, kill, assist, death, headshot angle, off-angle, one-way smoke, lineup, post-plant, fake, split, execute, default, stack, flank, bait, refrag, swing, wide swing, shoulder peek, crouch, strafe, jump, silent, footsteps, info, drone, ability, ultimate, operator, role, duel, opening kill, first blood, entry fragger, support, in-game leader, map, minimap, HP, tagging, spawn, timeout, surrender, ninja, whiff, crosshair placement, pre-aim, double peek, team kill, hostage, breach, siege, hold angle, wrap, cheese"
+bait = "checkmate, crop rotation, kickflip, slam dunk, pit stop, backstroke, free throw, offside, home run, corner kick"
+[topic.kinds]
+"" = "headshot, ace, clutch, smoke, flash, defuse, plant, spray, rush, peek, camp, eco, recoil, crosshair, rotate, one-tap, lurk, trade, wallbang, retake, entry, full buy, save, crossfire, anchor, pre-fire, force buy, jiggle peek, half buy, counter-strafe, ninja defuse"
+
+[[topic]]
+ask = "a type of gun in shooters"
+also = "sniper, submachine gun, light machine gun, heavy machine gun, magnum, double-barrelled shotgun, sawn-off shotgun, pump shotgun, auto shotgun, combat shotgun, burst rifle, bolt-action rifle, lever-action rifle, semi-automatic rifle, automatic rifle, automatic pistol, silenced pistol, marksman rifle, scout rifle, anti-materiel rifle, laser gun, laser rifle, plasma rifle, plasma gun, energy rifle, railgun, ray gun, rocket launcher, grenade launcher, flamethrower, bazooka, gatling gun, chain gun, tommy gun, AK-47, M4, M16, MP5, P90, paintball gun, nail gun, water gun, tranquilliser gun, dart gun, elephant gun, six-shooter, duelling pistol, arquebus, repeater, varmint rifle, antique rifle, pocket pistol, sidearm, turret gun, needle gun, freeze gun, tesla gun"
+bait = "crossbow, grenade, katana, longbow, catapult, slingshot, bayonet, torpedo, landmine, boomerang"
+[topic.kinds]
+"" = "pistol, rifle, shotgun, sniper rifle, machine gun, assault rifle, revolver, SMG, handgun, minigun, musket, LMG, carbine, machine pistol, hunting rifle, DMR, blunderbuss, flintlock, battle rifle, hand cannon, derringer, autocannon, anti-tank rifle, flare gun, harquebus"
+
+[[topic]]
+ask = "a piece of gaming gear"
+also = "PC, computer, laptop, gaming laptop, console, handheld, phone, tablet, TV, screen, headphones, speakers, soundbar, gamepad, mechanical keyboard, wireless mouse, gaming mouse, gaming desk, chair, footrest, processor, CPU, GPU, RAM, memory, SSD, hard drive, motherboard, power supply, PC case, case, fan, cooler, water cooling, cooling pad, router, network cable, ethernet cable, USB hub, dock, charger, charging station, battery pack, memory card, steering wheel, pedals, shifter, throttle, rudder pedals, arcade stick, motion controller, camera, green screen, ring light, LED strip, monitor arm, monitor light, boom arm, pop filter, audio interface, stream controller, macro pad, keypad, numpad, trackball, wristband, gaming glasses, blue light glasses, thumb grips, plastic guitar, balance board, cable, adapter, projector, second monitor, ultrawide monitor, curved monitor, switches, palm rest, haptic vest, headset stand, mixer"
+bait = "hairdryer, kettle, stapler, toaster, colander, spatula, easel, trowel, corkscrew, tent peg"
+[topic.kinds]
+"" = "mouse, keyboard, headset, monitor, controller, mouse pad, gaming chair, microphone, webcam, graphics card, joystick, earbuds, desk, racing wheel, capture card, wrist rest, keycaps, flight stick, sound card, fight stick, dance pad, light gun, VR headset, mouse bungee, mouse skates"
+
+[[topic]]
+ask = "a mode you find in shooters"
+also = "one versus one, solo, duos, squads, trios, quick match, casual, custom game, private match, training, tutorial, shooting range, aim training, story, story mode, single player, multiplayer, co-op campaign, arcade, team battle, control, conquest, control point, hardpoint, headquarters, rush, breakthrough, demolition, sabotage, attack and defend, defuse, bomb, hostage, assault, siege, invasion, wave survival, horde mode, boss rush, juggernaut, VIP, assassination, bounty, hide and seek, prop hunt, jailbreak, murder mystery, snipers only, pistols only, knives only, knife fight, shotguns only, hardcore, low gravity, sudden death, extraction, unranked, spectator, time trial, gun run, arms race, tug of war, race, freeze tag, vehicle battle, dogfight, naval battle"
+bait = "solitaire, karaoke, hopscotch, penalty shootout, crossword, pit stop, home run derby, sack race, spelling bee, pinball"
+[topic.kinds]
+"" = "deathmatch, battle royale, capture the flag, team deathmatch, search and destroy, free-for-all, king of the hill, zombies, gun game, domination, survival, bomb defusal, ranked, co-op, practice range, campaign, payload, infected, last man standing, horde, 1v1, hostage rescue, escort"
+
+[[topic]]
+ask = "something you attach to a gun in a shooter"
+also = "sight, iron sights, sniper scope, reflex sight, optic, suppressor, magazine, larger magazine, fast mag, clip, laser sight, laser pointer, torch, light, tactical light, foregrip, vertical grip, pistol grip, handle, barrel, long barrel, short barrel, muzzle, choke, trigger, hair trigger, rail, strap, sling, camo, paint, keychain, pendant, underbarrel launcher, underbarrel shotgun, knife, tactical stock, folding stock, cheek pad, night vision scope, hybrid sight, magnifier, ammo belt, bullets, incendiary rounds, armour-piercing rounds, tape, wrap, kill counter, monopod, tripod, recoil pad, compass, name tag, stickers, chain saw, double magazine, ammo counter"
+bait = "cup holder, wing mirror, doorbell, windscreen wiper, bicycle bell, seat belt, roof rack, umbrella, selfie stick, tow bar"
+[topic.kinds]
+"" = "scope, silencer, red dot sight, extended mag, grip, laser, stock, bipod, flashlight, skin, muzzle brake, sticker, holographic sight, charm, compensator, thermal scope, bayonet, drum mag, grenade launcher, heavy barrel, angled grip, canted sight, flash hider, rangefinder, shell holder"
+
+[[topic]]
+ask = "a melee weapon in games"
+also = "dagger, combat knife, karambit, kitchen knife, throwing axe, fire axe, hatchet, tomahawk, battle axe, longsword, broadsword, greatsword, rapier, sabre, cutlass, scimitar, wakizashi, bayonet, mace, morning star, flail, club, spiked bat, bat, baton, nightstick, stun baton, staff, bo staff, stick, plank, two-by-four, pipe, metal pipe, iron bar, rebar, lance, halberd, pike, trident, glaive, naginata, pitchfork, scythe, rake, hoe, saw, handsaw, circular saw, hacksaw, screwdriver, scissors, cleaver, meat cleaver, razor, broken bottle, bottle, fist, fists, gauntlet, claws, sai, kunai, whip, chain, pool cue, tennis racket, rolling pin, saucepan, spatula, toilet brush, umbrella, chair, folding chair, candlestick, cane, crutch, parking meter, fish, frozen fish, foam finger, boxing gloves, tyre iron, mallet, warhammer, laser sword, stun gun, sceptre, shield"
+bait = "sniper rifle, grenade, shotgun, rocket launcher, longbow, crossbow, turret, landmine, flamethrower, smoke bomb"
+[topic.kinds]
+"" = "knife, sword, axe, baseball bat, hammer, katana, crowbar, machete, chainsaw, frying pan, spear, wrench, shovel, sledgehammer, pickaxe, brass knuckles, nunchucks, butterfly knife, energy sword, golf club, sickle, guitar, hockey stick, shock baton, lead pipe, cricket bat, stop sign, giant spoon"
+
+[[topic]]
+ask = "a word from esports"
+bait = "photosynthesis, stalactite, marmalade, wheelbarrow, tablecloth, sonata, fossil, parsley, turnstile, casserole"
+[topic.kinds]
+"" = "team, tournament, final, caster, coach, bracket, prize pool, draft, ban, jersey, roster, qualifier, analyst, crowd, stage, group stage, best of five, upset, scrim, map veto, lower bracket, substitute, transfer, reverse sweep, bootcamp, tech pause, seed, wildcard, walkout, desk segment"
+
+[[topic]]
+ask = "something you hear in voice chat"
+funny = true
+bait = "next slide please, the meeting is adjourned, dinner is served, table for two please, objection your honour, any other business, this train ends here, fasten your seat belts, your call matters to us, how was your flight"
+[topic.kinds]
+"" = "help, one left, behind you, nice, reloading, he is one shot, cover me, push, sorry, last one, on your left, wait for me, drop me a gun, I am flashed, save, how did that miss, mute your mic, trade me, where was he, I am lagging, breathing noises, who is eating, my dog wants out"
+
+[[topic]]
+ask = "a place where campers hide"
+funny = true
+bait = "middle of the road, open field, dance floor, centre circle, main stage, ice rink, zebra crossing, town square, runway, red carpet"
+[topic.kinds]
+"" = "corner, bush, behind a door, rooftop, bathroom, closet, staircase, window, box, tower, under the stairs, attic, dark room, spawn, behind a crate, bathtub, balcony, sewer, vent, bell tower, under a car, dumpster, chimney, wardrobe, behind a plant, air duct"
+
+[[topic]]
+ask = "a gadget in shooters"
+also = "grenade, smoke, flash, stun grenade, sticky grenade, semtex, incendiary grenade, gas grenade, tear gas, sonar grenade, shock grenade, teleport grenade, dynamite, proximity mine, trip mine, bear trap, trap, spike strip, sentry gun, auto turret, shield, riot shield, deployable cover, bubble shield, barricade, scanner, hacking device, tablet, UAV, spy camera, binoculars, goggles, heat goggles, spotter scope, laser designator, ammo box, ammo crate, health pack, syringe, armour plate, defibrillator, repair tool, blowtorch, defuse kit, bomb, remote charge, breaching hammer, crowbar, lockpick, rope, parachute, jetpack, wingsuit, teleporter, portal, cloak, invisibility cloak, hologram, beacon, respawn beacon, supply crate, flare, torch, compass, radio, tracker, tracking dart, microphone, robot dog, recon car, exploding car, tactical knife, crossbow, taser, net gun, glue gun, fog machine, boombox, gas mask"
+bait = "salad spinner, hair dryer, bread maker, stapler, lint roller, tin opener, shower cap, tape measure, egg timer, potato peeler"
+[topic.kinds]
+"" = "smoke grenade, flashbang, frag grenade, drone, molotov, turret, claymore mine, C4, medkit, grappling hook, night vision, radar, decoy, ballistic shield, tripwire, motion sensor, barbed wire, landmine, throwing knife, camera, jump pad, zip line, EMP, breach charge, jammer, heartbeat sensor, thermite, stim shot"
+
+[[topic]]
+ask = "something you blame for a missed shot"
+funny = true
+bait = "my own aim, my lack of practice, my slow reactions, my bad positioning, my overconfidence, my skill, my own mistake, my bad decision, my panic, only myself"
+[topic.kinds]
+"" = "lag, the recoil, the mouse, the hitbox, sweaty hands, sensitivity, frame drops, the gun, the server, ping, a cheater, the cat, enemy luck, the headset, the chair, cold fingers, sneezing, mouse battery, the update, dust on the sensor, the crosshair colour, the desk, the monitor, gravity"
+
+[[topic]]
+ask = "something in the settings menu"
+bait = "oven temperature, seat position, water pressure, tyre pressure, spin cycle, window blinds, room service, tumble dry, parking brake, salt level"
+[topic.kinds]
+"" = "volume, sensitivity, resolution, graphics quality, brightness, subtitles, language, key bindings, field of view, crosshair colour, motion blur, full screen, shadows, v-sync, voice chat, vibration, aim assist, frame rate limit, HUD size, texture quality, invert y-axis, push to talk, colour-blind mode, anti-aliasing, bloom, auto-reload, minimap size, chat filter"
+
+[[topic]]
+ask = "a rank in a competitive game"
+also = "supreme, sapphire, amethyst, pearl, steel, plastic, stone, onyx, opal, jade, topaz, garnet, quartz, amber, tin, brass, nickel, chrome, cobalt, titanium, adamantium, hero, warrior, guardian, crusader, ancient, divine, recruit, private, corporal, sergeant, lieutenant, captain, major, colonel, general, marshal, commander, knight, squire, duke, lord, king, emperor, god, demigod, beginner, amateur, intermediate, advanced, expert, professional, pro, semi-pro, star, superstar, top 500, top 100, world class, black belt, white belt, pawn, bishop, rook, queen, ace, scout, hunter, gladiator, grand champion, newbie, noob, starter, soldier"
+bait = "cardboard, margarine, medium rare, business class, semi-skimmed, extra large, decaf, second-hand, organic, linen"
+[topic.kinds]
+"" = "bronze, silver, gold, diamond, platinum, master, grandmaster, iron, challenger, champion, unranked, legend, elite, rookie, emerald, veteran, copper, mythic, titan, novice, contender, wood, apprentice, ruby, obsidian, crystal, prodigy, warlord"
+
+[[topic]]
+ask = "a callout on a shooter map"
+bait = "left lung, page two, checkout four, row F, chapter one, aisle seat, soup of the day, next Tuesday, second violin, bottom drawer"
+[topic.kinds]
+"" = "mid, A site, B site, long, short, spawn, window, stairs, tunnel, heaven, garage, ramp, main, connector, kitchen, balcony, market, catwalk, pit, basement, lobby, sewer, courtyard, hell, truck, back alley, rafters, cubby, elbow, generator"
+
+[[topic]]
+ask = "a reason to lose a round"
+funny = true
+bait = "perfect teamwork, great aim, early defuse, good money, everyone alive, a clean ace, a fast plant, a won clutch, the other team left, a perfect flank"
+[topic.kinds]
+"" = "bad aim, lag, no money, no teamwork, out of ammo, someone was afk, wrong site, nobody defused, bad crosshair, flashed by a friend, no smokes, bad rotation, too much peeking, out of time, reloading, no armour, silly knife rush, planted too late, forgot the bomb, typing, sneezed, watching a replay"
+
+[[topic]]
+ask = "a round or moment in a tactical shooter match"
+also = "rush, execute, ace, team ace, victory, defeat, last round, first round, second round, bomb plant, bomb explosion, knife kill, headshot, first blood, last kill, kill cam, side swap, pause, tactical timeout, technical pause, freeze time, surrender vote, coin toss, map vote, map veto, operator select, loading screen, scoreboard, end screen, match end, handshake, golden round, gun round, rifle round, flawless round, comeback, one versus one, one versus five, 1v1, 1v5, site take, split, fake, ninja defuse, time running out, final kill, opening kill, trade kill, bonus, anti-eco, ultimate round, double overtime, tie, draw, walkover, countdown, replay"
+bait = "free kick, power play, tie-break serve, second innings, scrum, seventh-inning stretch, jump ball, pit stop, lap of honour, photo finish"
+[topic.kinds]
+"" = "pistol round, clutch, overtime, match point, eco round, plant, defuse, first kill, half-time, timeout, save round, full buy, force buy, retake, warm-up, knife round, side switch, buy phase, post-plant, map point, last stand, bonus round, opening duel, tech pause, final round"
+
+[[topic]]
+ask = "a part of an esports tournament"
+also = "grand final, finals, third-place match, round of 16, round of 32, knockout stage, swiss stage, league stage, regular season, round robin, best of five, best of one, best of seven, bracket, losers bracket, winners bracket, elimination match, decider match, map pick, hero draft, pick and ban phase, coin toss, warm-up, sound check, player introduction, walkout, anthem, handshake, timeout, tech pause, break, replay, highlight reel, commentary, casting, post-match interview, press conference, closing ceremony, confetti, medal ceremony, group draw, registration, sign-up, check-in, open qualifier, closed qualifier, regional final, wildcard, play-in, schedule, referee check, boot camp, scrims, fan meet, autograph session, merch stand, after-party, sponsors, prize pool, ticket sales, audience, stage, streaming, awards, trophy ceremony, all-star match, side match, media day, rehearsal"
+bait = "weigh-in, javelin throw, scrum, caddie, water jump, ski lift, penalty corner, batting order, starting pistol, pole vault"
+[topic.kinds]
+"" = "final, semi-final, group stage, quarter-final, qualifier, play-offs, trophy, prize money, opening ceremony, lower bracket, upper bracket, map veto, interview, best of three, draft, seeding, match draw, analyst desk, show match, tie-break, MVP award, crowd, tech check, trophy lift, last-chance qualifier, press day"
+
+[[topic]]
+ask = "something that gives away your position"
+bait = "silence, sneaking, standing still, holding your breath, soft slippers, camouflage, total darkness, walking slowly, hiding, no movement"
+[topic.kinds]
+"" = "footsteps, gunshots, reload sound, muzzle flash, shadow, laser sight, open door, breathing, a bright skin, broken glass, enemy drone, barking dog, dropped gun, torch, sneezing, laughing, ladder noise, a blinking light, footprints, jumping, alarm, spinning in circles, a loud chair, a tripped wire, blood trail, reflection"
+
+[[topic]]
+ask = "a place where a shooter map is set"
+also = "desert, forest, jungle, beach, island, city, town, village, suburb, street, skyscraper, rooftop, hotel, apartment, house, mansion, villa, farm, barn, shopping mall, supermarket, restaurant, cafe, nightclub, bar, saloon, wild west town, theme park, fairground, zoo, museum, theatre, cinema, library, university, stadium, prison, police station, embassy, palace, temple, church, cathedral, ruins, pyramid, tomb, cave, mine, quarry, canyon, mountain, volcano, arctic base, ice station, glacier, ski lodge, lake, river, dam, bridge, tunnel, subway, metro station, railway, train, plane, aircraft carrier, ship, boat, submarine, yacht, port, dock, bunker, missile silo, nuclear plant, refinery, construction site, junkyard, scrapyard, laboratory, hangar, space station, spaceship, moon, moon base, Mars, trenches, battlefield, border crossing, checkpoint, favela, slum, ghost town, swamp, bazaar, courtyard, garage, car park, petrol station, data centre, TV studio, water park, cemetery, windmill"
+bait = "sock drawer, birthday cake, spreadsheet, teapot, pencil case, podcast, lunch break, crossword, bus timetable, shopping list"
+[topic.kinds]
+"" = "desert town, warehouse, harbour, factory, airport, train station, city street, military base, office, castle, snowy village, power plant, casino, jungle temple, bank, shipyard, oil rig, underground lab, school, hospital, vineyard, old monastery, market, sewers, rooftop garden, container yard, canal town"
+
+# Two sides without a right one. `lean` is our guess of how many of 100 players take side a.
+
+[[take]]
+ask = "You may keep only one"
+a = "sound"
+b = "the minimap"
+lean = 71
+
+[[take]]
+ask = "Last round, you hold"
+a = "a knife"
+b = "one bullet"
+lean = 34
+
+[[take]]
+ask = "What is worse?"
+a = "a loud chewer on voice"
+b = "a loud fan next to the mic"
+lean = 60
+
+[[take]]
+ask = "Your team name is"
+a = "Five Players No Plan"
+b = "Mostly Harmless Peek"
+lean = 57
+
+[[take]]
+ask = "Pick a crosshair"
+a = "tiny dot"
+b = "huge pink heart"
+lean = 72
+
+[[take]]
+ask = "One rule for all matches"
+a = "no crouching"
+b = "no shotguns"
+lean = 30
+
+[[take]]
+ask = "Your lucky charm"
+a = "a sticker nobody understands"
+b = "the same dirty hoodie"
+lean = 47
+
+[[take]]
+ask = "You lose to"
+a = "a kid who hums"
+b = "a dad with a trackpad"
+lean = 55
+
+[[take]]
+ask = "Which is braver?"
+a = "the ninja defuse"
+b = "asking for a second chance in chat"
+lean = 61
+
+[[take]]
+ask = "Pick your entrance"
+a = "through the smoke"
+b = "through the wrong door"
+lean = 64
+
+[[take]]
+ask = "Trade your best gun for"
+a = "perfect ping"
+b = "a perfect teammate"
+lean = 44
+
+[[take]]
+ask = "Which skin would you wear outside?"
+a = "gold from head to toe"
+b = "banana suit"
+lean = 36
+
+[[take]]
+ask = "The healer is alone at the back, you"
+a = "guard them"
+b = "borrow their gun"
+lean = 62
+
+[[take]]
+ask = "Which hunter scares you more?"
+a = "the one you hear"
+b = "the one you do not"
+lean = 25
+
+# Pictures for the eye test. `m` is the colour to guess, `l` and `d` are lighter and darker, the rest is neutral.
+
+[[look]]
+name = "a laser sight"
+colour = "#ff3b3b"
+rows = '''
+...oooooo...
+..o..oo..o..
+.o...oo...o.
+o....oo....o
+o....mm....o
+ooooommooooo
+ooooommooooo
+o....mm....o
+o....oo....o
+.o...oo...o.
+..o..oo..o..
+...oooooo...
+'''
+
+[[look]]
+name = "an armour shield"
+colour = "#4aa3f0"
+rows = '''
+.ssssssssss.
+.sllmmmmmds.
+.slmmmmmmds.
+.slmmwwmmds.
+.slmmwwmmds.
+.slwwwwwwds.
+.slmmwwmmds.
+.slmmwwmmds.
+..smmmmmds..
+...smmmds...
+....smds....
+.....ss.....
+'''
+
+[[look]]
+name = "a brass shell"
+colour = "#d9a63c"
+rows = '''
+.....ss.....
+....ssss....
+...ssssss...
+...ssssss...
+...dddddd...
+...lmmmmd...
+...lmmmmd...
+...lmmmmd...
+...lmmmmd...
+...lmmmmd...
+...dddddd...
+..dmmmmmmd..
+'''
+
+[[look]]
+name = "a night vision goggle"
+colour = "#55e05a"
+rows = '''
+............
+.nnnnnnnnnn.
+.n........n.
+ossssoossss.
+osllmsosllms
+oslmmsoslmms
+osmmmsosmmms
+osmmdsosmmds
+.sssss.sssss
+............
+............
+............
+'''
+
+[[look]]
+name = "an epic crate"
+colour = "#a24fe0"
+rows = '''
+............
+.dddddddddd.
+dllllllllmmd
+dmmmmmmmmmmd
+dddddwwddddd
+dmmmdwwdmmmd
+dmmmdddddmmd
+dlmmmmmmmmmd
+dlmmmmmmmmmd
+dlmmmmmmmmmd
+.dddddddddd.
+............
+'''
+
+[[look]]
+name = "a legendary crate"
+colour = "#f08a24"
+rows = '''
+............
+.dddddddddd.
+dllllllllmmd
+dmmmmmmmmmmd
+dddddwwddddd
+dmmmdwwdmmmd
+dmmmdddddmmd
+dlmmmmmmmmmd
+dlmmmmmmmmmd
+dlmmmmmmmmmd
+.dddddddddd.
+............
+'''
+
+[[look]]
+name = "a high-visibility vest"
+colour = "#d7f03a"
+rows = '''
+..mm....mm..
+.mmmm..mmmm.
+.mmmmmmmmmm.
+.mlmmmmmmdm.
+wwwwwwwwwwww
+.mlmmddmmdm.
+.mlmmddmmdm.
+wwwwwwwwwwww
+.mlmmddmmdm.
+.mlmmddmmdm.
+.mmmmddmmmm.
+............
+'''
+
+[[look]]
+name = "a can of coolant"
+colour = "#45d6e0"
+rows = '''
+....ssss....
+.....ss.....
+...ssssss...
+..slmmmmds..
+..slmmmmds..
+..swwwwwws..
+..swmmmmws..
+..swwwwwws..
+..slmmmmds..
+..slmmmmds..
+..slmmmmds..
+...ssssss...
+'''
+
+[[look]]
+name = "a pink camo crate"
+colour = "#f06fb4"
+rows = '''
+............
+.dddddddddd.
+dllllllllmmd
+dmmmmmmmmmmd
+dddddwwddddd
+dmmmdwwdmmmd
+dmmmdddddmmd
+dlmmmmmmmmmd
+dlmmmmmmmmmd
+dlmmmmmmmmmd
+.dddddddddd.
+............
+'''
