@@ -7,7 +7,7 @@ import { Emblem } from '@/components/emblem'
 import { Flock, Sheep } from '@/components/flock'
 import { Halftone } from '@/components/halftone'
 import { Icon } from '@/components/icon'
-import { Scene, Shot } from '@/components/scene'
+import { Scene, Shot, Snow } from '@/components/scene'
 import { Settings } from '@/components/settings'
 import { Sprite } from '@/components/sprite'
 import { useStage } from '@/components/use-size'
@@ -220,6 +220,7 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
           />
         )}
         {w > 0 && <Halftone key={`dots-${world}`} w={w} h={h} />}
+        <Snow />
       </div>
 
       <div className="relative mx-auto flex min-h-full max-w-6xl 2xl:max-w-[1500px] flex-col justify-center gap-4 p-4 sm:gap-5 sm:px-6 sm:pb-20">

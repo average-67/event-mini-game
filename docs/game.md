@@ -64,6 +64,7 @@ The server holds the answers, the clock and the score. The browser gets the ques
 
 - One black sheep, one flock, one wolf: the same three figures explain the rules, show the result and carry the rank (each world has a badge in its own shape; the upper ranks get wings, the top a crown). They are our own drawings, not characters of any game.
 - Dark, light or the setting of the system, picked in the settings menu together with sound, less motion and more contrast; the browser remembers it. By day both pictures get a sun and clouds. Where the accent of a world is red, a right answer is green.
+- Snow, by itself from December to February and a switch in the settings menu: snow on every roof and branch, firs and strings with lights, flakes that give way to the pointer, a snowman with a penguin, and red hats for a few sheep. The snowman and the penguin are our own drawings from Lookout and Vantage.
 - One accent per world. Each world cuts its cards in its own shape: carved or sliced. Browsers without `corner-shape` show plain round corners. The picture behind them is 480 × 270 pixels, drawn in code.
 - The bar at the bottom is laid out the way players of each kind of game know it: a portrait with slots, or a big health number beside the ammunition. It shows the same everywhere: health (what the run can still be worth), the dog, the shots left and the score.
 - Each world moves its targets in its own way, and draws what carries them: lane troops that march, crates to peek from. They never overlap.

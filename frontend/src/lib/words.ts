@@ -41,7 +41,7 @@ export const inTint = (tint: string) => `color-mix(in oklab, ${tint} var(--tint)
 
 /** The points in a division, in the unit of the world. */
 export const points = (world: World, at: Standing) =>
-  world.unit ? `${at.points} ${world.unit}` : `${at.points}%`
+  world.unit ? `${at.points} ${world.unit}` : `${Math.min(100, at.points)}%` // the last step has no end
 
 /** Where most of the flock goes: the three places to hide in. */
 export const favourites = (answers: Shown[]) =>

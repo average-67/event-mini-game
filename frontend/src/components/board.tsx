@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Emblem } from '@/components/emblem'
 import { Flock } from '@/components/flock'
 import { Settings } from '@/components/settings'
-import { Scene } from '@/components/scene'
+import { Scene, Snow } from '@/components/scene'
 import { useStage } from '@/components/use-size'
 import { Icon } from '@/components/icon'
 import { Halftone } from '@/components/halftone'
@@ -87,6 +87,7 @@ export const BoardView = ({ about }: { about: Worlds }) => {
           />
         )}
         {w > 0 && <Halftone key={`dots-${scene}`} w={w} h={h} />}
+        <Snow />
       </div>
       <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-4 p-4 sm:p-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
@@ -136,7 +137,7 @@ export const BoardView = ({ about }: { about: Worlds }) => {
         </div>
 
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
-          <section className="panel p-4 sm:p-6" aria-label="Best runs">
+          <section className="panel drift relative p-4 sm:p-6" aria-label="Best runs">
             {isError && (
               <p className="text-negative">The game server does not answer. Trying again.</p>
             )}
@@ -170,7 +171,10 @@ export const BoardView = ({ about }: { about: Worlds }) => {
             </ol>
           </section>
 
-          <section className="panel grid grid-cols-1 gap-5 p-4 sm:p-6" aria-label="Patch notes">
+          <section
+            className="panel drift relative grid grid-cols-1 gap-5 p-4 sm:p-6"
+            aria-label="Patch notes"
+          >
             <div>
               <h2 className="text-xl font-extrabold">Patch notes</h2>
               <p className="text-sm text-muted">

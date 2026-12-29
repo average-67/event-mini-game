@@ -1,5 +1,6 @@
 /** The two worlds, painted in code at a low resolution and scaled up as pixels. Nothing here is
  * taken from a game: every hill, tower and window is drawn by these functions. */
+import { type Bulb, fir, friends, frost, glow, string } from '@/art/snow'
 import type { WorldId } from '@/lib/api'
 
 export const W = 480
@@ -11,7 +12,7 @@ const FULL = W + EDGE * 2
 type Ctx = CanvasRenderingContext2D
 type Layer = { image: HTMLCanvasElement; depth: number }
 type Tick = (ctx: Ctx, t: number) => void
-export type Scene = { layers: Layer[]; tick: Tick }
+export type Scene = { layers: Layer[]; tick: Tick; bulbs: Bulb[] }
 
 /** A small seeded generator: a world looks the same on every visit. */
 const seeded = (seed: number) => () => {
@@ -106,7 +107,8 @@ const cloud = (ctx: Ctx, colour: string, shade: string, x: number, y: number, w:
   box(ctx, colour, x + w * 0.45, y - 3, w * 0.28, 7)
 }
 
-const ground = (ctx: Ctx, colours: [string, string, string], seed: number, tuft: number) => {
+type Colours = [string, string, string]
+const ground = (ctx: Ctx, colours: Colours, seed: number, tuft: number) => {
   const next = seeded(seed)
   const [base, light, dark] = colours
   for (let x = 0; x < FULL; x++) {
@@ -137,7 +139,10 @@ const figure = (ctx: Ctx, coat: string, face: string, x: number, y: number, step
   box(ctx, coat, x + 4 - leg, y - 3, 2, 3)
 }
 
-const lanes = (light: boolean): Scene => {
+const lanes = (light: boolean, snow: boolean): Scene => {
+  const white: [string, string] = light ? ['#ffffff', '#c9dcf0'] : ['#dcebff', '#86a7cf']
+  const cold = (ctx: Ctx, deep: number) => snow && frost(ctx, white, deep)
+  const bulbs: Bulb[] = []
   const air = (ctx: Ctx, much: number) => light && haze(ctx, '#d3ecf4', much)
   const flies = dust(5, 34)
   const tower = (ctx: Ctx, x: number, y: number, s: number, gem: string) => {
@@ -173,6 +178,7 @@ const lanes = (light: boolean): Scene => {
       }),
       layer(5, (ctx) => {
         hills(ctx, '#1a5f70', '#2f8b90', 150, 46, 11)
+        cold(ctx, 9)
         hills(ctx, '#134a5d', '#1f7480', 172, 26, 23)
         air(ctx, 0.62)
       }),
@@ -182,10 +188,16 @@ const lanes = (light: boolean): Scene => {
           pine(ctx, '#0e3546', '#175467', x, 206, 26 + next() * 26)
         tower(ctx, 96, 206, 1.15, '#4fe3ff')
         tower(ctx, 442, 206, 1.15, '#ff7d8a')
+        cold(ctx, 2)
+        if (snow) bulbs.push(...string(ctx, 10, [112, 146], [426, 146], 26))
         air(ctx, 0.36)
       }),
       layer(18, (ctx) => {
-        ground(ctx, ['#1c5a4c', '#2f8064', '#12402f'], 4, 4)
+        const grass: Colours = ['#1c5a4c', '#2f8064', '#12402f']
+        const drifts: Colours = light
+          ? ['#a9c4e2', '#dcebfa', '#8fb0d4']
+          : ['#4d72a6', '#8fb2de', '#3f6194']
+        ground(ctx, snow ? drifts : grass, 4, 4)
         const next = seeded(31)
         for (let x = 0; x < FULL; x += 9)
           for (let row = 0; row < 3; row++) {
@@ -194,10 +206,17 @@ const lanes = (light: boolean): Scene => {
           }
         for (const x of [4, 22, 44, 492, 508, 524])
           pine(ctx, '#082430', '#0f3a47', x, 218, 52 + next() * 26)
+        cold(ctx, 2)
+        if (snow) {
+          bulbs.push(...fir(ctx, 18, ['#0c3d3a', '#17614f'], 214, 220, 58))
+          bulbs.push(...fir(ctx, 18, ['#0c3d3a', '#17614f'], 392, 219, 46))
+        }
         air(ctx, 0.24)
       }),
     ],
+    bulbs,
     tick: (ctx, t) => {
+      if (snow) friends(ctx, 262, GROUND + 4, t)
       // two waves march along the lane, meet and are gone, while the towers shoot
       const u = t % 18
       const met = u > 13
@@ -217,6 +236,7 @@ const lanes = (light: boolean): Scene => {
           disc(ctx, colour, x + (to - x) * shot, 118 + 88 * shot * shot, 2)
         if (Math.sin(t * 30) > 0) box(ctx, '#ffffff', 232 + Math.sin(t * 17) * 8, GROUND - 7, 3, 3)
       }
+      if (snow) return // no fireflies in the cold
       for (const f of flies) {
         const x = wrap(f.x * W + Math.sin(t * 0.4 + f.p) * 22, W)
         const y = 110 + f.y * 130 + Math.sin(t * 0.9 + f.p * 2) * 8
@@ -227,7 +247,10 @@ const lanes = (light: boolean): Scene => {
   }
 }
 
-const site = (light: boolean): Scene => {
+const site = (light: boolean, snow: boolean): Scene => {
+  const white: [string, string] = light ? ['#ffffff', '#d3d9ea'] : ['#ffe6ec', '#c891ad']
+  const cold = (ctx: Ctx, deep: number) => snow && frost(ctx, white, deep)
+  const bulbs: Bulb[] = []
   const air = (ctx: Ctx, much: number) => light && haze(ctx, '#fff1dc', much)
   const sand = dust(7, 40)
   const arch = (ctx: Ctx, colour: string, x: number, y: number, w: number, h: number) => {
@@ -271,6 +294,7 @@ const site = (light: boolean): Scene => {
           box(ctx, '#b4445a', x, y, w, 2)
           box(ctx, '#8d2f4c', x - 12, y + 18, w + 24, 80)
         }
+        cold(ctx, 4)
         air(ctx, 0.66)
       }),
       layer(10, (ctx) => {
@@ -281,6 +305,7 @@ const site = (light: boolean): Scene => {
         disc(ctx, '#d8a08a', 414, 132, 20)
         box(ctx, '#7d3350', 390, 133, 50, 22)
         box(ctx, '#ffd9a0', 413, 104, 2, 9)
+        cold(ctx, 3)
         air(ctx, 0.5)
       }),
       layer(15, (ctx) => {
@@ -330,13 +355,24 @@ const site = (light: boolean): Scene => {
               )
           }
         }
+        cold(ctx, 3)
+        if (snow) {
+          bulbs.push(...string(ctx, 15, [90, 112], [244, 152], 22))
+          bulbs.push(...string(ctx, 15, [296, 152], [447, 104], 24))
+        }
         air(ctx, 0.2)
       }),
       layer(18, (ctx) => {
-        ground(ctx, ['#b0674f', '#d99068', '#8a4a40'], 12, 6)
+        const sandy: Colours = ['#b0674f', '#d99068', '#8a4a40']
+        const drifts: Colours = light
+          ? ['#b3bfda', '#e6ebf7', '#98a7c9']
+          : ['#8a5d86', '#c795b4', '#734a75']
+        ground(ctx, snow ? drifts : sandy, 12, 6)
+        if (snow) bulbs.push(...fir(ctx, 18, ['#1d4a44', '#2b6e58'], 324, 219, 58))
         air(ctx, 0.36)
       }),
     ],
+    bulbs,
     tick: (ctx, t) => {
       // a smoke opens in the middle, a planted case blinks faster and faster
       const u = t % 16
@@ -356,6 +392,7 @@ const site = (light: boolean): Scene => {
             y + Math.cos(t * 0.8 + r) * 2,
             Math.round(r * grown),
           )
+      if (snow) friends(ctx, 250, GROUND + 4, t) // in front of the smoke
       box(ctx, '#2a1238', 214, GROUND - 1, 12, 7)
       box(ctx, '#7a5a6b', 214, GROUND - 1, 12, 1)
       if (Math.sin(t * (3 + u)) > 0) {
@@ -373,7 +410,7 @@ const site = (light: boolean): Scene => {
           box(ctx, '#fff3cf', x, y, 5, 3)
           box(ctx, '#ffd23f', x + 5, y + 1, 9, 1)
         }
-      for (const s of sand)
+      for (const s of snow ? [] : sand)
         box(
           ctx,
           s.s > 0.5 ? '#ffd9a0' : '#f0a070',
@@ -394,19 +431,27 @@ const site = (light: boolean): Scene => {
   }
 }
 
-const PAINT: Record<WorldId, (light: boolean) => Scene> = { lanes, site }
+const PAINT: Record<WorldId, (light: boolean, snow: boolean) => Scene> = { lanes, site }
 const made = new Map<string, Scene>()
 
-export const scene = (world: WorldId, light: boolean): Scene => {
-  const key = `${world}-${light}`
-  const found = made.get(key) ?? PAINT[world](light)
+export const scene = (world: WorldId, light: boolean, snow: boolean): Scene => {
+  const key = `${world}-${light}-${snow}`
+  const found = made.get(key) ?? PAINT[world](light, snow)
   made.set(key, found)
   return found
 }
 
 /** `look` is -1 to 1: where the pointer is, left to right. */
-export const drawScene = (ctx: Ctx, world: WorldId, light: boolean, t: number, look: number) => {
-  const { layers, tick } = scene(world, light)
-  for (const { image, depth } of layers) ctx.drawImage(image, Math.round(-EDGE - look * depth), 0)
+export const drawScene = (
+  ctx: Ctx,
+  world: WorldId,
+  { light, snow }: { light: boolean; snow: boolean },
+  t: number,
+  look: number,
+) => {
+  const { layers, tick, bulbs } = scene(world, light, snow)
+  const shift = (depth: number) => Math.round(-EDGE - look * depth)
+  for (const { image, depth } of layers) ctx.drawImage(image, shift(depth), 0)
+  glow(ctx, bulbs, t, shift)
   tick(ctx, t)
 }

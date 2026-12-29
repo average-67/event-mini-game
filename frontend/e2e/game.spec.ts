@@ -58,7 +58,7 @@ test('a climb from the start screen to the board', async ({ page }) => {
     await onward(page)
   }
   await phase(page, 'over')
-  await expect(page.getByText(/ next$/)).toBeVisible()
+  await expect(page.getByText(/ next$|^The top rank$/)).toBeVisible()
   await sound(page)
   await page.getByRole('link', { name: 'Board' }).click()
   await expect(page.getByLabel('Mode')).toContainText('Last played: Shoot')
@@ -94,7 +94,7 @@ test('a mix has every kind of call and gives a rank', async ({ page }) => {
     await onward(page)
   }
   await phase(page, 'over')
-  await expect(page.getByText(/ next$/)).toBeVisible()
+  await expect(page.getByText(/ next$|^The top rank$/)).toBeVisible()
   await sound(page)
 })
 
@@ -130,9 +130,16 @@ test('an eye test by day, with the theme from the menu', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Settings' }).click()
   await page.getByRole('button', { name: 'Light', exact: true }).click()
+  const snow = page.getByRole('switch', { name: 'Snow' })
+  const was = (await snow.getAttribute('aria-checked')) === 'true' // on by itself in winter
+  await snow.click()
+  await expect(page.locator('html')).toHaveAttribute('data-snow', was ? '' : 'on')
+  await snow.click()
+  if (!was) await snow.click()
   await page.keyboard.press('Escape')
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await expect(page.locator('html')).toHaveAttribute('data-snow', 'on')
   await sound(page)
   await page.getByRole('button', { name: /^Tactical shooter/ }).click()
   await page.getByRole('button', { name: /^Eye test/ }).click()

@@ -21,7 +21,7 @@ Check a task only after it is done and tested. The phases are those of `docs/pla
 - [x] 2.5 Play without any network: game, second screen and scores (checked on 2026-12-29 with the network switched off for the server and the browser)
 - [x] 2.6 Twenty runs in a row in one tab without a reload: no errors, memory and page size stay flat (checked again on 2026-12-29)
 - [x] 2.7 A player can play for a team; the board shows its picture (only with a pack that brings teams)
-- [x] 2.8 A settings menu: dark, light or system, sound, less motion, more contrast
+- [x] 2.8 A settings menu: dark, light or system, snow, sound, less motion, more contrast
 - [ ] 2.9 Playtest with at least five people who have never seen it: do they understand it without help?
 
 ## Phase 3: release

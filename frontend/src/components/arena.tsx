@@ -4,7 +4,7 @@ import { DOG, PROP, SHEEP, WOLF, YOU } from '@/art/sprites'
 import { Flock, Sheep } from '@/components/flock'
 import { Icon, iconOf, WIDE } from '@/components/icon'
 import { Look } from '@/components/look'
-import { Scene } from '@/components/scene'
+import { Scene, Snow } from '@/components/scene'
 import { type Sparks, SparkField } from '@/components/sparks'
 import { Sprite } from '@/components/sprite'
 import { useStage } from '@/components/use-size'
@@ -224,6 +224,7 @@ export const Arena = ({
   return (
     <div ref={ref} className="arena absolute inset-0 overflow-hidden">
       <Scene world={world} className="absolute inset-0 size-full object-cover object-bottom" />
+      <Snow />
       {w > 0 && (
         <>
           <Flock

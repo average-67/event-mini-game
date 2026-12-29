@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Sprite } from '@/components/sprite'
-import { dressed, type Fills, SHEEP } from '@/art/sprites'
+import { dressed, FESTIVE, type Fills, SHEEP } from '@/art/sprites'
 import { FLOCK } from '@/lib/herd'
 import type { WorldId } from '@/lib/api'
 import type { Spot } from '@/lib/drift'
+import { useSnow } from '@/lib/look'
 import { calm } from '@/lib/motion'
 
 type SheepProps = {
@@ -35,6 +36,7 @@ type FlockProps = {
 /** The flock: it grazes, and at the end of a call it runs to what it would have picked. */
 export const Flock = ({ world, width, ground, deep, cell, spots }: FlockProps) => {
   const [turn, setTurn] = useState(0)
+  const outfit = useSnow() ? FESTIVE : dressed[world]
   useEffect(() => {
     if (spots || calm()) return
     const id = window.setInterval(() => setTurn((t) => t + 1), 4200)
@@ -64,7 +66,7 @@ export const Flock = ({ world, width, ground, deep, cell, spots }: FlockProps) =
             style={{ animationDelay: spots ? `${i * 22}ms` : `${(i % 9) * -0.9}s` }}
           >
             <Sprite
-              {...(i % 4 === 1 ? dressed[world] : { rows: SHEEP })}
+              {...(i % 4 === 1 ? outfit : { rows: SHEEP })}
               cell={cell}
               className={i % 3 === 0 && !spots ? '-scale-x-100' : undefined}
             />

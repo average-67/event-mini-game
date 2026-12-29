@@ -39,6 +39,12 @@ export const dressed = Object.fromEntries(
   ]),
 ) as unknown as Record<WorldId, Outfit>
 
+/** The same sheep in winter. */
+export const FESTIVE: Outfit = {
+  rows: ['............mmmm..', '...........nmmmmm.', '.....wwwwww.nnnnn.', ...SHEEP.slice(1)],
+  fills: { m: '#d63b45', n: '#ffffff' },
+}
+
 /** What carries a target: lane troops or a crate. */
 type Prop = { rows: string[]; fills: Fills; under?: boolean }
 export const PROP: Record<WorldId, Prop> = {

@@ -2,10 +2,11 @@ import { useSyncExternalStore } from 'react'
 
 /** How the game looks in this browser. index.html sets the same attributes before the first paint. */
 export type Theme = 'system' | 'dark' | 'light'
-export type Look = { theme: Theme; still: boolean; contrast: boolean }
+export type Look = { theme: Theme; still: boolean; contrast: boolean; snow: boolean }
 
 const KEY = 'offmeta.look'
 const root = document.documentElement
+const winter = [11, 0, 1].includes(new Date().getMonth()) // snow by itself, as in our scouting apps
 const system = window.matchMedia?.('(prefers-color-scheme: light)')
 
 const saved = (): Look => {
@@ -15,9 +16,10 @@ const saved = (): Look => {
       theme: was.theme === 'dark' || was.theme === 'light' ? was.theme : 'system',
       still: was.still === true,
       contrast: was.contrast === true,
+      snow: typeof was.snow === 'boolean' ? was.snow : winter,
     }
   } catch {
-    return { theme: 'system', still: false, contrast: false } // broken or switched off storage
+    return { theme: 'system', still: false, contrast: false, snow: winter } // broken or switched off storage
   }
 }
 
@@ -29,6 +31,7 @@ const show = () => {
   root.dataset.theme = light ? 'light' : 'dark'
   root.dataset.motion = now.still ? 'reduce' : ''
   root.dataset.contrast = now.contrast ? 'more' : ''
+  root.dataset.snow = now.snow ? 'on' : ''
   heard.forEach((tell) => tell())
 }
 show()
@@ -51,4 +54,5 @@ const listen = (tell: () => void) => {
   return () => heard.delete(tell)
 }
 export const useLook = () => useSyncExternalStore(listen, () => now)
+export const useSnow = () => useLook().snow
 export const useLight = () => useSyncExternalStore(listen, () => root.dataset.theme === 'light')

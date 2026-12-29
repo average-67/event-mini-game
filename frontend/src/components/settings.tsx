@@ -4,6 +4,7 @@ import {
   Monitor,
   Moon,
   Pause,
+  Snowflake,
   SlidersHorizontal,
   Sun,
   Volume2,
@@ -29,7 +30,7 @@ const Switch = ({ icon: Icon, name, on, onTurn }: SwitchProps) => (
 
 /** The menu for how the game looks and sounds, laid out as in our two scouting apps. */
 export const Settings = () => {
-  const { theme, still, contrast } = useLook()
+  const { theme, still, contrast, snow } = useLook()
   const [sound, turnSound] = useState(soundOn())
   return (
     <>
@@ -81,6 +82,7 @@ export const Settings = () => {
             turnSound(!sound)
           }}
         />
+        <Switch icon={Snowflake} name="Snow" on={snow} onTurn={() => setLook({ snow: !snow })} />
         <Switch
           icon={Pause}
           name="Less motion"

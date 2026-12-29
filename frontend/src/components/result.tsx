@@ -7,7 +7,7 @@ import { Count } from '@/components/count'
 import { Emblem } from '@/components/emblem'
 import { Flock, Sheep } from '@/components/flock'
 import { Icon } from '@/components/icon'
-import { Scene } from '@/components/scene'
+import { Scene, Snow } from '@/components/scene'
 import { SparkField, type Sparks } from '@/components/sparks'
 import { Sprite } from '@/components/sprite'
 import { useStage } from '@/components/use-size'
@@ -66,7 +66,11 @@ const RankBar = ({ result, world }: { result: Result; world: World }) => {
         <p className="num flex flex-wrap justify-between gap-x-3 text-sm">
           <b>{points(world, at)}</b>
           <span className="text-muted">
-            {best && !record ? `Your best: ${best.name}` : at.next && `${at.next} next`}
+            {best && !record
+              ? `Your best: ${best.name}`
+              : at.next
+                ? `${at.next} next`
+                : 'The top rank'}
           </span>
         </p>
       </div>
@@ -142,6 +146,7 @@ export const ResultView = ({ result, world, about, onAgain }: ResultProps) => {
     <main ref={ref} data-world={world} data-phase="over" className="fixed inset-0 overflow-y-auto">
       <div className="fixed inset-0">
         <Scene world={world} className="size-full object-cover object-bottom" />
+        <Snow />
         {w > 0 && (
           <Flock
             world={world}
@@ -154,7 +159,7 @@ export const ResultView = ({ result, world, about, onAgain }: ResultProps) => {
         <SparkField ref={sparks} />
       </div>
       <div className="relative mx-auto grid min-h-full max-w-6xl grid-cols-1 content-center items-start gap-4 p-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-        <section className="panel rise p-5 sm:p-7">
+        <section className="panel drift rise relative p-5 sm:p-7">
           <p className="text-muted">
             {getPlayer().name}, {title}
           </p>
@@ -193,7 +198,10 @@ export const ResultView = ({ result, world, about, onAgain }: ResultProps) => {
           </div>
         </section>
 
-        <section className="panel rise p-5 sm:p-7" style={{ animationDelay: '0.12s' }}>
+        <section
+          className="panel drift rise relative p-5 sm:p-7"
+          style={{ animationDelay: '0.12s' }}
+        >
           <div className="mb-5 grid grid-cols-2 gap-2.5">
             <Fact name="Answers" value={percent(result.read)} note="of the points on offer" />
             <Fact

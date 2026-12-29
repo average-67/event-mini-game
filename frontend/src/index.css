@@ -149,6 +149,12 @@
 .shot[aria-pressed="true"] > img { animation: fade 0.5s backwards, zoom 9s ease-in-out infinite alternate; }
 .shot[aria-pressed="true"] { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand), var(--tile); }
 
+/* snow on the upper edge of dark cards; on white ones it would only be a line */
+[data-snow="on"] .shot::after, [data-snow="on"][data-theme="dark"] .drift::after {
+  content: ""; position: absolute; inset: -1px -1px auto; height: 14px; border-radius: var(--cut) var(--cut) 0 0; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='14' viewBox='0 0 32 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23fbfaff' d='M0 0h1v2h-1zM1 0h1v2h-1zM2 0h1v3h-1zM3 0h1v3h-1zM4 0h1v4h-1zM5 0h1v4h-1zM6 0h1v5h-1zM7 0h1v5h-1zM8 0h1v6h-1zM9 0h1v6h-1zM10 0h1v6h-1zM11 0h1v5h-1zM12 0h1v5h-1zM13 0h1v4h-1zM14 0h1v4h-1zM15 0h1v3h-1zM16 0h1v3h-1zM17 0h1v3h-1zM18 0h1v2h-1zM19 0h1v2h-1zM20 0h1v2h-1zM21 0h1v3h-1zM22 0h1v3h-1zM23 0h1v4h-1zM24 0h1v4h-1zM25 0h1v4h-1zM26 0h1v3h-1zM27 0h1v3h-1zM28 0h1v2h-1zM29 0h1v2h-1zM30 0h1v2h-1zM31 0h1v2h-1z'/%3E%3Cpath fill='%23b9c8ea' d='M0 2h1v1h-1zM1 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM10 6h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM18 2h1v1h-1zM19 2h1v1h-1zM20 2h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 3h1v1h-1zM27 3h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM31 2h1v1h-1z'/%3E%3C/svg%3E") repeat-x;
+}
+
 /* pictures of answers are made for a dark game: by day they stand on a dark plate */
 [data-theme="light"] .shot span svg { filter: brightness(1.8); }
 [data-theme="light"] .icon { background: #17171b; padding: 3px; border-radius: 6px; }

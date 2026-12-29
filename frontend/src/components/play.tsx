@@ -233,7 +233,7 @@ export const Play = ({ mode, world, about, onAgain }: PlayProps) => {
         <section
           key={`${call.number}-${reveal ? 'open' : 'ask'}`}
           aria-live="assertive"
-          className={`panel pop pointer-events-none absolute left-1/2 z-10 w-[min(680px,calc(100vw-24px))] overflow-hidden text-center transition-[top] duration-500 ${
+          className={`panel drift pop pointer-events-none absolute left-1/2 z-10 w-[min(680px,calc(100vw-24px))] overflow-hidden text-center transition-[top] duration-500 ${
             phase === 'ask' ? 'top-[34%]' : 'top-[68px] sm:top-4'
           }`}
           style={{ marginLeft: 'calc(min(680px, 100vw - 24px) / -2)' }}
