@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest'
+import type { Shown, WorldId } from '@/lib/api'
+import { parts, SHEEP } from '@/art/sprites'
+import { aimOf, chipSize, drift } from '@/lib/drift'
+import { FLOCK, gather, headcount } from '@/lib/herd'
+
+const WORLDS: WorldId[] = ['lanes', 'site', 'avenue', 'drop', 'house']
+const FIELDS = [
+  { w: 1200, h: 420 },
+  { w: 366, h: 380 },
+]
+
+describe('drift', () => {
+  it.each(WORLDS)('keeps the targets of %s apart and on the screen', (world) => {
+    for (const field of FIELDS)
+      for (const count of [5, 6, 7, 8]) {
+        const chip = chipSize(count, field)
+        for (let t = 0; t < 30; t += 0.21) {
+          const at = Array.from({ length: count }, (_, i) =>
+            drift(world, { i, count, field, chip, t, level: 6 }),
+          )
+          at.forEach((a, i) => {
+            expect(a.x).toBeGreaterThanOrEqual(-chip.w / 2 - 1)
+            expect(a.x).toBeLessThanOrEqual(field.w + chip.w / 2 + 1)
+            for (const b of at.slice(i + 1))
+              expect(Math.abs(a.x - b.x) >= chip.w - 1 || Math.abs(a.y - b.y) >= chip.h - 1).toBe(
+                true,
+              )
+          })
+        }
+      }
+  })
+
+  it('scores the centre 1 and the edge 0', () => {
+    const chip = { w: 200, h: 60 }
+    expect(aimOf(0, 0, chip)).toBe(1)
+    expect(aimOf(100, 0, chip)).toBe(0)
+    expect(aimOf(50, 0, chip)).toBeCloseTo(0.5)
+  })
+})
+
+describe('herd', () => {
+  it('always sends out the whole flock', () => {
+    for (const shares of [
+      [0.25, 0.25, 0.25, 0.25],
+      [0.61, 0.2, 0.15, 0.04],
+      [0.97, 0.01, 0.01, 0.01],
+    ])
+      expect(headcount(shares).reduce((a, b) => a + b)).toBe(FLOCK)
+  })
+
+  it('puts the most picked answer left and the rarest right', () => {
+    const shown = (answer: string, share: number, bait = false): Shown => ({
+      answer,
+      share,
+      bait,
+      points: 0,
+      picked: 0,
+      shown: 0,
+    })
+    const answers = [
+      shown('rare', 0.05),
+      shown('wolf', 0, true),
+      shown('top', 0.7),
+      shown('mid', 0.25),
+    ]
+    const field = { w: 900, h: 400 }
+    const { chips, sheep } = gather(answers, field, 400, { w: 200, h: 60 }, { w: 36, h: 24 })
+    expect(chips[2].x).toBeLessThan(chips[3].x)
+    expect(chips[3].x).toBeLessThan(chips[0].x)
+    expect(chips[2].y).toBeLessThan(chips[0].y)
+    expect(sheep).toHaveLength(FLOCK)
+  })
+})
+
+it('draws every cell of a sprite once', () => {
+  const cells = SHEEP.join('').replaceAll('.', '').length
+  const drawn = parts(SHEEP).flatMap(({ d }) =>
+    [...d.matchAll(/h(\d+)v1/g)].map((m) => Number(m[1])),
+  )
+  expect(drawn.reduce((a, b) => a + b)).toBe(cells)
+})

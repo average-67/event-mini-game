@@ -1,0 +1,174 @@
+import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
+import { useState } from 'react'
+import { RANK_WOOL } from '@/art/sprites'
+import { Flock, Sheep } from '@/components/flock'
+import { Scene } from '@/components/scene'
+import { useStage } from '@/components/use-size'
+import { api, type Mover, type WorldId, type Worlds } from '@/lib/api'
+import { number } from '@/lib/words'
+
+const MODES = [
+  { id: 'climb', name: 'Climb' },
+  { id: 'daily', name: 'Daily' },
+  { id: 'survival', name: 'Survival' },
+]
+const FRESH_MS = 3000 // a second screen shows a new score about as fast as the player sees it
+
+const Movers = ({
+  title,
+  note,
+  rows,
+  up,
+}: {
+  title: string
+  note: string
+  rows: Mover[]
+  up: boolean
+}) => (
+  <div>
+    <h3 className="text-base font-bold">{title}</h3>
+    <p className="mb-2 text-sm text-muted">{note}</p>
+    <ul className="grid grid-cols-1 gap-1.5">
+      {rows.slice(0, 4).map((r) => (
+        <li
+          key={`${r.world}-${r.topic}-${r.answer}`}
+          className="rise flex items-center gap-3 rounded-lg bg-raised px-3 py-2"
+        >
+          <span className={`num text-lg ${up ? 'text-negative' : 'text-positive'}`} aria-hidden>
+            {up ? '▼' : '▲'}
+          </span>
+          <span className="min-w-0 flex-1">
+            <b className="num block truncate">{r.answer}</b>
+            <span className="block truncate text-sm text-faint">{r.topic}</span>
+          </span>
+          <span className="num text-sm text-muted">
+            {r.picks_n}/{r.shown_n} picked
+          </span>
+        </li>
+      ))}
+      {!rows.length && <li className="text-sm text-faint">Nothing has moved yet.</li>}
+    </ul>
+  </div>
+)
+
+export const BoardView = ({ about }: { about: Worlds }) => {
+  const { ref, w, h, ground, cell } = useStage<HTMLDivElement>()
+  const [mode, setMode] = useState('climb')
+  const [world, setWorld] = useState<WorldId | ''>('')
+  const [days, setDays] = useState('today')
+  const { data, isError } = useQuery({
+    queryKey: ['board', mode, world, days],
+    queryFn: () => api.board(mode, world, days),
+    refetchInterval: FRESH_MS,
+    placeholderData: (old) => old,
+  })
+  const scene = world || (data?.latest[0]?.world ?? 'lanes')
+  const name = (id: WorldId) => about.worlds.find((x) => x.id === id)?.name ?? ''
+  return (
+    <main ref={ref} data-world={scene} className="fixed inset-0 overflow-y-auto">
+      <div className="fixed inset-0">
+        <Scene key={scene} world={scene} className="size-full object-cover object-bottom" />
+        {w > 0 && (
+          <Flock width={w} ground={ground + 10} deep={Math.max(16, h - ground - 40)} cell={cell} />
+        )}
+      </div>
+      <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-4 p-4 sm:p-6">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="title text-4xl font-extrabold sm:text-6xl">Leaderboard</h1>
+          <Link to="/" className="btn btn-main">
+            Play
+          </Link>
+        </header>
+        <div className="flex flex-wrap gap-2">
+          {MODES.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              className="btn"
+              aria-pressed={mode === m.id}
+              onClick={() => setMode(m.id)}
+            >
+              {m.name}
+            </button>
+          ))}
+          <button
+            type="button"
+            className="btn"
+            aria-pressed={days === 'all'}
+            onClick={() => setDays(days === 'all' ? 'today' : 'all')}
+          >
+            All days
+          </button>
+          <select
+            aria-label="World"
+            className="btn"
+            value={world}
+            onChange={(e) => setWorld(e.target.value as WorldId | '')}
+          >
+            <option value="">All worlds</option>
+            {about.worlds.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
+          <section className="panel p-4 sm:p-6" aria-label="Best runs">
+            {isError && (
+              <p className="text-negative">The game server does not answer. Trying again.</p>
+            )}
+            {data && !data.rows.length && (
+              <p className="text-lg text-muted">No runs here yet. Be the first.</p>
+            )}
+            <ol className="grid grid-cols-1 gap-2">
+              {data?.rows.map((row, i) => (
+                <li
+                  key={row.id}
+                  className={`rise flex items-center gap-4 rounded-lg px-3 py-2 ${i === 0 ? 'bg-brand text-black' : 'bg-raised'} ${row.id === data.latest[0]?.id ? 'outline-2 outline-brand-2' : ''}`}
+                >
+                  <span className="num w-8 text-right text-xl font-extrabold">{i + 1}</span>
+                  <Sheep
+                    rank={row.rank}
+                    fills={RANK_WOOL[row.rank]}
+                    label={about.ranks[row.rank].name}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <b className="num block truncate text-lg">{row.name}</b>
+                    <span className={`block truncate text-sm ${i ? 'text-faint' : ''}`}>
+                      {about.ranks[row.rank].name}, {name(row.world)}
+                    </span>
+                  </span>
+                  <span className="num text-2xl font-extrabold">{number(row.score)}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section className="panel grid grid-cols-1 gap-5 p-4 sm:p-6" aria-label="Patch notes">
+            <div>
+              <h2 className="text-xl font-extrabold">Patch notes</h2>
+              <p className="text-sm text-muted">
+                Written by the players: {number(data?.totals.picks ?? 0)} picks so far.
+              </p>
+            </div>
+            <Movers
+              title="Nerfed"
+              note="Everybody picks these now, so they pay less"
+              rows={data?.nerfed ?? []}
+              up
+            />
+            <Movers
+              title="Buffed"
+              note="Nobody wants these, so they pay more"
+              rows={data?.buffed ?? []}
+              up={false}
+            />
+          </section>
+        </div>
+      </div>
+    </main>
+  )
+}

@@ -4,17 +4,11 @@ import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
-import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [
-    tanstackRouter({ target: 'react', autoCodeSplitting: true }),
-    react(),
-    tailwindcss(),
-    // shortcut: no app icons/manifest details yet, add before shipping installable PWA
-    VitePWA({ registerType: 'autoUpdate', manifest: { name: 'Event Mini-Games', short_name: 'Mini-Games' } }),
-  ],
+  plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss()],
   resolve: { alias: { '@': path.resolve(import.meta.dirname, './src') } },
-  test: { environment: 'jsdom', globals: true },
+  server: { proxy: { '/api': 'http://localhost:8300' } }, // the local API (uv run offmeta serve)
+  test: { environment: 'jsdom', globals: true, exclude: ['e2e/**', 'node_modules/**'] },
 })
