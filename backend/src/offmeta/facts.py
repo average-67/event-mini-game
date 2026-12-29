@@ -31,7 +31,9 @@ class Fact:
 
 class Table:
     """One topic of a pack. `rows` has a line for each answer, the best known first:
-    `Name | tag tag tag`. `facts` has the groups: `region.north = ["from the north", 2]`."""
+    `Name | tag tag tag`. `?tag` says that nobody is sure: the answer is then left out of questions
+    about it, as a right one and as a wolf. `facts` has the groups with the words and the level:
+    `region.north = ["from the north", 2]`."""
 
     def __init__(self, raw: dict[str, Any]) -> None:
         self.ask: str = raw["ask"]
@@ -40,19 +42,24 @@ class Table:
             for group, facts in raw.get("facts", {}).items()
             for key, (words, level) in facts.items()
         ]
+        self.level: int = raw.get("level", 1)  # of the question without a fact
         self.bait: list[str] = raw.get("bait", [])
         self.alias: dict[str, str] = raw.get("alias", {})
         self.rows: dict[str, set[str]] = {}
+        self.unsure: dict[str, set[str]] = {}
         known = {fact.id for fact in self.facts}
         if len(known) < len(self.facts):
             msg = f"{self.ask}: a tag stands in two groups"
             raise ValueError(msg)
         for line in raw["rows"].strip().splitlines():
             name, _, tags = (part.strip() for part in line.partition("|"))
-            if name in self.rows or set(tags.split()) - known:
+            words = set(tags.split())
+            unsure = {word[1:] for word in words if word.startswith("?")}
+            sure = {word for word in words if not word.startswith("?")}
+            if name in self.rows or (sure | unsure) - known:
                 msg = f"{self.ask}: {name} is there twice or has an unknown tag"
                 raise ValueError(msg)
-            self.rows[name] = set(tags.split())
+            self.rows[name], self.unsure[name] = sure, unsure
         if clash := set(self.bait) & set(self.rows) or set(self.alias.values()) - set(self.rows):
             msg = f"{self.ask}: {clash} cannot be a wolf or an alias"
             raise ValueError(msg)
@@ -65,12 +72,16 @@ class Table:
         """Every question the table can ask, with how hard it is."""
         fame, found = self.fame(), []
         if len(self.bait) >= MIN:
-            found.append((0.0, self._asked("", [], list(self.rows), self.bait)))
+            found.append((self.level - 1.0, self._asked("", [], list(self.rows), self.bait)))
         single = [(fact,) for fact in self.facts]
         for facts in (*single, *combinations(self.facts, 2)):
             if len({fact.group for fact in facts}) < len(facts):
                 continue
-            hits = {name: sum(f.id in tags for f in facts) for name, tags in self.rows.items()}
+            hits = {
+                name: sum(f.id in tags for f in facts)
+                for name, tags in self.rows.items()
+                if not any(f.id in self.unsure[name] for f in facts)
+            }
             valid = [name for name, n in hits.items() if n == len(facts)]
             # half right is the better wolf
             near = [name for name, n in hits.items() if 0 < n < len(facts)]

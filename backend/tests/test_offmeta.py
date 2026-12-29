@@ -416,7 +416,7 @@ def test_every_listed_answer_is_accepted_as_itself() -> None:
                 assert found == answer, (world.id, question.text, answer)
 
 
-TABLE = {
+TABLE: dict = {
     "ask": "a planet",
     "bait": ["Moon", "Sun", "Pluto", "Ceres"],
     "alias": {"red one": "Mars"},
@@ -463,6 +463,16 @@ def test_tables_of_facts_become_questions() -> None:
 def test_a_table_with_a_slip_is_refused(change: dict) -> None:
     with pytest.raises(ValueError, match="a planet"):
         facts.Table(TABLE | change)
+
+
+def test_an_unsure_fact_makes_an_answer_neither_right_nor_wrong() -> None:
+    rows = TABLE["rows"].replace("Venus | rock", "Venus | ?rock")
+    asked = {
+        q.text: q for _, q in facts.Table(TABLE | {"rows": rows + "\nVulcan | rock"}).questions()
+    }
+    question = asked["A planet made of rock"]
+    assert "Venus" not in question.valid + question.bait
+    assert "Venus" in asked["A planet"].valid
 
 
 def test_a_folder_of_packs_replaces_ours(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
