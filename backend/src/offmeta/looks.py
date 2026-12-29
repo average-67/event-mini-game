@@ -1,15 +1,19 @@
+import base64
 import colorsys
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
     from pathlib import Path
     from random import Random
+    from typing import Any
 
 STEP = {1: 60, 2: 45, 3: 35, 4: 28, 5: 22}
 CLOSE = 3  # from this level on the next shade is close enough to pay
 SHORT_HEX, LONG_HEX = 3, 6
 SKIN_TIGHT = {1: 1, 2: 1, 3: 2, 4: 3, 5: 3}
+GLANCE_QUESTIONS, GLANCE_CHOICES = 3, 4
 PALETTE = {
     "o": "#1b1b24",
     "s": "#8d949e",
@@ -25,6 +29,7 @@ class Look:
     others: tuple[str, ...] = ()
     file: str = ""
     rows: tuple[str, ...] = ()
+    ask: str = ""
 
     @property
     def kind(self) -> Literal["colour", "skin"]:
@@ -32,7 +37,43 @@ class Look:
 
     @property
     def text(self) -> str:
+        if self.ask:
+            return self.ask
         return f"What colour is {self.name}?" if self.kind == "colour" else "Which skin is this?"
+
+
+def glance(looks: Sequence[Look], folder: Path, rng: Random) -> list[dict[str, Any]]:
+    if len(looks) < GLANCE_CHOICES:
+        return []
+    preferred = [
+        look
+        for look in looks
+        if len({name for name in look.others if name != look.name}) >= GLANCE_QUESTIONS
+    ]
+    use_others = len(preferred) >= GLANCE_QUESTIONS
+    choices = preferred if use_others else [look for look in looks if look.colour]
+    if len(choices) < GLANCE_QUESTIONS:
+        return []
+
+    questions = []
+    for look in rng.sample(choices, GLANCE_QUESTIONS):
+        wrong = (
+            list(dict.fromkeys(name for name in look.others if name != look.name))
+            if use_others
+            else list(dict.fromkeys(other.name for other in looks if other.name != look.name))
+        )
+        answers = [look.name, *rng.sample(wrong, GLANCE_QUESTIONS)]
+        rng.shuffle(answers)
+        data, media = picture(look, folder, 1, open=bool(look.rows))
+        questions.append(
+            {
+                "text": look.text if use_others else "What is this?",
+                "picture": f"data:{media};base64,{base64.b64encode(data).decode('ascii')}",
+                "names": answers,
+                "right": answers.index(look.name),
+            }
+        )
+    return questions
 
 
 def _rgb(colour: str) -> tuple[float, float, float]:

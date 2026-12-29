@@ -313,6 +313,7 @@ def worlds() -> dict[str, World]:
                 tuple(look.get("others", ())),
                 look.get("file", ""),
                 tuple(look.get("rows", "").strip().splitlines()),
+                look.get("ask", ""),
             )
             for look in raw.get("look", [])
         )

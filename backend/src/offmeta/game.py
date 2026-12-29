@@ -14,8 +14,8 @@ if TYPE_CHECKING:
 
     from offmeta.looks import Look
 
-type Kind = Literal["shoot", "type", "hunt", "hide", "take", "secret", "colour", "skin"]
-type Mode = Literal["mix", "climb", "type", "secret", "eye"]
+type Kind = Literal["shoot", "type", "hunt", "hide", "take", "secret", "colour", "skin", "drill"]
+type Mode = Literal["mix", "climb", "type", "secret", "eye", "skills"]
 
 
 @dataclass(frozen=True)
@@ -69,12 +69,14 @@ EYE = (
     Step("skin", 4, 1, 3, 12),
     Step("colour", 5, 1, 4, 10),
 )
+SKILLS = (Step("drill", 1, 1, 0, 12),) * 10
 STEPS: dict[Mode, tuple[Step, ...]] = {
     "mix": MIX,
     "type": TYPE,
     "climb": CLIMB,
     "secret": SECRET,
     "eye": EYE,
+    "skills": SKILLS,
 }
 KNOWN = 8  # answers a warm-up can always show, however short the list
 ROOM = 4  # a typed question has this many answers for each one it asks
@@ -97,7 +99,7 @@ def step(mode: Mode, number: int) -> Step | None:
 
 def is_double(mode: Mode, number: int) -> bool:
     """The last call of a run counts twice."""
-    return step(mode, number + 1) is None
+    return mode != "skills" and step(mode, number + 1) is None
 
 
 def _fits(q: Question, at: Step, recent: list[str]) -> bool:
@@ -186,7 +188,7 @@ def flick(aim: float, ms: float, seconds: int) -> int:
 
 def perfect(mode: Mode) -> int:
     """The most a run can score: the last call counts twice."""
-    return BEST_CALL * (len(STEPS[mode]) + 1)
+    return TOP * len(SKILLS) if mode == "skills" else BEST_CALL * (len(STEPS[mode]) + 1)
 
 
 def rating(share: float) -> float:

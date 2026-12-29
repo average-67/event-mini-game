@@ -1,3 +1,4 @@
+import base64
 import sqlite3
 from collections.abc import Callable, Sequence
 from dataclasses import replace
@@ -53,6 +54,15 @@ def post(client: TestClient, run: str, action: str, **body: object) -> Response:
 def start(client: TestClient, mode: str = "climb", player: str = PLAYER) -> dict:
     body = {"mode": mode, "world": "lanes", "player": player, "name": "Woolly Ram"}
     response = client.post("/api/runs", json=body)
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+def start_skills(client: TestClient, world: str = "lanes") -> dict:
+    response = client.post(
+        "/api/runs",
+        json={"mode": "skills", "world": world, "player": PLAYER, "name": "Woolly Ram"},
+    )
     assert response.status_code == 201, response.text
     return response.json()
 
@@ -122,6 +132,123 @@ def test_eye_mode_uses_seven_unique_looks_in_both_worlds(client: TestClient) -> 
             correct = state["valid"][0]
             post(client, run, "pick", picks=[call["answers"].index(correct)], ms=0, aim=1)
         assert len(seen) == len(game.EYE)
+
+
+def test_skills_run_finishes_and_places_on_its_board(tmp_path: Path) -> None:
+    db_path = tmp_path / "skills.sqlite"
+    client = TestClient(create_app(db_path))
+    started = start_skills(client)
+    assert started["calls"] == 10
+    assert "glance" not in start(client)
+    assert game.perfect("skills") == 10 * game.TOP
+    assert not any(game.is_double("skills", number) for number in range(10))
+    run = started["run"]
+    assert client.post(f"/api/runs/{run}/next").json() == {"detail": "no_call"}
+
+    scores = [index / 10 for index in range(10)]
+    too_fast = client.post(f"/api/runs/{run}/skills", json={"scores": scores})
+    assert too_fast.json() == {"detail": "too_fast"}
+    with sqlite3.connect(db_path) as db:
+        db.execute("UPDATE run SET started = ? WHERE id = ?", (app_module.time.time() - 15, run))
+    response = client.post(f"/api/runs/{run}/skills", json={"scores": scores})
+    assert response.status_code == 200, response.text
+    result = response.json()
+    points = [round(game.TOP * score) for score in scores]
+    score = sum(points)
+    assert result["score"] == score
+    assert result["share"] == score / game.perfect("skills")
+    assert result["place"] == result["runs"] == 1
+    assert result["rank"] == bank.worlds()["lanes"].ladder.standing(
+        game.rating(score / game.perfect("skills"))
+    )
+    assert result["log"] == [
+        {
+            "kind": "drill",
+            "answer": None,
+            "text": str(number),
+            "bait": False,
+            "share": None,
+            "rarest": None,
+            "worth": worth,
+            "ms": None,
+            "aim": None,
+            "points": worth,
+        }
+        for number, worth in enumerate(points)
+    ]
+    assert client.post(f"/api/runs/{run}/next").json() == {"detail": "no_call"}
+    assert client.post(f"/api/runs/{run}/skills", json={"scores": scores}).json() == {
+        "detail": "run_over"
+    }
+    board = client.get("/api/board?mode=skills").json()
+    assert board["rows"][0]["score"] == score
+    assert board["totals"]["runs"] == 1
+
+
+def test_skills_rejects_bad_scores_and_other_modes(client: TestClient) -> None:
+    run = start_skills(client)["run"]
+    assert client.post(f"/api/runs/{run}/skills", json={"scores": [0] * 9}).status_code == 422
+    assert (
+        client.post(f"/api/runs/{run}/skills", json={"scores": [0] * 9 + [1.5]}).status_code == 422
+    )
+    other = start(client)["run"]
+    assert client.post(f"/api/runs/{other}/skills", json={"scores": [0] * 10}).json() == {
+        "detail": "no_call"
+    }
+
+
+def test_skills_glance_has_three_distinct_questions_in_both_worlds(client: TestClient) -> None:
+    for world in bank.worlds().values():
+        glance = start_skills(client, world.id)["glance"]
+        assert len(glance) == 3
+        seen = set()
+        for question in glance:
+            assert question["text"] == "What is this?"
+            assert question["picture"].startswith("data:image/svg+xml;base64,")
+            assert len(question["names"]) == len(set(question["names"])) == 4
+            correct = question["names"][question["right"]]
+            look = next(look for look in world.looks if look.name == correct)
+            assert correct not in seen
+            seen.add(correct)
+            picture = base64.b64decode(question["picture"].split(",", 1)[1])
+            assert look.colour.encode() in picture
+
+
+def test_glance_uses_other_names_and_closed_file_pictures(tmp_path: Path) -> None:
+    names = ("one", "two", "three", "four")
+    entries = [
+        looks.Look(name, others=tuple(other for other in names if other != name), file=name)
+        for name in names
+    ]
+    folder = tmp_path / "looks"
+    folder.mkdir()
+    for look in entries:
+        (folder / f"{look.file}-1.webp").write_bytes(look.name.encode())
+
+    questions = looks.glance(entries, tmp_path, Random(1))
+    assert len(questions) == 3
+    for question in questions:
+        correct = question["names"][question["right"]]
+        target = next(look for look in entries if look.name == correct)
+        assert question["text"] == target.text
+        assert len(set(question["names"])) == 4
+        assert question["picture"].startswith("data:image/webp;base64,")
+        assert base64.b64decode(question["picture"].split(",", 1)[1]) == correct.encode()
+
+
+def test_skills_start_without_four_looks_has_no_glance(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    worlds = bank.worlds()
+    monkeypatch.setattr(
+        bank, "worlds", lambda: worlds | {"lanes": replace(worlds["lanes"], looks=())}
+    )
+    response = client.post(
+        "/api/runs",
+        json={"mode": "skills", "world": "lanes", "player": PLAYER, "name": "Woolly Ram"},
+    )
+    assert response.status_code == 201
+    assert response.json()["glance"] == []
 
 
 def test_eye_needs_seven_looks_to_start(
@@ -666,9 +793,10 @@ def test_an_unsure_fact_makes_an_answer_neither_right_nor_wrong() -> None:
 def test_a_folder_of_packs_replaces_ours(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     table = "ask = 'a planet'\nrows = '''\nEarth\nMars\nVenus\nSaturn\n'''\n"
     table += "bait = ['Moon', 'Sun', 'Pluto', 'Ceres']\nalias = { 'red one' = 'Mars' }\n"
+    look = '\n[[look]]\nname = "a sign"\ncolour = "#123456"\nask = "Name this sign"\nrows = "m"\n'
     for world in bank.ORDER:
         head = f"name = 'Space {world}'\nblurb = ''\nteams = ['Team Blue']\ntake = []\n[[table]]\n"
-        (tmp_path / f"{world}.toml").write_text(head + table)
+        (tmp_path / f"{world}.toml").write_text(head + table + look)
     monkeypatch.setenv("OFFMETA_PACKS", str(tmp_path))
     caches = (bank.worlds, bank.shelves, bank.index)
     for cache in caches:
@@ -676,6 +804,7 @@ def test_a_folder_of_packs_replaces_ours(tmp_path: Path, monkeypatch: pytest.Mon
     try:
         assert bank.worlds()["site"].name == "Space site"
         assert [q.text for q in bank.worlds()["site"].questions][:1] == ["A planet"]
+        assert bank.worlds()["site"].looks[0].text == "Name this sign"
         assert bank.match("site", "a planet", "Red One") == "Mars"
         icons = tmp_path / "art" / "site" / "icons"
         icons.mkdir(parents=True)

@@ -21,6 +21,7 @@ from offmeta import bank, game, looks, names
 from offmeta.store import Store
 
 GRACE = 4  # seconds a pick may arrive after the clock, for a slow network
+SKILLS_AT_LEAST = 15
 LOOKS = 6  # an answer needs this many showings before it can be a mover
 MOVERS = 5
 COMMON, RARE = 2, 3  # answers a typed call shows besides the player's own
@@ -53,6 +54,12 @@ class Pick(Scout):
     ]
     ms: Annotated[float, Field(ge=0, le=60_000)] = 60_000
     aim: Annotated[float, Field(ge=0, le=1)] = 0
+
+
+class Drills(BaseModel):
+    scores: Annotated[
+        list[Annotated[float, Field(ge=0, le=1)]], Field(min_length=10, max_length=10)
+    ]
 
 
 class Typed(Scout):
@@ -97,7 +104,12 @@ class Play:
         }
         row = body.model_dump() | {"id": run, "name": name, "day": _today()}
         self.store.add_run(row | {"started": time.time(), "state": state})
-        return {"run": run, "calls": len(game.STEPS[body.mode]), "name": name}
+        answer: dict[str, Any] = {"run": run, "calls": len(game.STEPS[body.mode]), "name": name}
+        if body.mode == "skills":
+            answer["glance"] = looks.glance(
+                world.looks, bank.packs() / "art" / body.world, Random()
+            )
+        return answer
 
     def _open(self, run: str) -> dict[str, Any]:
         row = self.store.run(run)
@@ -116,7 +128,13 @@ class Play:
 
     def next(self, run: str) -> dict[str, Any]:
         with self.store.transaction():
-            row = self._open(run)
+            row = self.store.run(run)
+            if row is None:
+                raise _fail("no_run", status.HTTP_404_NOT_FOUND)
+            if row["mode"] == "skills":
+                raise _fail("no_call")
+            if row["score"] is not None:
+                raise _fail("run_over")
             state, number = row["state"], len(row["state"]["asked"])
             if state["call"] is None:
                 at = game.step(row["mode"], number)
@@ -255,6 +273,33 @@ class Play:
             call["found"].append(word)
             self.store.save_run(run, state)
             return self._found(row["world"], call, word)
+
+    def skills(self, run: str, body: Drills) -> dict[str, Any]:
+        with self.store.transaction():
+            row = self._open(run)
+            if row["mode"] != "skills":
+                raise _fail("no_call")
+            if time.time() - row["started"] < SKILLS_AT_LEAST:
+                raise _fail("too_fast", status.HTTP_422_UNPROCESSABLE_CONTENT)
+            state = row["state"]
+            for number, score in enumerate(body.scores):
+                points = round(game.TOP * score)
+                state["log"].append(
+                    {
+                        "kind": "drill",
+                        "answer": None,
+                        "text": str(number),
+                        "bait": False,
+                        "share": None,
+                        "rarest": None,
+                        "worth": points,
+                        "ms": None,
+                        "aim": None,
+                        "points": points,
+                    }
+                )
+                state["score"] += points
+            return self._finish(row, state)
 
     def _closed(self, call: dict[str, Any]) -> bool:
         """Nothing more to type: enough answers, or the secret is out."""
@@ -615,6 +660,10 @@ def create_app(db: Path | str, web: Path | None = None) -> FastAPI:
     @app.post("/api/runs/{run}/pick")
     def pick(run: str, body: Pick) -> dict[str, Any]:
         return play.pick(run, body)
+
+    @app.post("/api/runs/{run}/skills")
+    def skills(run: str, body: Drills) -> dict[str, Any]:
+        return play.skills(run, body)
 
     @app.get("/api/board")
     def board(
