@@ -10,12 +10,13 @@ Check a task only after it is done and tested. The phases are those of `docs/pla
 - [x] 1.4 Five worlds with their own picture, music and movement (frontend)
 - [x] 1.5 Original assets only, sources listed in the README
 - [x] 1.6 Browser tests of whole runs on desktop and phone, with accessibility checks (frontend)
+- [x] 1.7 Five kinds of call (type, shoot, hunt, hide, take) and a mix of them that gets harder
 
 ## Phase 2: booth
 
 - [x] 2.1 Leaderboard on a second screen, refreshed every three seconds
 - [x] 2.2 Rating and seven ranks
-- [x] 2.3 Daily, survival and duel
+- [x] 2.3 Daily, chase, wolf hunt, hide and two players
 - [x] 2.4 Booth mode: a fresh player for every visitor, back to the start by itself
 - [ ] 2.5 Play with the network cable out, on the booth computer (the browser tests already fail if a page asks any other server)
 - [x] 2.6 Twenty runs in a row in one tab without a reload: no errors, memory and page size stay flat

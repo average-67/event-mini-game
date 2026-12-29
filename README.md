@@ -1,31 +1,41 @@
 # Offmeta
 
-A one-minute shooting game for esports booths: a question comes up, the answers start to move, and you shoot **the one nobody else would pick**.
+A two-minute party game about video games, for esports booths: a question comes up, and you give **the answer nobody else would give**.
 
-Everybody knows a string instrument. Most people shoot the violin. The theorbo pays ten times more, if you know that it is one.
+Name something you buy in an in-game shop. Most people say a sword. The rare answers pay up to ten times more, if they are right.
 
 ![A call in Night Avenue](docs/img/2026-12-29-game-play.png)
 
 ## How it plays
 
-1. **Read** the question. It stands alone for a moment.
-1. **Shoot** one of the moving answers. Mouse or finger, one click, nothing else to learn.
-1. **Watch the flock.** 24 sheep run to the answers the crowd picks. The fewer sheep on yours, the more points.
+You are the black sheep. After every call 24 white sheep run to the answers the crowd picks: the fewer sheep on yours, the more points. Answers that do not fit the question are **wolves** and pay nothing.
 
-Some answers are **wolves**: they do not fit the question and pay nothing. Once a run a sheepdog can point one out.
+There are five kinds of call, and a mix has them all:
+
+- **Type** an answer of your own, then two, then three. A wrong word costs only time.
+- **Shoot** the rarest of the moving answers.
+- **Hunt** the wolves: shoot every answer that does not fit.
+- **Hide:** a wolf is near, so do the opposite and pick what the whole flock would.
+- **Take** one of two sides. The smaller side pays.
+
+Once a run a sheepdog can point out a wolf.
 
 **The meta moves.** Every pick in every game makes that answer a little more common, so it pays the next player less. The board shows it as patch notes: what the players nerfed and what they buffed.
 
 | Mode | What it is |
 | -- | -- |
-| Climb | Seven calls from easy to hard, the last one counts double. Moves your rating. |
-| Daily | The same seven calls for everybody, once a day. |
-| Survival | Three lives, up to twenty calls, a faster clock. A wolf, the flock's favourite or the clock takes a life. |
-| Duel | Two players on one keyboard. The same pick pays nobody. |
+| Mix | Seven calls of all kinds, each harder than the last. The final one counts double. Ranked. |
+| Type it | Six questions, twelve answers to type. Ranked. |
+| Shoot | Seven calls on moving targets, from easy to hard. Ranked. |
+| Daily | The same mix for everybody, once a day. Ranked. |
+| Chase | A wolf runs behind you. Each call has to pay more points than the last one had to, or it gets closer. Three misses and it has you. |
+| Wolf hunt | Six calls, from two wolves to five. |
+| Hide | Six calls of guessing what everybody else would say. |
+| Two players | Sheep against wolf on one keyboard. The sheep picks a rare answer, the wolf guesses which one, and they swap after every call. |
 
-Five worlds, each with its own picture, music, way the targets move and about 1,000 questions (more than 5,100 in all): Three Lanes, Site Zero, Night Avenue, Hot Drop and Breach House.
+Five worlds, each with its own picture, music, way the targets move and about 1,000 questions (more than 5,000 in all): Three Lanes, Site Zero, Night Avenue, Hot Drop and Breach House. The questions are about video games: the genre of each world, drafts and bans, rounds and maps, casters and coaches, and what players say when they lose.
 
-**The gamer skill** is reading the meta: guessing what everybody else will do and going the other way, under a clock, with a flick shot at the end. The result shows each part by itself: reading the crowd, aim, time to shoot and wolves avoided. A rating moves you through seven ranks, from Flock to Offmeta.
+**The gamer skill** is reading the meta: guessing what everybody else will do and going the other way, under a clock. Hide trains the other half: knowing what the crowd will do. The result shows the share of the points on offer, the calls that paid, time per call and aim. A rating moves you through seven ranks, from Flock to Offmeta.
 
 ## Run it
 
@@ -60,7 +70,7 @@ npm run build && npm run e2e     # whole games in Chrome, desktop and phone
 
 ## Assets
 
-Everything you see and hear is made in code in this repository: the pixel sprites (`frontend/src/art/sprites.ts`), the five pictures (`frontend/src/art/scenes.ts`), and the sounds and music (`frontend/src/lib/sound.ts`). The questions are our own lists of general knowledge and gaming words. The fonts are [Inter](https://github.com/rsms/inter) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), both under the SIL Open Font License 1.1; the icons are [Lucide](https://lucide.dev) (ISC).
+Everything you see and hear is made in code in this repository: the pixel sprites (`frontend/src/art/sprites.ts`), the five pictures (`frontend/src/art/scenes.ts`), and the sounds and music (`frontend/src/lib/sound.ts`). The questions are our own lists of gaming words. The fonts are [Inter](https://github.com/rsms/inter) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), both under the SIL Open Font License 1.1; the icons are [Lucide](https://lucide.dev) (ISC).
 
 No assets, names or characters of any other game are used. The project is not made or endorsed by Cloud9, JetBrains or any game studio.
 

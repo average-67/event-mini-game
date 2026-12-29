@@ -2,32 +2,50 @@
 
 ## Rules
 
-|  | Climb and daily | Survival | Duel |
+| Kind of call | What the player does | What it pays |
+| -- | -- | -- |
+| Type | Types 1 to 3 answers of their own | The rarity of each, averaged |
+| Shoot | Hits one rare answer among 5 to 8 moving targets | Its rarity, a wolf pays 0 |
+| Hunt | Hits the 2 to 5 answers that do not fit | An equal part of 1,000 for each wolf |
+| Hide | Hits the three favourites of the flock among 6 | 300 each, and 100 more if the first is the top one |
+| Take | Takes one of two sides | The smaller side pays more |
+
+| Mode | Calls | Clock per call | Gets harder by |
 | -- | -- | -- | -- |
-| Calls | 7 | up to 20 | 5 |
-| Targets | 5 to 8 | 5 to 8 | 5 to 8 |
-| Wolves among them | 1 to 4 | 1 to 4 | 1 to 4 |
-| Clock | 12 to 14 s | 13 s, down to 7 s | 12 to 14 s |
-| Last call | double |  | double |
+| Mix, daily | 7, the last one double | 8 to 22 s | Level 1 to 5, one answer to several, with one light call before the end |
+| Type it | 6, the last one double | 16 to 28 s | Level 1 to 5, one answer to three |
+| Shoot | 7, the last one double | 12 to 14 s | Level 1 to 6, one wolf to four |
+| Wolf hunt | 6, the last one double | 10 to 14 s | Level 1 to 6, two wolves to five |
+| Hide | 6, the last one double | 12 s down to 10 s | Level 1 to 3 |
+| Chase | up to 20, three lives | 13 s down to 7 s | The points a call needs: 150, then 50 more each time, up to 800 |
+| Two players | 6 | 13 to 14 s | Level 1 to 5, in pairs, so that both are the sheep on the same level |
 
 The rules are pure functions in [game.py](../backend/src/offmeta/game.py): no database and no clock, so tests cover them directly.
 
+## Why it is built this way
+
+- **Typing is the hard part.** Targets show the right answers, so a player only has to recognise them. An empty line asks what they know. A miss costs time and nothing else, so people keep trying.
+- **It rises, then lets go, then rises again.** Each call of a mix is harder than the last, one light question comes sixth, and the hardest comes at the end for double points.
+- **The rule turns around.** After four calls of avoiding the crowd, Hide asks for the crowd. It is the same knowledge used the other way.
+- **Chase meets every player at their level.** It starts easy and rises until it is too much. In a simulation a weak player lasts about 7 calls and a very good one about 19.
+- **Two players play each other.** The wolf wins by reading the person beside them, not by knowing more.
+
 ## What a pick pays
 
-- **Rarity, 100 to 1,000.** Of the right answers on the screen, the one most people pick gives 100 and the rarest 1,000. The others lie between, on a logarithmic scale.
-- **Hand, up to 200.** 100 for a hit in the centre, 100 for speed. Too little to save a common answer, enough to split two good players. Duels leave it out.
+- **Rarity, 100 to 1,000.** Of the right answers in play, the one most people pick gives 100 and the rarest 1,000. The others lie between, on a logarithmic scale.
+- **Hand, up to 200.** 100 for a hit in the centre, 100 for speed; typed answers have speed only. Except when shooting, it shrinks with the points of the answer, so being fast at the wrong thing pays nothing. Duels leave it out.
 
-How often an answer is picked is `(picks + 12 × guess) / (shown + 12)`. The guess is ours, from 4% to 60% by the answer's place in its list. After about a dozen showings real picks weigh more than it does, and each new showing makes the older ones count 2% less.
+How often an answer is picked is `(picks + 12 × guess) / (shown + 12)`. The guess is ours, from 4% to 60% by the answer's place in its list. After about a dozen showings real picks weigh more than it does, and each new showing makes the older ones count 2% less. Hunts and hiding do not count as picks, because there the player is not saying what they would choose. Typed answers are counted apart from shot ones.
 
 ## Rating and ranks
 
-A rating starts at 1,000 and moves towards `600 + 1,400 × share of a perfect run`: half the way in the first run, 30% in the next two, 15% after that. One lucky run does not make a rank, and a climb left in the middle counts as it stands. In a simulation of 3,000 runs per type of player, a player who shoots at random ends as a Stray, a casual one as a Maverick, a good one as a Black sheep and a very good one as Offmeta.
+A rating starts at 1,000 and moves towards `600 + 1,400 × share of a perfect run`: half the way in the first run, 30% in the next two, 15% after that. One lucky run does not make a rank, and a ranked run left in the middle counts as it stands. In a simulation, knowing more always gives a higher rating: from about 1,150 to 1,700 in the mix, 840 to 1,530 when typing and 1,250 to 1,880 when shooting. Chase, hunt, hide and duels are practice and do not move the rating.
 
 Flock 0, Stray 900, Drifter 1,050, Maverick 1,200, Outlaw 1,350, Black sheep 1,500, Offmeta 1,650.
 
 ## Questions
 
-Each world has 14 topics in one file, such as [avenue.toml](../backend/src/offmeta/worlds/avenue.toml): right answers from the obvious to the rare, and wolves that sound right. [bank.py](../backend/src/offmeta/bank.py) adds conditions a program can check, such as "that starts with S", "with a double letter" or "with 7 letters or more". That is how 70 topics become more than 5,100 questions. Tests check that no answer is right and a wolf at once, and the lists went through a separate review for wolves that somebody could defend.
+Each world has 19 topics and 14 either-or questions in one file, such as [avenue.toml](../backend/src/offmeta/worlds/avenue.toml): right answers from the obvious to the rare, and wolves that sound right. [bank.py](../backend/src/offmeta/bank.py) adds conditions a program can check, such as "that starts with S" or "with 7 letters or more". That is how 95 topics become more than 5,000 questions. Typed answers are matched without regard to case, articles and plurals, and one wrong letter is forgiven in longer words. Most topics also have a list of further right answers, so that a good answer is rarely refused. Tests check that no answer is right and a wolf at once, and the lists went through a separate review for wolves that somebody could defend.
 
 Questions go from level 1 (a plain topic) to level 6 (narrow conditions). A run does not repeat a topic within seven calls.
 
@@ -35,15 +53,15 @@ To add a topic, add it to a world's file and run `uv run pytest`.
 
 ## A fair board
 
-The server holds the answers, the clock and the score. The browser gets the question and the targets, never which ones are wolves, and sends back only what was shot. It also reports the aim and the time of a shot, so a cheater could win at most those 200 points a call. There are no accounts, so somebody can look at the daily as one player and play it as another: give prizes for climbs, where every run asks something else. The player's id is a random secret of the browser and never leaves the server in an answer.
+The server holds the answers, the clock and the score. The browser gets the question and the targets, never which ones are wolves, and sends back only what was shot. It also reports the aim and the time of a shot. The time is checked against the server's own clock, less four seconds for reading and the network; the aim cannot be checked, so a cheater could win about 130 points a call. A ranked run that is left counts as it stands once the player starts another, so bad runs cannot be thrown away. The one thing that is free is leaving at the first question. There are no accounts, so somebody can look at the daily as one player and play it as another: give prizes for the mix, where every run asks something else. The player's id is a random secret of the browser and never leaves the server in an answer.
 
 ## Look and sound
 
-- One black sheep, one flock, one kind of wolf: the same three figures explain the rules, show the result and carry the rank (the wool gets darker, and the top rank wears a crown).
+- One black sheep, one flock, one wolf: the same three figures explain the rules, show the result and carry the rank (the wool gets darker, and the top rank wears a crown). Each world gives the wolf a name and a hat of its own, such as the Stalker or the Bounty Hunter. They are our own archetypes, not characters of any game.
 - Near-black cards and one accent per world. The picture behind them is 480 × 270 pixels, drawn in code.
 - Each world moves its targets in its own way: lanes that march, defenders that peek, signs that swing, parachutes, drones. They never overlap.
 - A session stays under three minutes, and every answer can be skipped after 0.7 s.
-- With reduced motion set in the system, targets stand still. Keys 1 to 8, Tab and Enter work without a mouse. The browser tests check every screen for accessibility.
+- With reduced motion set in the system, targets stand still. Number keys, Tab and Enter work without a mouse. The browser tests check every screen for accessibility.
 
 ## Parts
 
