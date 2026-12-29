@@ -11,7 +11,7 @@ import { Halftone } from '@/components/halftone'
 import { api, type Mode, type Mover, type WorldId, type Worlds } from '@/lib/api'
 import { MODE_NAMES, number } from '@/lib/words'
 
-const MODES: Mode[] = ['mix', 'climb', 'type', 'secret', 'eye']
+const MODES: Mode[] = ['skills', 'mix', 'climb', 'type', 'secret', 'eye']
 const FRESH_MS = 3000 // a second screen shows a new score about as fast as the player sees it
 
 const Movers = ({

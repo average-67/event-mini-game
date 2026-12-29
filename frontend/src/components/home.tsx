@@ -17,11 +17,12 @@ import { sfx, wake } from '@/lib/sound'
 import { inTint, MODE_NAMES, number } from '@/lib/words'
 
 const MODES: { id: Mode; note: string }[] = [
+  { id: 'skills', note: 'Drills for this game' },
   { id: 'mix', note: 'A bit of everything' },
   { id: 'climb', note: 'Hit the rarest answer' },
   { id: 'type', note: 'Name what nobody names' },
   { id: 'secret', note: 'Six guesses, one hidden' },
-  { id: 'eye', note: 'Colours and skins' },
+  { id: 'eye', note: 'Name what you see' },
 ]
 type TeamPickerProps = { world: World; team?: string; onPick: (team?: string) => void }
 const ATTRACT_MS = 7000 // a booth without a player shows the next world
@@ -169,7 +170,7 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
   const navigate = useNavigate()
   const queries = useQueryClient()
   const [world, setWorld] = useState<WorldId>(first ?? about.worlds[0].id)
-  const [mode, setMode] = useState<Mode>('mix')
+  const [mode, setMode] = useState<Mode>('skills')
   useState(() => isBooth() && newPlayer()) // at a booth whoever comes to the start is somebody new
   const now = about.worlds.find((x) => x.id === world) ?? about.worlds[0]
 
@@ -230,7 +231,7 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
             <div>
               <h1 className="title text-4xl font-extrabold sm:text-5xl">Offmeta</h1>
               <p className="mt-1 w-fit rounded bg-background px-1.5 font-semibold sm:text-lg">
-                Give the answer nobody else gives
+                Train ten skills, or give the answer nobody else gives
               </p>
             </div>
           </div>
@@ -267,7 +268,7 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
         </nav>
 
         <div
-          className="grid grid-cols-2 gap-2.5 sm:grid-cols-5 sm:gap-3.5"
+          className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6 sm:gap-3.5"
           role="group"
           aria-label="Pick a mode"
         >

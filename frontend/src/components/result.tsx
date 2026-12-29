@@ -10,18 +10,21 @@ import { Icon } from '@/components/icon'
 import { Scene, Snow } from '@/components/scene'
 import { SparkField, type Sparks } from '@/components/sparks'
 import { Sprite } from '@/components/sprite'
+import type { Trained } from '@/components/skills'
 import { useStage } from '@/components/use-size'
 import type { Result, World, WorldId, Worlds } from '@/lib/api'
+import { SKILLS } from '@/lib/skills'
 import { getPlayer, isBooth } from '@/lib/player'
 import { sfx } from '@/lib/sound'
 import { colourName, inTint, number, percent, points, shareText } from '@/lib/words'
 
 const BOOTH_SECONDS = 25
 
-const Fact = ({ name, value, note }: { name: string; value: ReactNode; note: string }) => (
+type FactProps = { name: string; value: ReactNode; note: string; small?: boolean }
+const Fact = ({ name, value, note, small }: FactProps) => (
   <div className="rounded-lg bg-raised p-3">
     <p className="text-sm text-muted">{name}</p>
-    <p className="num text-2xl font-extrabold">{value}</p>
+    <p className={`num font-extrabold ${small ? 'text-lg leading-tight' : 'text-2xl'}`}>{value}</p>
     <p className="text-sm text-faint">{note}</p>
   </div>
 )
@@ -78,14 +81,51 @@ const RankBar = ({ result, world }: { result: Result; world: World }) => {
   )
 }
 
+type ProfileProps = { trained: Trained[]; world: WorldId }
+/** Ten skills as bars, with what is best and what to train next. */
+const Profile = ({ trained, world }: ProfileProps) => {
+  const skills = SKILLS[world]
+  const order = trained.map((x, i) => ({ ...x, i })).toSorted((a, b) => b.score - a.score)
+  const [best, worst] = [order[0], order[order.length - 1]]
+  return (
+    <>
+      <div className="mb-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <Fact name="Your strength" value={skills[best.i].name} note={best.note} small />
+        <Fact name="Train next" value={skills[worst.i].name} note={skills[worst.i].why} small />
+      </div>
+      <ol className="grid gap-1.5" aria-label="Your ten skills">
+        {trained.map((x, i) => (
+          <li
+            key={skills[i].drill}
+            className="enter rounded-lg bg-raised px-3 py-1.5"
+            style={{ animationDelay: `${300 + i * 70}ms` }}
+          >
+            <span className="flex items-baseline justify-between gap-3">
+              <b className="truncate">{skills[i].name}</b>
+              <span className="num shrink-0 text-sm text-muted">{x.note}</span>
+            </span>
+            <span className="mt-1 block h-2 overflow-hidden rounded-xs bg-track" aria-hidden>
+              <span
+                className={`block h-full ${x.score >= 0.6 ? 'bg-win' : x.score >= 0.3 ? 'bg-warning' : 'bg-negative'}`}
+                style={{ width: `${Math.max(2, x.score * 100)}%` }}
+              />
+            </span>
+          </li>
+        ))}
+      </ol>
+    </>
+  )
+}
+
 type ResultProps = {
+  trained?: Trained[] // the drills of a skills run
   result: Result
   world: WorldId
   about: Worlds
   onAgain: () => void
 }
 
-export const ResultView = ({ result, world, about, onAgain }: ResultProps) => {
+export const ResultView = ({ result, world, about, trained, onAgain }: ResultProps) => {
   const { ref, w, h, ground, cell } = useStage<HTMLDivElement>(true)
   const sparks = useRef<Sparks>(null)
   const queries = useQueryClient()
@@ -203,71 +243,80 @@ export const ResultView = ({ result, world, about, onAgain }: ResultProps) => {
           className="panel drift rise relative p-5 sm:p-7"
           style={{ animationDelay: '0.12s' }}
         >
-          <div className="mb-5 grid grid-cols-2 gap-2.5">
-            <Fact name="Answers" value={percent(result.read)} note="of the points on offer" />
-            <Fact
-              name="Calls that paid"
-              value={`${result.paid}/${result.log.length}`}
-              note="worth more than nothing"
-            />
-            <Fact
-              name="Time per call"
-              value={result.ms ? `${(result.ms / 1000).toFixed(1)} s` : 'none'}
-              note="on average"
-            />
-            {result.aim !== null ? (
-              <Fact name="Aim" value={percent(result.aim)} note="to the centre" />
-            ) : (
-              <Fact
-                name="Rarest"
-                value={
-                  <span className="text-xl break-words">{result.rarest?.answer ?? 'none'}</span>
-                }
-                note={result.rarest ? `${percent(result.rarest.share)} say it` : 'next time'}
-              />
-            )}
-          </div>
-          <h2 className="mb-2 text-lg font-bold">Your calls</h2>
-          <ol className="grid max-h-[56svh] grid-cols-1 gap-1.5 overflow-y-auto pr-1" tabIndex={0}>
-            {result.log.map((x, i) => (
-              <li
-                key={i}
-                className="enter flex items-center gap-3 rounded-lg bg-raised px-3 py-2"
-                style={{ animationDelay: `${300 + i * 80}ms` }}
+          {trained ? (
+            <Profile trained={trained} world={world} />
+          ) : (
+            <>
+              <div className="mb-5 grid grid-cols-2 gap-2.5">
+                <Fact name="Answers" value={percent(result.read)} note="of the points on offer" />
+                <Fact
+                  name="Calls that paid"
+                  value={`${result.paid}/${result.log.length}`}
+                  note="worth more than nothing"
+                />
+                <Fact
+                  name="Time per call"
+                  value={result.ms ? `${(result.ms / 1000).toFixed(1)} s` : 'none'}
+                  note="on average"
+                />
+                {result.aim !== null ? (
+                  <Fact name="Aim" value={percent(result.aim)} note="to the centre" />
+                ) : (
+                  <Fact
+                    name="Rarest"
+                    value={
+                      <span className="text-xl break-words">{result.rarest?.answer ?? 'none'}</span>
+                    }
+                    note={result.rarest ? `${percent(result.rarest.share)} say it` : 'next time'}
+                  />
+                )}
+              </div>
+              <h2 className="mb-2 text-lg font-bold">Your calls</h2>
+              <ol
+                className="grid max-h-[56svh] grid-cols-1 gap-1.5 overflow-y-auto pr-1"
+                tabIndex={0}
               >
-                <span className="w-9 shrink-0">
-                  {x.bait ? (
-                    <Sprite rows={WOLF} />
-                  ) : (
-                    <Sheep
-                      fills={x.worth >= 600 ? YOU : undefined}
-                      className={x.answer ? '' : 'opacity-25'}
-                    />
-                  )}
-                </span>
-                <Icon world={here} of={x.answer ?? ''} size={32} />
-                <span className="min-w-0 flex-1">
-                  {x.kind === 'colour' && x.answer ? (
-                    <span
-                      className="block h-5 w-16 rounded border"
-                      style={{ background: x.answer }}
-                      role="img"
-                      aria-label={colourName(x.answer)}
-                    />
-                  ) : (
-                    <b className="num block truncate">{x.answer ?? 'No answer'}</b>
-                  )}
-                  <span className="block truncate text-sm text-faint">{x.text}</span>
-                </span>
-                <span className="num text-right font-bold">
-                  {number(x.points)}
-                  <span className="block text-sm font-normal text-faint">
-                    {x.share === null ? '' : percent(x.share)}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ol>
+                {result.log.map((x, i) => (
+                  <li
+                    key={i}
+                    className="enter flex items-center gap-3 rounded-lg bg-raised px-3 py-2"
+                    style={{ animationDelay: `${300 + i * 80}ms` }}
+                  >
+                    <span className="w-9 shrink-0">
+                      {x.bait ? (
+                        <Sprite rows={WOLF} />
+                      ) : (
+                        <Sheep
+                          fills={x.worth >= 600 ? YOU : undefined}
+                          className={x.answer ? '' : 'opacity-25'}
+                        />
+                      )}
+                    </span>
+                    <Icon world={here} of={x.answer ?? ''} size={32} />
+                    <span className="min-w-0 flex-1">
+                      {x.kind === 'colour' && x.answer ? (
+                        <span
+                          className="block h-5 w-16 rounded border"
+                          style={{ background: x.answer }}
+                          role="img"
+                          aria-label={colourName(x.answer)}
+                        />
+                      ) : (
+                        <b className="num block truncate">{x.answer ?? 'No answer'}</b>
+                      )}
+                      <span className="block truncate text-sm text-faint">{x.text}</span>
+                    </span>
+                    <span className="num text-right font-bold">
+                      {number(x.points)}
+                      <span className="block text-sm font-normal text-faint">
+                        {x.share === null ? '' : percent(x.share)}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
         </section>
       </div>
     </main>

@@ -8,6 +8,7 @@ export const MODE_NAMES: Record<Mode, string> = {
   climb: 'Shoot',
   secret: 'Secret',
   eye: 'Eye test',
+  skills: 'Ten skills',
 }
 
 /** A call about a picture. */
@@ -91,7 +92,21 @@ export const list = (words: string[]) =>
 /** A result to paste in a chat: it shows how the run went and gives no answer away. */
 export const shareText = (world: string, name: string, result: Result, url: string) => {
   const marks = result.log.map((x) =>
-    x.answer === null ? '⏱️' : x.bait ? '🐺' : x.worth >= 900 ? '🖤' : x.worth >= 350 ? '🩶' : '🐑',
+    x.kind === 'drill'
+      ? x.worth >= 600
+        ? '🟩'
+        : x.worth >= 300
+          ? '🟨'
+          : '🟥'
+      : x.answer === null
+        ? '⏱️'
+        : x.bait
+          ? '🐺'
+          : x.worth >= 900
+            ? '🖤'
+            : x.worth >= 350
+              ? '🩶'
+              : '🐑',
   )
   return `Offmeta · ${world}\n${name}: ${number(result.score)}\n${marks.join('')}\n${url}`
 }

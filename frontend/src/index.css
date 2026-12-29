@@ -87,6 +87,7 @@
   --color-positive: var(--positive);
   --color-negative: var(--negative);
   --color-win: var(--win);
+  --color-warning: var(--warning);
   --color-brand: var(--brand);
   --color-brand-2: var(--brand-2);
 }

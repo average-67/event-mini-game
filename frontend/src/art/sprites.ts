@@ -197,6 +197,17 @@ export const ICONS: Record<Mode, string[]> = {
     '....xx...',
     '....xx...',
   ],
+  skills: [
+    '.......xx',
+    '.......xx',
+    '....xx.xx',
+    '....xx.xx',
+    '....xx.xx',
+    '.xx.xx.xx',
+    '.xx.xx.xx',
+    '.xx.xx.xx',
+    '.........',
+  ],
   eye: [
     '.........',
     '..xxxxx..',

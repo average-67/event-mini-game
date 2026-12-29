@@ -25,6 +25,7 @@ const READ_MS: Record<Kind, number> = {
   hide: 2000,
   colour: 1000,
   skin: 1000,
+  drill: 0, // has a page of its own
 }
 const SHOW_MS = 3600 // the opened answer
 const SHOW_MORE_MS = 5000 // more than one pick to look at

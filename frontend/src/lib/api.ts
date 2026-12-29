@@ -1,10 +1,21 @@
+import type { Question } from '@/lib/skills'
+
 /** The shapes of `backend/src/offmeta/app.py`. */
 export type WorldId = 'lanes' | 'site'
-export type Mode = 'mix' | 'climb' | 'type' | 'secret' | 'eye'
+export type Mode = 'mix' | 'climb' | 'type' | 'secret' | 'eye' | 'skills'
 /** What a call asks for: one rare answer to shoot or answers to type, all the wolves, the favourites
  * of the flock, a side in a question without a right answer, the one answer that is hidden, or the
  * colour or the name of what a picture shows. */
-export type Kind = 'shoot' | 'type' | 'hunt' | 'hide' | 'take' | 'secret' | 'colour' | 'skin'
+export type Kind =
+  | 'shoot'
+  | 'type'
+  | 'hunt'
+  | 'hide'
+  | 'take'
+  | 'secret'
+  | 'colour'
+  | 'skin'
+  | 'drill'
 
 export type Rank = { name: string; tint: string }
 export type World = {
@@ -31,7 +42,8 @@ export type Standing = {
 /** The best rank in each world, null before the first run. */
 export type Profile = Record<WorldId, Standing | null>
 
-export type Run = { run: string; calls: number; name: string }
+/** `glance`: pictures to name, for the drill about reading them. */
+export type Run = { run: string; calls: number; name: string; glance?: Question[] }
 export type Clue = { words: string; shared: boolean }
 export type Call = {
   number: number
@@ -170,6 +182,8 @@ export const api = {
   /** The picture of a call: the server shows all of it only after the pick. */
   look: (run: string, number: number, open: boolean) =>
     `/api/runs/${run}/look?call=${number}&open=${Number(open)}`,
+  /** Ten scores from 0 to 1: the browser measures the drills. */
+  skills: (run: string, scores: number[]) => call<Result>(`/runs/${run}/skills`, { scores }),
   pick: (
     run: string,
     body: { number: number; picks: (number | null)[]; ms: number; aim: number },
