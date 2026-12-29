@@ -154,6 +154,7 @@ export const ResultView = ({ result, world, about, onAgain }: ResultProps) => {
             ground={ground + 10}
             deep={Math.max(16, h - ground - 40)}
             cell={cell}
+            friends={0.3}
           />
         )}
         <SparkField ref={sparks} />

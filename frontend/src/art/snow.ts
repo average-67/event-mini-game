@@ -129,17 +129,5 @@ const PENGUIN = [
   '..ooo..ooo..',
 ]
 
-/** The two stand still, and now and then one of them hops. */
-export const friends = (ctx: Ctx, x: number, y: number, t: number) =>
-  [SNOWMAN, PENGUIN].forEach((rows, i) => {
-    const hop = calmHop(t + i * 6)
-    rows.forEach((row, r) =>
-      [...row].forEach((ink, c) => {
-        if (ink === '.') return
-        ctx.fillStyle = FILLS[ink]
-        ctx.fillRect(x + i * 17 + c, y - rows.length + r - hop, 1, 1)
-      }),
-    )
-  })
-const calmHop = (t: number) =>
-  t % 13 < 0.5 ? Math.round(Math.sin(((t % 13) / 0.5) * Math.PI) * 4) : 0
+/** The two who stand with the flock. */
+export const FRIENDS = [SNOWMAN, PENGUIN].map((rows) => ({ rows, fills: FILLS }))

@@ -1,6 +1,6 @@
 /** The two worlds, painted in code at a low resolution and scaled up as pixels. Nothing here is
  * taken from a game: every hill, tower and window is drawn by these functions. */
-import { type Bulb, fir, friends, frost, glow, string } from '@/art/snow'
+import { type Bulb, fir, frost, glow, string } from '@/art/snow'
 import type { WorldId } from '@/lib/api'
 
 export const W = 480
@@ -216,7 +216,6 @@ const lanes = (light: boolean, snow: boolean): Scene => {
     ],
     bulbs,
     tick: (ctx, t) => {
-      if (snow) friends(ctx, 262, GROUND + 4, t)
       // two waves march along the lane, meet and are gone, while the towers shoot
       const u = t % 18
       const met = u > 13
@@ -392,7 +391,6 @@ const site = (light: boolean, snow: boolean): Scene => {
             y + Math.cos(t * 0.8 + r) * 2,
             Math.round(r * grown),
           )
-      if (snow) friends(ctx, 250, GROUND + 4, t) // in front of the smoke
       box(ctx, '#2a1238', 214, GROUND - 1, 12, 7)
       box(ctx, '#7a5a6b', 214, GROUND - 1, 12, 1)
       if (Math.sin(t * (3 + u)) > 0) {

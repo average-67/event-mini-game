@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Sprite } from '@/components/sprite'
 import { dressed, FESTIVE, type Fills, SHEEP } from '@/art/sprites'
+import { FRIENDS } from '@/art/snow'
 import { FLOCK } from '@/lib/herd'
 import type { WorldId } from '@/lib/api'
 import type { Spot } from '@/lib/drift'
@@ -31,12 +32,14 @@ type FlockProps = {
   deep: number // how far to the front they may stand
   cell: number
   spots?: Spot[] | null // where to run, instead of grazing
+  friends?: number // where the snowman and the penguin stand, from left to right
 }
 
 /** The flock: it grazes, and at the end of a call it runs to what it would have picked. */
-export const Flock = ({ world, width, ground, deep, cell, spots }: FlockProps) => {
+export const Flock = ({ world, width, ground, deep, cell, spots, friends = 0.84 }: FlockProps) => {
   const [turn, setTurn] = useState(0)
-  const outfit = useSnow() ? FESTIVE : dressed[world]
+  const snow = useSnow()
+  const outfit = snow ? FESTIVE : dressed[world]
   useEffect(() => {
     if (spots || calm()) return
     const id = window.setInterval(() => setTurn((t) => t + 1), 4200)
@@ -49,6 +52,23 @@ export const Flock = ({ world, width, ground, deep, cell, spots }: FlockProps) =
   const [w, h] = [SHEEP[0].length * cell, SHEEP.length * cell]
   return (
     <div aria-hidden>
+      {snow && (
+        <div
+          className="absolute flex items-end"
+          style={{
+            left: Math.min(width * friends, width - cell * 50), // both fit on a phone
+            bottom: `calc(100% - ${ground + deep * 0.35}px)`,
+            gap: cell * 4,
+            zIndex: spots ? 1 : 5,
+          }}
+        >
+          {FRIENDS.map((friend, i) => (
+            <div key={i} className="rare-hop" style={{ animationDelay: `${i * 5 + 3}s` }}>
+              <Sprite {...friend} cell={cell * 1.6} />
+            </div>
+          ))}
+        </div>
+      )}
       {at.map((spot, i) => (
         <div
           key={i}
