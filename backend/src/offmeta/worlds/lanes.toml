@@ -225,3 +225,167 @@ ask = "The small fluffy one in your lane is"
 a = "harmless"
 b = "a trap with ears"
 lean = 30
+
+# Pictures for the eye test. `m` is the colour to guess, `l` and `d` are lighter and darker, the rest is neutral.
+
+[[look]]
+name = "a health potion"
+colour = "#e0413f"
+rows = '''
+....nnnn....
+....wwww....
+.....ww.....
+.....ww.....
+....wmmw....
+...wmmmmw...
+..wmlmmmmw..
+.wmllmmmmmw.
+.wmlmmmmmdw.
+.wmmmmmmddw.
+..wmmmmddw..
+...wwwwww...
+'''
+
+[[look]]
+name = "a mana potion"
+colour = "#3f7fe8"
+rows = '''
+....nnnn....
+....wwww....
+.....ww.....
+.....ww.....
+....wmmw....
+...wmmmmw...
+..wmlmmmmw..
+.wmllmmmmmw.
+.wmlmmmmmdw.
+.wmmmmmmddw.
+..wmmmmddw..
+...wwwwww...
+'''
+
+[[look]]
+name = "a vial of poison"
+colour = "#5fc93c"
+rows = '''
+....nnnn....
+....wwww....
+.....ww.....
+.....ww.....
+....wmmw....
+...wmmmmw...
+..wmlmmmmw..
+.wmllmmmmmw.
+.wmlmmmmmdw.
+.wmmmmmmddw.
+..wmmmmddw..
+...wwwwww...
+'''
+
+[[look]]
+name = "a gold coin"
+colour = "#f2bd2e"
+rows = '''
+....dddd....
+..ddmmmmdd..
+.dmmllllmmd.
+.dmlmmmmmmd.
+dmlmmddmmmmd
+dmlmmdmmmmmd
+dmlmmdmmmmmd
+dmlmmddmmmmd
+.dmlmmmmmmd.
+.dmmmmmmmmd.
+..ddmmmmdd..
+....dddd....
+'''
+
+[[look]]
+name = "a legendary gem"
+colour = "#f08a24"
+rows = '''
+............
+..dddddddd..
+.dllllmmmmd.
+dlllmmmmmmmd
+dddddddddddd
+dllmmmmmmddd
+.dllmmmmddd.
+..dlmmmmdd..
+...dlmmdd...
+....dmmd....
+.....dd.....
+............
+'''
+
+[[look]]
+name = "an epic gem"
+colour = "#a24fe0"
+rows = '''
+............
+..dddddddd..
+.dllllmmmmd.
+dlllmmmmmmmd
+dddddddddddd
+dllmmmmmmddd
+.dllmmmmddd.
+..dlmmmmdd..
+...dlmmdd...
+....dmmd....
+.....dd.....
+............
+'''
+
+[[look]]
+name = "a shard of ice"
+colour = "#62d5f0"
+rows = '''
+.....d......
+....dld.....
+....dlmd....
+.d..dlmd....
+dld.dlmd.d..
+dlmddlmddld.
+dlmddlmddlmd
+dlmddlmddlmd
+dlmmdlmmdlmd
+.dlmdlmmdmd.
+..ddddddddd.
+............
+'''
+
+[[look]]
+name = "a fireball"
+colour = "#ef5a28"
+rows = '''
+.....m......
+.....mm.....
+....mmm..m..
+.m.mmmmm.mm.
+.mmmmlmmmmm.
+.mmmllmmmmm.
+mmmlllllmmmm
+mmlllwwllmmm
+mmllwwwwllmm
+.mllwwwwllm.
+..mllwwllm..
+...mmmmmm...
+'''
+
+[[look]]
+name = "a love charm"
+colour = "#f06fb4"
+rows = '''
+..ddd..ddd..
+.dllmddmmmd.
+dllmmmmmmmmd
+dlmmmmmmmmmd
+dlmmmmmmmmmd
+dmmmmmmmmmdd
+.dmmmmmmmdd.
+..dmmmmmdd..
+...dmmmdd...
+....dmdd....
+.....dd.....
+............
+'''

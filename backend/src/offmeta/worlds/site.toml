@@ -219,3 +219,167 @@ ask = "Which hunter scares you more?"
 a = "the one you hear"
 b = "the one you do not"
 lean = 25
+
+# Pictures for the eye test. `m` is the colour to guess, `l` and `d` are lighter and darker, the rest is neutral.
+
+[[look]]
+name = "a laser sight"
+colour = "#ff3b3b"
+rows = '''
+...oooooo...
+..o..oo..o..
+.o...oo...o.
+o....oo....o
+o....mm....o
+ooooommooooo
+ooooommooooo
+o....mm....o
+o....oo....o
+.o...oo...o.
+..o..oo..o..
+...oooooo...
+'''
+
+[[look]]
+name = "an armour shield"
+colour = "#4aa3f0"
+rows = '''
+.ssssssssss.
+.sllmmmmmds.
+.slmmmmmmds.
+.slmmwwmmds.
+.slmmwwmmds.
+.slwwwwwwds.
+.slmmwwmmds.
+.slmmwwmmds.
+..smmmmmds..
+...smmmds...
+....smds....
+.....ss.....
+'''
+
+[[look]]
+name = "a brass shell"
+colour = "#d9a63c"
+rows = '''
+.....ss.....
+....ssss....
+...ssssss...
+...ssssss...
+...dddddd...
+...lmmmmd...
+...lmmmmd...
+...lmmmmd...
+...lmmmmd...
+...lmmmmd...
+...dddddd...
+..dmmmmmmd..
+'''
+
+[[look]]
+name = "a night vision goggle"
+colour = "#55e05a"
+rows = '''
+............
+.nnnnnnnnnn.
+.n........n.
+ossssoossss.
+osllmsosllms
+oslmmsoslmms
+osmmmsosmmms
+osmmdsosmmds
+.sssss.sssss
+............
+............
+............
+'''
+
+[[look]]
+name = "an epic crate"
+colour = "#a24fe0"
+rows = '''
+............
+.dddddddddd.
+dllllllllmmd
+dmmmmmmmmmmd
+dddddwwddddd
+dmmmdwwdmmmd
+dmmmdddddmmd
+dlmmmmmmmmmd
+dlmmmmmmmmmd
+dlmmmmmmmmmd
+.dddddddddd.
+............
+'''
+
+[[look]]
+name = "a legendary crate"
+colour = "#f08a24"
+rows = '''
+............
+.dddddddddd.
+dllllllllmmd
+dmmmmmmmmmmd
+dddddwwddddd
+dmmmdwwdmmmd
+dmmmdddddmmd
+dlmmmmmmmmmd
+dlmmmmmmmmmd
+dlmmmmmmmmmd
+.dddddddddd.
+............
+'''
+
+[[look]]
+name = "a high-visibility vest"
+colour = "#d7f03a"
+rows = '''
+..mm....mm..
+.mmmm..mmmm.
+.mmmmmmmmmm.
+.mlmmmmmmdm.
+wwwwwwwwwwww
+.mlmmddmmdm.
+.mlmmddmmdm.
+wwwwwwwwwwww
+.mlmmddmmdm.
+.mlmmddmmdm.
+.mmmmddmmmm.
+............
+'''
+
+[[look]]
+name = "a can of coolant"
+colour = "#45d6e0"
+rows = '''
+....ssss....
+.....ss.....
+...ssssss...
+..slmmmmds..
+..slmmmmds..
+..swwwwwws..
+..swmmmmws..
+..swwwwwws..
+..slmmmmds..
+..slmmmmds..
+..slmmmmds..
+...ssssss...
+'''
+
+[[look]]
+name = "a pink camo crate"
+colour = "#f06fb4"
+rows = '''
+............
+.dddddddddd.
+dllllllllmmd
+dmmmmmmmmmmd
+dddddwwddddd
+dmmmdwwdmmmd
+dmmmdddddmmd
+dlmmmmmmmmmd
+dlmmmmmmmmmd
+dlmmmmmmmmmd
+.dddddddddd.
+............
+'''
