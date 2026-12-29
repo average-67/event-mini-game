@@ -10,12 +10,12 @@ bait = "crossbow, grenade, katana, longbow, catapult, slingshot, bayonet, torped
 
 [[topic]]
 ask = "a part of a gun"
-bait = "clutch, rudder, throttle, spoke, piston, pedal, gearbox, propeller, keel, antenna"
+bait = "clutch, rudder, throttle, spoke, axle, pedal, gearbox, propeller, keel, antenna"
 [topic.kinds]
 "" = "trigger, barrel, scope, magazine, grip, stock, safety, muzzle, iron sight, hammer, chamber, bolt, slide, foregrip, laser sight, rail, bipod, firing pin, trigger guard, cylinder, ejector, handguard, flash hider, receiver, charging handle, breech, gas block"
 
 [[topic]]
-ask = "a word of the radio alphabet"
+ask = "a word of the NATO radio alphabet"
 bait = "Able, Baker, Dog, Easy, King, Love, Nan, Sugar, Oboe, Peter"
 [topic.kinds]
 "" = "Alpha, Bravo, Charlie, Delta, Echo, Foxtrot, Tango, Zulu, Romeo, Juliett, Whiskey, Golf, Hotel, X-ray, Sierra, Victor, Kilo, Oscar, Mike, India, November, Yankee, Papa, Lima, Quebec, Uniform"
@@ -24,11 +24,11 @@ bait = "Able, Baker, Dog, Easy, King, Love, Nan, Sugar, Oboe, Peter"
 ask = "a piece of gaming gear"
 bait = "hairdryer, kettle, stapler, toaster, colander, spatula, easel, trowel, corkscrew, tent peg"
 [topic.kinds]
-"" = "mouse, keyboard, headset, monitor, controller, mouse pad, gaming chair, microphone, webcam, graphics card, joystick, earbuds, desk, racing wheel, capture card, wrist rest, keycaps, flight stick, sound card, gamepad, fight stick, dance pad, light gun, VR headset, mouse bungee, mouse skates"
+"" = "mouse, keyboard, headset, monitor, controller, mouse pad, gaming chair, microphone, webcam, graphics card, joystick, earbuds, desk, racing wheel, capture card, wrist rest, keycaps, flight stick, sound card, fight stick, dance pad, light gun, VR headset, mouse bungee, mouse skates"
 
 [[topic]]
 ask = "a word from tactical shooters"
-bait = "checkmate, crop rotation, kickflip, slam dunk, pit stop, hat trick, free throw, offside, home run, corner kick"
+bait = "checkmate, crop rotation, kickflip, slam dunk, pit stop, backstroke, free throw, offside, home run, corner kick"
 [topic.kinds]
 "" = "headshot, ace, clutch, smoke, flash, defuse, plant, spray, rush, peek, camp, eco, recoil, crosshair, rotate, one-tap, lurk, trade, wallbang, retake, entry, full buy, save, crossfire, anchor, pre-fire, force buy, jiggle peek, half buy, counter-strafe, ninja defuse"
 
@@ -54,12 +54,12 @@ bait = "mace, nunchucks, flail, knuckleduster, baton, crowbar, club, sledgehamme
 
 [[topic]]
 ask = "a shade of red"
-bait = "teal, ochre, beige, cyan, mauve, indigo, chartreuse, taupe, cobalt, khaki, lavender, celadon"
+bait = "teal, turquoise, beige, cyan, mauve, indigo, chartreuse, taupe, cobalt, khaki, lavender, celadon"
 [topic.kinds]
-"" = "crimson, scarlet, ruby, cherry, maroon, burgundy, blood red, wine, rose, brick red, tomato, rust, vermilion, raspberry, cardinal, strawberry, fire engine, carmine, garnet, claret, oxblood, cerise, cranberry, merlot, venetian red"
+"" = "crimson, scarlet, ruby, cherry, maroon, burgundy, blood red, wine, brick red, tomato, rust, vermilion, raspberry, cardinal, strawberry, fire engine, carmine, garnet, claret, oxblood, cerise, cranberry, merlot, venetian red"
 
 [[topic]]
-ask = "a capital city"
+ask = "a national capital"
 bait = "Sydney, New York, Toronto, Istanbul, Barcelona, Dubai, Zurich, Shanghai, Auckland, Milan, Geneva, Casablanca, Karachi"
 [topic.kinds]
 "in Europe" = "London, Paris, Rome, Berlin, Madrid, Kyiv, Lisbon, Vienna, Warsaw, Dublin, Oslo, Prague, Athens, Budapest, Helsinki, Riga, Tallinn, Ljubljana, Valletta"
@@ -75,15 +75,15 @@ bait = "Amazon, Andes, Serengeti, Everglades, Danube, Alps, Yellowstone, Pampas,
 
 [[topic]]
 ask = "a fruit"
-bait = "beetroot, rhubarb, artichoke, turnip, celery, radish, parsnip, fennel, kohlrabi, leek"
+bait = "beetroot, swede, artichoke, turnip, celery, radish, parsnip, fennel, kohlrabi, leek"
 [topic.kinds]
 "=a citrus fruit" = "orange, lemon, lime, grapefruit, tangerine, clementine, mandarin, satsuma, kumquat, pomelo, yuzu, bergamot"
-"=a fruit with one big stone inside" = "peach, cherry, mango, plum, apricot, nectarine, olive, damson"
+"=a fruit with a single stone inside" = "peach, cherry, mango, plum, apricot, nectarine, olive, damson"
 "" = "apple, banana, strawberry, grape, watermelon, pineapple, pear, kiwi, blueberry, raspberry, pomegranate, papaya, passion fruit, dragon fruit, fig, guava, starfruit, durian, persimmon, quince, rambutan"
 
 [[topic]]
 ask = "a mode you find in shooters"
-bait = "solitaire, karaoke, hopscotch, penalty shootout, crossword, pit stop, home run derby, tug of war, spelling bee, pinball"
+bait = "solitaire, karaoke, hopscotch, penalty shootout, crossword, pit stop, home run derby, sack race, spelling bee, pinball"
 [topic.kinds]
 "" = "deathmatch, battle royale, capture the flag, team deathmatch, search and destroy, free-for-all, king of the hill, zombies, gun game, domination, survival, bomb defusal, ranked, co-op, practice range, campaign, payload, infected, last man standing, horde, 1v1, hostage rescue, escort, kill confirmed, one in the chamber"
 

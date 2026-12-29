@@ -9,25 +9,25 @@ blurb = "Towers, monsters and old magic."
 ask = "a mythical creature"
 bait = "narwhal, okapi, axolotl, pangolin, tapir, dugong, quokka, komodo dragon, aye-aye"
 [topic.kinds]
-"that can fly" = "dragon, phoenix, griffin, pegasus, fairy, wyvern, thunderbird, hippogriff, roc"
+"that can fly" = "dragon, phoenix, griffin, pegasus, wyvern, thunderbird, hippogriff, roc"
 "that is part human" = "mermaid, centaur, minotaur, satyr, faun, naga, lamia, triton"
-"" = "unicorn, troll, goblin, cyclops, ogre, werewolf, gnome, yeti, sphinx, hydra, kraken, golem, cerberus, harpy, basilisk, banshee, chimera, manticore, selkie, kelpie"
+"" = "unicorn, fairy, troll, leprechaun, goblin, cyclops, ogre, werewolf, gnome, yeti, sphinx, hydra, kraken, golem, cerberus, harpy, basilisk, leviathan, imp, banshee, chimera, manticore, selkie, kelpie"
 
 [[topic]]
 ask = "a medieval weapon"
 bait = "gauntlet, hauberk, chalice, lute, greaves, sabaton, scabbard, doublet, tabard"
 [topic.kinds]
-"that you swing" = "sword, axe, mace, flail, war hammer, club, scimitar, morning star, claymore, broadsword, falchion"
-"that shoots or is thrown" = "bow, crossbow, longbow, javelin, sling, throwing axe, blowgun"
-"" = "spear, dagger, lance, halberd, pike, trident, rapier, quarterstaff, poleaxe, glaive, bill hook, partisan"
+"that you swing" = "sword, mace, flail, scimitar, morning star, claymore, broadsword, falchion"
+"that shoots or is thrown" = "bow, crossbow, longbow, javelin"
+"" = "spear, axe, dagger, lance, club, war hammer, halberd, pike, sling, throwing axe, longsword, quarterstaff, poleaxe, glaive, billhook, partisan"
 
 [[topic]]
 ask = "a piece of armour"
-bait = "halberd, doublet, scabbard, claymore, tunic, falchion, girdle, quiver, lance, tabard"
+bait = "halberd, sandal, scabbard, claymore, tunic, falchion, girdle, quiver, lance, tabard"
 [topic.kinds]
-"for the head" = "helmet, visor, great helm, coif, bascinet, sallet, barbute, aventail"
-"for the arms or legs" = "gauntlet, greaves, knee guard, elbow guard, vambrace, sabaton, cuisse, poleyn, rerebrace"
-"" = "shield, breastplate, chainmail, shoulder plate, pauldron, buckler, cuirass, gorget, hauberk, scale mail, brigandine, gambeson, tassets"
+"for the head" = "helmet, visor, great helm, coif, bascinet, sallet, barbute"
+"for the arms or legs" = "gauntlet, greaves, elbow guard, vambrace, sabaton, cuisse, poleyn, rerebrace"
+"" = "shield, breastplate, chainmail, pauldron, buckler, cuirass, gorget, hauberk, scale mail, aventail, brigandine, gambeson, tassets"
 
 [[topic]]
 ask = "a gemstone"
@@ -49,7 +49,7 @@ bait = "Thor, Loki, Odin, Anubis, Osiris, Freya, Jupiter, Ra, Baldur, Thoth"
 ask = "an animal with horns or antlers"
 bait = "zebra, hippo, wild boar, walrus, llama, camel, alpaca, tapir, warthog, capybara"
 [topic.kinds]
-"" = "bull, goat, deer, ram, rhino, moose, buffalo, reindeer, antelope, bison, elk, yak, gazelle, wildebeest, ibex, caribou, impala, oryx, kudu, muskox, water buffalo, mountain goat, chamois, eland, markhor, springbok, pronghorn, bongo"
+"" = "bull, goat, deer, ram, rhino, moose, buffalo, reindeer, antelope, mountain goat, water buffalo, bison, yak, gazelle, wildebeest, ibex, impala, oryx, kudu, muskox, chamois, eland, markhor, springbok, waterbuck, pronghorn, nyala, bongo, addax, dik-dik"
 
 [[topic]]
 ask = "a word for someone who uses magic"
@@ -85,7 +85,7 @@ bait = "respawn, checkpoint, loot box, minimap, hitbox, lobby, tutorial, patch n
 ask = "a string instrument"
 bait = "oboe, flute, tambourine, bassoon, clarinet, bagpipes, marimba, ocarina, trombone, castanets"
 [topic.kinds]
-"" = "guitar, violin, harp, cello, bass, banjo, ukulele, viola, lute, mandolin, double bass, sitar, lyre, fiddle, zither, balalaika, dulcimer, koto, oud, bouzouki, shamisen, erhu, hurdy-gurdy, kora, theorbo, bandura"
+"" = "guitar, violin, harp, cello, bass guitar, banjo, ukulele, viola, lute, mandolin, double bass, sitar, lyre, zither, balalaika, dulcimer, koto, oud, bouzouki, shamisen, erhu, hurdy-gurdy, kora, autoharp, theorbo, pipa, bandura"
 
 [[topic]]
 ask = "a bird of prey"
@@ -95,6 +95,6 @@ bait = "heron, raven, crow, magpie, pelican, albatross, toucan, cuckoo, stork, c
 
 [[topic]]
 ask = "a chess word"
-bait = "meeple, joker, trump, puck, full house, domino, snooker, scrum, bullseye, deuce"
+bait = "dartboard, joker, trump, puck, full house, domino, snooker, scrum, bullseye, deuce"
 [topic.kinds]
 "" = "king, queen, pawn, checkmate, knight, rook, bishop, check, board, stalemate, castling, opening, gambit, draw, grandmaster, endgame, sacrifice, fork, pin, promotion, resign, blunder, en passant, skewer, tempo, middlegame, fianchetto, zugzwang"

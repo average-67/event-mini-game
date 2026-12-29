@@ -23,7 +23,7 @@ Some answers are **wolves**: they do not fit the question and pay nothing. Once 
 | Survival | Three lives, up to twenty calls, a faster clock. A wolf, the flock's favourite or the clock takes a life. |
 | Duel | Two players on one keyboard. The same pick pays nobody. |
 
-Five worlds, each with its own picture, music, way the targets move and about 1,000 questions (5,248 in all): Three Lanes, Site Zero, Night Avenue, Hot Drop and Breach House.
+Five worlds, each with its own picture, music, way the targets move and about 1,000 questions (more than 5,100 in all): Three Lanes, Site Zero, Night Avenue, Hot Drop and Breach House.
 
 **The gamer skill** is reading the meta: guessing what everybody else will do and going the other way, under a clock, with a flick shot at the end. The result shows each part by itself: reading the crowd, aim, time to shoot and wolves avoided. A rating moves you through seven ranks, from Flock to Offmeta.
 

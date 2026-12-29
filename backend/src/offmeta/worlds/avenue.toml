@@ -7,8 +7,8 @@ ask = "a wind or brass instrument"
 bait = "cello, banjo, xylophone, marimba, lute, timpani, harp, maracas, sitar, tambourine"
 [topic.kinds]
 "=a brass instrument" = "trumpet, trombone, tuba, french horn, bugle, cornet, sousaphone, euphonium, flugelhorn"
-"=a woodwind instrument" = "flute, saxophone, clarinet, recorder, oboe, bassoon, piccolo, bass clarinet, cor anglais, contrabassoon"
-"" = "harmonica, bagpipes, kazoo, pan pipes, didgeridoo, ocarina, melodica"
+"=a woodwind instrument" = "flute, clarinet, recorder, oboe, bassoon, piccolo, bass clarinet, cor anglais, contrabassoon"
+"" = "saxophone, harmonica, bagpipes, kazoo, pan pipes, didgeridoo, ocarina, melodica"
 
 [[topic]]
 ask = "a type of hat"
@@ -18,21 +18,21 @@ bait = "cravat, spats, monocle, waistcoat, loafers, cufflinks, corset, brogues, 
 
 [[topic]]
 ask = "a tarot card of the major arcana"
-bait = "Joker, Pilot, Raven, Jester, Mercy, Storm, Thief, Crown, Patience, Mirror"
+bait = "Joker, Pilot, Raven, Baker, Mercy, Storm, Thief, Crown, Patience, Mirror"
 [topic.kinds]
 "" = "Death, Fool, Sun, Moon, Devil, Star, Lovers, World, Magician, Tower, Justice, Strength, Hermit, Empress, Emperor, Hanged Man, Wheel of Fortune, Judgement, Chariot, High Priestess, Temperance, Hierophant"
 
 [[topic]]
 ask = "a card game"
-bait = "roulette, backgammon, dominoes, chess, craps, checkers, mancala, mahjong, darts, bingo"
+bait = "roulette, backgammon, dominoes, chess, craps, checkers, mancala, ludo, darts, skittles"
 [topic.kinds]
-"" = "poker, blackjack, solitaire, go fish, bridge, rummy, war, snap, hearts, crazy eights, spades, old maid, gin rummy, baccarat, spoons, whist, cribbage, canasta, cheat, euchre, pinochle, durak, belote, skat, pontoon, piquet, faro"
+"" = "poker, blackjack, solitaire, go fish, bridge, rummy, war, snap, hearts, crazy eights, spades, old maid, gin rummy, baccarat, spoons, whist, cribbage, canasta, cheat, euchre, pinochle, durak, belote, skat, piquet, faro"
 
 [[topic]]
 ask = "a monster from horror stories"
-bait = "unicorn, leprechaun, cupid, gnome, cherub, mermaid, tooth fairy, pegasus, genie, pixie"
+bait = "unicorn, reindeer, cupid, gnome, cherub, talking teapot, snowman, pegasus, guardian angel, pixie"
 [topic.kinds]
-"" = "vampire, zombie, ghost, werewolf, mummy, demon, skeleton, witch, evil clown, ghoul, bogeyman, poltergeist, killer doll, headless horseman, gargoyle, banshee, phantom, swamp monster, wraith, lich, spectre, revenant, strigoi, draugr"
+"" = "vampire, zombie, ghost, werewolf, mummy, demon, skeleton, witch, evil clown, ghoul, bogeyman, poltergeist, killer doll, headless horseman, gargoyle, banshee, phantom, swamp monster, wraith, lich, revenant, strigoi, draugr"
 
 [[topic]]
 ask = "a dance"
@@ -50,15 +50,15 @@ bait = "dalmatian, shih tzu, pomeranian, corgi, beagle, akita, clydesdale, palom
 ask = "a vehicle with wheels"
 bait = "canoe, sled, hovercraft, gondola, kayak, catamaran, submarine, snowmobile, toboggan, zeppelin, yacht"
 [topic.kinds]
-"=a vehicle with two wheels" = "bicycle, motorbike, scooter, moped, tandem, dirt bike, penny-farthing"
+"=a vehicle with two wheels" = "bicycle, motorbike, moped, tandem, dirt bike, penny-farthing"
 "=a vehicle with four wheels or more" = "car, bus, truck, taxi, van, limousine, ambulance, police car, fire engine, tractor, pickup, minibus, go-kart, hearse, double-decker, monster truck, quad bike"
-"" = "tram, tricycle, unicycle, train, rickshaw, wheelchair, skateboard, trolleybus, sidecar"
+"" = "tram, scooter, tricycle, unicycle, train, rickshaw, wheelchair, skateboard, trolleybus"
 
 [[topic]]
 ask = "a type of pasta"
 bait = "risotto, focaccia, gelato, pesto, mozzarella, tiramisu, espresso, prosciutto, ciabatta, ricotta, panettone"
 [topic.kinds]
-"" = "spaghetti, macaroni, penne, lasagne, ravioli, fusilli, linguine, tagliatelle, fettuccine, rigatoni, tortellini, farfalle, orzo, cannelloni, vermicelli, angel hair, pappardelle, ziti, conchiglie, orecchiette, bucatini, cavatappi, capellini, ditalini, paccheri, casarecce"
+"" = "spaghetti, macaroni, penne, lasagne, ravioli, fusilli, linguine, tagliatelle, fettuccine, rigatoni, tortellini, farfalle, orzo, cannelloni, vermicelli, angel hair, pappardelle, ziti, conchiglie, orecchiette, bucatini, cavatappi, ditalini, paccheri, casarecce"
 
 [[topic]]
 ask = "a currency"
@@ -80,7 +80,7 @@ bait = "meadow, glacier, lagoon, canyon, reef, volcano, fjord, tundra, geyser, o
 
 [[topic]]
 ask = "a chemical element"
-bait = "steel, bronze, brass, diamond, ozone, methane, pewter, salt, water, plastic, ammonia, amber"
+bait = "steel, bronze, brass, glass, concrete, methane, pewter, salt, water, plastic, ammonia, amber"
 [topic.kinds]
 "=a gas on the periodic table" = "oxygen, hydrogen, helium, nitrogen, neon, chlorine, argon, fluorine, krypton, xenon, radon"
 "=a metal on the periodic table" = "gold, iron, silver, copper, aluminium, lead, zinc, tin, mercury, uranium, titanium, nickel, platinum, lithium, magnesium, tungsten, cobalt, palladium, bismuth, osmium"

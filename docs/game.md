@@ -27,7 +27,7 @@ Flock 0, Stray 900, Drifter 1,050, Maverick 1,200, Outlaw 1,350, Black sheep 1,5
 
 ## Questions
 
-Each world has 14 topics in one file, such as [avenue.toml](../backend/src/offmeta/worlds/avenue.toml): right answers from the obvious to the rare, and wolves that sound right. [bank.py](../backend/src/offmeta/bank.py) adds conditions a program can check, such as "that starts with S", "with a double letter" or "with 7 letters or more". That is how 70 topics become 5,248 questions with no wrong answer key. Tests check that no answer is right and a wolf at once.
+Each world has 14 topics in one file, such as [avenue.toml](../backend/src/offmeta/worlds/avenue.toml): right answers from the obvious to the rare, and wolves that sound right. [bank.py](../backend/src/offmeta/bank.py) adds conditions a program can check, such as "that starts with S", "with a double letter" or "with 7 letters or more". That is how 70 topics become more than 5,100 questions. Tests check that no answer is right and a wolf at once, and the lists went through a separate review for wolves that somebody could defend.
 
 Questions go from level 1 (a plain topic) to level 6 (narrow conditions). A run does not repeat a topic within seven calls.
 

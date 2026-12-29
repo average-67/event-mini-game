@@ -10,7 +10,7 @@ bait = "mayor, sheriff, bishop, detective, professor, chancellor, foreman, duke,
 
 [[topic]]
 ask = "something that flies people or cargo"
-bait = "submarine, hovercraft, monorail, jet ski, catamaran, speedboat, snowmobile, bobsled, trampoline, go-kart"
+bait = "submarine, tugboat, monorail, pedalo, catamaran, speedboat, snowmobile, bobsled, trampoline, go-kart"
 [topic.kinds]
 "" = "helicopter, plane, jet, airliner, hot air balloon, fighter jet, private jet, glider, cargo plane, biplane, bomber, seaplane, jumbo jet, airship, blimp, hang glider, zeppelin, paraglider, triplane, crop duster, spy plane, microlight, gyrocopter, tiltrotor, monoplane"
 
@@ -36,7 +36,7 @@ bait = "knitting, karaoke, gardening, sudoku, pottery, baking, origami, astronom
 
 [[topic]]
 ask = "a type of boat or ship"
-bait = "tram, glider, chariot, forklift, blimp, unicycle, funicular, bulldozer, sidecar, hang glider"
+bait = "tram, glider, chariot, forklift, tractor, unicycle, funicular, bulldozer, sidecar, hang glider"
 [topic.kinds]
 "" = "yacht, canoe, sailboat, submarine, cruise ship, kayak, ferry, speedboat, raft, aircraft carrier, pirate ship, rowing boat, tugboat, battleship, fishing boat, gondola, catamaran, dinghy, destroyer, lifeboat, oil tanker, frigate, barge, galleon, houseboat, trawler, icebreaker, longship, schooner, corvette, dhow, sampan"
 
@@ -75,21 +75,21 @@ bait = "liver, cornea, kidney, aorta, spleen, pancreas, lung, retina, tonsil, ap
 ask = "an animal that lives in the sea"
 bait = "gecko, newt, beaver, hippo, platypus, capybara, mole, armadillo, toad, hedgehog, badger, meerkat"
 [topic.kinds]
-"=a mammal that lives in the sea" = "whale, dolphin, seal, orca, sea lion, walrus, narwhal, manatee, beluga, sperm whale, porpoise, sea otter, dugong"
+"=a mammal that lives in the sea" = "whale, dolphin, seal, orca, sea lion, walrus, narwhal, manatee, beluga whale, sperm whale, porpoise, sea otter, dugong"
 "=a sea fish" = "shark, tuna, clownfish, swordfish, seahorse, stingray, cod, pufferfish, eel, barracuda, anglerfish, marlin, manta ray, mackerel, grouper, halibut, lionfish"
 "" = "octopus, crab, jellyfish, lobster, starfish, squid, shrimp, sea turtle, oyster, sea urchin, coral, krill, cuttlefish, nautilus, sea cucumber"
 
 [[topic]]
 ask = "a country"
-bait = "Bavaria, Scandinavia, Siberia, Catalonia, Patagonia, Antarctica, Tuscany, Hawaii, Transylvania, Normandy, Yugoslavia"
+bait = "Bavaria, Scandinavia, Siberia, Provence, Patagonia, Antarctica, Tuscany, Hawaii, Transylvania, Normandy, Lapland"
 [topic.kinds]
-"in Africa" = "Egypt, Nigeria, South Africa, Kenya, Morocco, Ghana, Ethiopia, Senegal, Tunisia, Mali, Zambia, Rwanda, Botswana, Gabon, Benin, Malawi, Eritrea, Lesotho, Comoros"
+"in Africa" = "Nigeria, South Africa, Kenya, Morocco, Ghana, Ethiopia, Senegal, Tunisia, Mali, Zambia, Rwanda, Botswana, Gabon, Benin, Malawi, Eritrea, Lesotho, Comoros"
 "in South America" = "Brazil, Argentina, Colombia, Chile, Peru, Uruguay, Venezuela, Ecuador, Bolivia, Paraguay, Guyana, Suriname"
 "in Asia" = "Japan, China, India, South Korea, Thailand, Vietnam, Nepal, Malaysia, Singapore, Mongolia, Cambodia, Qatar, Laos, Oman, Bhutan, Brunei"
-"" = "France, Germany, Canada, Australia, Ukraine, New Zealand, Fiji, Belize, Tonga"
+"" = "France, Germany, Egypt, Canada, Australia, Ukraine, New Zealand, Fiji, Belize, Tonga"
 
 [[topic]]
 ask = "a shade of green"
-bait = "magenta, maroon, cobalt, amber, burgundy, lilac, coral, navy, peach, scarlet, sienna"
+bait = "magenta, maroon, crimson, amber, burgundy, lilac, coral, navy, peach, scarlet, sienna"
 [topic.kinds]
 "" = "lime, olive, mint, emerald, forest green, jade, neon green, army green, sage, dark green, moss, sea green, pistachio, avocado, apple green, bottle green, pea green, fern, pine, hunter green, shamrock, chartreuse, basil, viridian, celadon, malachite"
