@@ -98,10 +98,17 @@ class Table:
         return found
 
     def _asked(self, family: str, words: list[str], valid: list[str], bait: list[str]) -> Asked:
-        both = len(words) > 1 and words[0].split()[0] == words[1].split()[0]
-        text = " ".join([self.ask, (" and " if both else " ").join(words)]).strip()
+        words = sorted(words, key=_is_clause)  # "from the north that can fly", not the other way
+        same = len(words) > 1 and (
+            _is_clause(words[0]) or words[0].split()[0] == words[1].split()[0]
+        )
+        text = " ".join([self.ask, (" and " if same else " ").join(words)]).strip()
         text = text[0].upper() + text[1:]
         return Asked(self.ask, f"{self.ask}:{family}", text, 1, tuple(valid), tuple(bait))
+
+
+def _is_clause(words: str) -> bool:
+    return words.split(maxsplit=1)[0] in {"that", "which", "who", "you", "whose", "where"}
 
 
 def pick(tables: list[Table], seed: str) -> list[Asked]:

@@ -460,6 +460,24 @@ def test_tables_of_facts_become_questions() -> None:
 
 
 @pytest.mark.parametrize(
+    ("moon", "text"),
+    [
+        ("with a moon", "A planet with a moon that you can walk on"),
+        ("that has a moon", "A planet that you can walk on and that has a moon"),
+    ],
+)
+def test_two_facts_read_as_one_sentence(moon: str, text: str) -> None:
+    raw = TABLE | {
+        "facts": {
+            "body": {"rock": ["that you can walk on", 1], "gas": ["made of gas", 1]},
+            "sky": {"moons": [moon, 2], "ring": ["with a ring", 3]},
+        },
+        "rows": TABLE["rows"].replace("Venus | rock", "Venus | rock moons\nEris | rock moons"),
+    }
+    assert text in {q.text for _, q in facts.Table(raw).questions()}
+
+
+@pytest.mark.parametrize(
     "change",
     [
         {"rows": "Earth | rock\nEarth | rock"},
