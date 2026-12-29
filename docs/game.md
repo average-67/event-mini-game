@@ -21,7 +21,7 @@ How often an answer is picked is `(picks + 12 × guess) / (shown + 12)`. The gue
 
 ## Rating and ranks
 
-A rating starts at 1,000 and moves towards `600 + 1,400 × share of a perfect run`: half the way in the first run, 30% in the next two, 15% after that. One lucky run does not make a rank. In a simulation of 3,000 runs per type of player, a player who shoots at random ends as a Stray, a casual one as a Maverick, a good one as a Black sheep and a very good one as Offmeta.
+A rating starts at 1,000 and moves towards `600 + 1,400 × share of a perfect run`: half the way in the first run, 30% in the next two, 15% after that. One lucky run does not make a rank, and a climb left in the middle counts as it stands. In a simulation of 3,000 runs per type of player, a player who shoots at random ends as a Stray, a casual one as a Maverick, a good one as a Black sheep and a very good one as Offmeta.
 
 Flock 0, Stray 900, Drifter 1,050, Maverick 1,200, Outlaw 1,350, Black sheep 1,500, Offmeta 1,650.
 
@@ -35,7 +35,7 @@ To add a topic, add it to a world's file and run `uv run pytest`.
 
 ## A fair board
 
-The server holds the answers, the clock and the score. The browser gets the question and the targets, never which ones are wolves, and sends back only what was shot. It also reports the aim and the time of a shot, so a cheater could win at most those 200 points a call. The player's id is a random secret of the browser and never leaves the server in an answer.
+The server holds the answers, the clock and the score. The browser gets the question and the targets, never which ones are wolves, and sends back only what was shot. It also reports the aim and the time of a shot, so a cheater could win at most those 200 points a call. There are no accounts, so somebody can look at the daily as one player and play it as another: give prizes for climbs, where every run asks something else. The player's id is a random secret of the browser and never leaves the server in an answer.
 
 ## Look and sound
 

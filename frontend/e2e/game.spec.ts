@@ -92,9 +92,13 @@ test('a daily goes on after a reload', async ({ page }) => {
   await onward(page)
   await phase(page, 'aim')
   const question = await page.getByTestId('question').textContent()
+  const score = await page.getByTestId('score').textContent()
   await page.reload()
   await expect(page.getByTestId('question')).toHaveText(question!)
   await expect(page.getByLabel('Call 2 of 7')).toBeVisible()
+  await expect(page.getByTestId('score')).toHaveText(score!)
+  await shoot(page)
+  await expect(page.getByText('Too slow')).toHaveCount(0)
 })
 
 test('a duel on one keyboard @desktop', async ({ page }) => {

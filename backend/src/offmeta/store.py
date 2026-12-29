@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS run (
   world TEXT NOT NULL, day TEXT NOT NULL, started REAL NOT NULL, state TEXT NOT NULL,
   score INTEGER, rating REAL);
 CREATE INDEX IF NOT EXISTS run_board ON run (mode, day, score);
+CREATE INDEX IF NOT EXISTS run_player ON run (player, mode, day);
 CREATE TABLE IF NOT EXISTS crowd (
   world TEXT, topic TEXT, answer TEXT, shown REAL NOT NULL, picks REAL NOT NULL,
   shown_n INTEGER NOT NULL, picks_n INTEGER NOT NULL, touched REAL NOT NULL,
@@ -80,6 +81,10 @@ class Store:
     def daily(self, player: str, day: str) -> dict[str, Any] | None:
         sql = "SELECT id, score FROM run WHERE player = ? AND mode = 'daily' AND day = ?"
         return self._one(sql, player, day)
+
+    def left_climbs(self, player: str) -> list[dict[str, Any]]:
+        sql = "SELECT * FROM run WHERE player = ? AND mode = 'climb' AND score IS NULL"
+        return [row | {"state": json.loads(row["state"])} for row in self._all(sql, player)]
 
     def crowd(self, world: str, topic: str) -> dict[str, dict[str, Any]]:
         rows = self._all("SELECT * FROM crowd WHERE world = ? AND topic = ?", world, topic)

@@ -47,6 +47,7 @@ export const useRun = ({ mode, world, player, name }: Setup) => {
         setLocked(lockedRef.current)
         setLeft(1)
         setCall(next)
+        setScout(next.scout)
         go('ask')
         sfx.call()
       } catch (e) {
@@ -93,8 +94,9 @@ export const useRun = ({ mode, world, player, name }: Setup) => {
   // the question stands alone, then the clock starts
   useEffect(() => {
     if (phase !== 'ask') return
+    const spent = call?.spent ?? 0
     const id = window.setTimeout(() => {
-      began.current = performance.now()
+      began.current = performance.now() - spent * 1000
       go('aim')
     }, READ_MS)
     return () => window.clearTimeout(id)
@@ -142,8 +144,10 @@ export const useRun = ({ mode, world, player, name }: Setup) => {
     if (!run || !scout || now.current !== 'aim') return
     setScout(false)
     sfx.dog()
+    const clock = began.current
     try {
-      setSniffed((await api.scout(run.run)).bait)
+      const { bait } = await api.scout(run.run)
+      if (clock === began.current) setSniffed(bait) // a slow dog must not mark the next call
     } catch {
       // the pick was faster than the dog
     }

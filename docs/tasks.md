@@ -17,8 +17,8 @@ Check a task only after it is done and tested. The phases are those of `docs/pla
 - [x] 2.2 Rating and seven ranks
 - [x] 2.3 Daily, survival and duel
 - [x] 2.4 Booth mode: a fresh player for every visitor, back to the start by itself
-- [ ] 2.5 Play with the network cable out, on the booth computer
-- [ ] 2.6 Twenty runs in a row in one tab without a reload
+- [ ] 2.5 Play with the network cable out, on the booth computer (the browser tests already fail if a page asks any other server)
+- [x] 2.6 Twenty runs in a row in one tab without a reload: no errors, memory and page size stay flat
 - [ ] 2.7 Playtest with at least five people who have never seen it: do they understand it without help?
 
 ## Phase 3: release

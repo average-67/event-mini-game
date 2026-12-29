@@ -19,6 +19,10 @@ export type Call = {
   seconds: number
   double: boolean
   answers: string[]
+  spent: number // seconds of the clock that are gone, after a reload
+  total: number[]
+  scout: boolean
+  lives: number
 }
 export type Shown = {
   answer: string
@@ -91,12 +95,16 @@ export class ApiError extends Error {
 
 const call = async <T>(path: string, body?: unknown): Promise<T> => {
   const post = body !== undefined
-  const response = await fetch(`/api${path}`, {
-    method: post ? 'POST' : 'GET',
-    ...(post && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
-  }).catch(() => {
-    throw new ApiError('offline')
-  })
+  const ask = () =>
+    fetch(`/api${path}`, {
+      method: post ? 'POST' : 'GET',
+      ...(post && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+    })
+  const response = await ask()
+    .catch(() => new Promise((go) => setTimeout(go, 800)).then(ask)) // one short drop is fine
+    .catch(() => {
+      throw new ApiError('offline')
+    })
   const json = await response.json().catch(() => null)
   if (!response.ok) throw new ApiError(typeof json?.detail === 'string' ? json.detail : 'broken')
   return json as T

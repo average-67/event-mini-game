@@ -110,9 +110,9 @@ export const Play = ({ mode, world: asked, about, onAgain }: PlayProps) => {
   const world = run?.world ?? asked
   const duel = mode === 'duel'
   const title = about.worlds.find((w) => w.id === world)?.name ?? ''
-  const total = reveal?.total ?? log.at(-1)?.total ?? [0, 0]
-  const before = log.at(-2)?.total ?? [0, 0]
-  const lives = reveal?.lives ?? log.at(-1)?.lives ?? 3
+  const total = reveal?.total ?? call?.total ?? [0, 0]
+  const before = call?.total ?? [0, 0]
+  const lives = reveal?.lives ?? call?.lives ?? 3
 
   useEffect(() => {
     music(phase === 'over' ? null : world)
@@ -284,7 +284,7 @@ export const Play = ({ mode, world: asked, about, onAgain }: PlayProps) => {
         >
           <button
             type="button"
-            className="btn disabled:opacity-40"
+            className="btn"
             disabled={!scout || phase !== 'aim'}
             onClick={() => void sniff()}
           >

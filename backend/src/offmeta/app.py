@@ -8,7 +8,9 @@ from typing import Annotated, Any, Literal
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request, Response, status
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteError
@@ -18,7 +20,7 @@ from offmeta import bank, game, names
 from offmeta.store import Store
 
 GRACE = 4  # seconds a pick may arrive after the clock, for a slow network
-LOOKS = 3  # an answer needs this many showings before it can be a mover
+LOOKS = 6  # an answer needs this many showings before it can be a mover
 MOVERS = 5
 STARTS_PER_MINUTE = 60  # per address: a whole booth queue behind one router stays under it
 
@@ -93,13 +95,20 @@ class Play:
             begun = self.store.daily(body.player, day) if daily else None
             if begun and begun["score"] is not None:
                 raise _fail("daily_done")
+            if body.mode == "climb":
+                self._leave(body.player)
             if begun:  # a reload goes on where the daily stopped, with the same clock
                 row = begun
             else:
                 self.store.add_run(row | {"day": day, "started": time.time(), "state": state})
-        steps = [game.step(body.mode, i) for i in range(len(game.CLIMB))]
-        calls = None if body.mode == "survival" else sum(s is not None for s in steps)
+        calls = None if body.mode == "survival" else game.step_count(body.mode)
         return {"run": row["id"], "world": world, "calls": calls, "name": name}
+
+    def _leave(self, player: str) -> None:
+        """A climb left in the middle counts as it stands: only finishing good ones is no way up."""
+        for row in self.store.left_climbs(player):
+            if row["state"]["log"]:
+                self._finish(row, row["state"], game.step_count("climb"))
 
     def _open(self, run: str) -> dict[str, Any]:
         row = self.store.run(run)
@@ -134,7 +143,12 @@ class Play:
                 }
                 self.store.save_run(run, state)
             hidden = ("bait", "since", "topic")
-            return {k: v for k, v in state["call"].items() if k not in hidden}
+            return {k: v for k, v in state["call"].items() if k not in hidden} | {
+                "spent": time.time() - state["call"]["since"],  # more than zero after a reload
+                "total": state["score"],
+                "scout": state["scout"],
+                "lives": state["lives"],
+            }
 
     def scout(self, run: str) -> dict[str, int]:
         """Once a run: the black sheep sniffs out one bait."""
@@ -235,18 +249,18 @@ class Play:
                 "herd": herd,
                 "total": state["score"][: len(picks)],
                 "lives": state["lives"] if row["mode"] == "survival" else None,
-                "result": self._finish(row, state) if over else None,
+                "result": self._finish(row, state, len(state["log"])) if over else None,
             }
             if not over:
                 self.store.save_run(run, state)
             return out
 
-    def _finish(self, row: dict[str, Any], state: dict[str, Any]) -> dict[str, Any]:
+    def _finish(self, row: dict[str, Any], state: dict[str, Any], calls: int) -> dict[str, Any]:
         mode, score, log = row["mode"], state["score"][0], state["log"]
         player = self.store.player(row["player"])
         before = after = player["rating"]
         games = player["games"]
-        share = score / game.perfect(mode, len(log))
+        share = score / game.perfect(mode, calls)
         if mode in ("climb", "daily"):
             after = game.new_rating(before, games, share)
             games += 1
@@ -332,6 +346,11 @@ def create_app(db: Path | str, web: Path | None = None) -> FastAPI:
     play, limit = Play(Store(db)), Limit()
     app.state.play = play
     bank.worlds()  # built once at the start, not in the first player's run
+
+    @app.exception_handler(RequestValidationError)
+    def bad_request(_: Request, __: RequestValidationError) -> JSONResponse:
+        # the default answer repeats the input, and NaN has no place in JSON
+        return JSONResponse({"detail": "bad_request"}, status.HTTP_422_UNPROCESSABLE_CONTENT)
 
     @app.get("/api/health")
     def health() -> dict[str, str]:

@@ -10,7 +10,7 @@ import { SparkField, type Sparks } from '@/components/sparks'
 import { Sprite } from '@/components/sprite'
 import { useStage } from '@/components/use-size'
 import type { Mode, Result, WorldId, Worlds } from '@/lib/api'
-import { getPlayer, isBooth, newPlayer } from '@/lib/player'
+import { getPlayer, isBooth } from '@/lib/player'
 import { sfx } from '@/lib/sound'
 import { number, percent, shareText } from '@/lib/words'
 
@@ -93,7 +93,6 @@ export const ResultView = ({ result, mode, world, about, onAgain }: ResultProps)
   const title = about.worlds.find((x) => x.id === world)?.name ?? ''
 
   const leave = useCallback(() => {
-    if (isBooth()) newPlayer()
     void navigate({ to: '/' })
   }, [navigate])
 
@@ -206,9 +205,11 @@ export const ResultView = ({ result, mode, world, about, onAgain }: ResultProps)
                 {copied ? <Check size={18} /> : <Share2 size={18} />} {copied ? 'Copied' : 'Share'}
               </button>
             )}
-            <Link to="/board" className="btn min-h-15!">
-              <Trophy size={18} /> Board
-            </Link>
+            {!booth && (
+              <Link to="/board" className="btn min-h-15!">
+                <Trophy size={18} /> Board
+              </Link>
+            )}
           </div>
         </section>
 

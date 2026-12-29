@@ -9,7 +9,7 @@ import { SoundButton } from '@/components/sound-button'
 import { Sprite } from '@/components/sprite'
 import { useStage } from '@/components/use-size'
 import { api, type Mode, type WorldId, type Worlds } from '@/lib/api'
-import { getPlayer, isBooth, savePlayer } from '@/lib/player'
+import { getPlayer, isBooth, newPlayer, savePlayer } from '@/lib/player'
 import { sfx, wake } from '@/lib/sound'
 import { number } from '@/lib/words'
 
@@ -134,6 +134,7 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
   const queries = useQueryClient()
   const [world, setWorld] = useState<WorldId>(first ?? about.worlds[0].id)
   const [mode, setMode] = useState<Mode>('climb')
+  useState(() => isBooth() && newPlayer()) // at a booth whoever comes to the start is somebody new
   const daily = mode === 'daily'
   const { id } = getPlayer()
   const { data: me } = useQuery({ queryKey: ['profile', id], queryFn: () => api.profile(id) })
@@ -193,7 +194,7 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
                 <Sheep fills={YOU} cell={5} />
               </span>
             </div>
-            <p className="mt-3 max-w-xl text-xl font-semibold text-balance [text-shadow:2px_2px_0_#000] sm:text-2xl">
+            <p className="mt-4 w-fit rounded-md bg-card px-3 py-1.5 text-lg font-semibold text-balance sm:text-2xl">
               Shoot the answer nobody else would pick.
             </p>
 
@@ -267,7 +268,7 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
               data-world={x.id}
               aria-pressed={shown === x.id}
               disabled={daily}
-              className="panel group overflow-hidden p-0! text-left transition-transform duration-150 hover:-translate-y-1 active:translate-y-0 disabled:hover:translate-y-0 aria-pressed:border-brand aria-pressed:outline-2 aria-pressed:outline-brand disabled:not-aria-pressed:opacity-50"
+              className="panel group overflow-hidden p-0! text-left transition-transform duration-150 hover:-translate-y-1 active:translate-y-0 disabled:hover:translate-y-0 aria-pressed:border-brand aria-pressed:outline-2 aria-pressed:outline-brand disabled:not-aria-pressed:brightness-50"
               onClick={() => {
                 wake()
                 sfx.tap()

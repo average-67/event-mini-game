@@ -156,13 +156,13 @@ export const BoardView = ({ about }: { about: Worlds }) => {
             </div>
             <Movers
               title="Nerfed"
-              note="Everybody picks these now, so they pay less"
+              note="Picked more than at first, so they pay less"
               rows={data?.nerfed ?? []}
               up
             />
             <Movers
               title="Buffed"
-              note="Nobody wants these, so they pay more"
+              note="Picked less than at first, so they pay more"
               rows={data?.buffed ?? []}
               up={false}
             />

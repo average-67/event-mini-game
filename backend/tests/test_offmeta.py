@@ -146,7 +146,8 @@ def test_the_call_hides_what_is_bait(client: TestClient) -> None:
     call = client.post(f"/api/runs/{run}/next").json()
     assert {"bait", "topic", "since"}.isdisjoint(call)
     again = client.post(f"/api/runs/{run}/next").json()
-    assert again == call  # asking twice gives no second look at the clock
+    assert again.pop("spent") > call.pop("spent")  # a reload does not win time
+    assert again == call
 
 
 def test_bait_and_a_late_pick_score_nothing(
@@ -190,11 +191,28 @@ def test_a_duel_pays_nothing_for_the_same_pick(client: TestClient) -> None:
 def test_daily_is_the_same_for_all_and_once_per_player(client: TestClient) -> None:
     one, two = start(client, "daily"), start(client, "daily", "test-player-2")
     calls = [client.post(f"/api/runs/{r['run']}/next").json() for r in (one, two)]
-    assert calls[0] == calls[1]
+    assert [c | {"spent": 0} for c in calls[:1]] == [calls[1] | {"spent": 0}]
     assert start(client, "daily")["run"] == one["run"]  # a reload goes on
     play(client, one["run"], first(bait=False))
     body = {"mode": "daily", "world": "lanes", "player": PLAYER, "name": "Ram"}
     assert client.post("/api/runs", json=body).json() == {"detail": "daily_done"}
+
+
+def test_leaving_a_bad_climb_still_costs_rating(client: TestClient) -> None:
+    run = start(client)["run"]
+    client.post(f"/api/runs/{run}/next")
+    client.post(f"/api/runs/{run}/pick", json={"picks": [None]})
+    start(client)
+    after = client.get(f"/api/players/{PLAYER}").json()
+    assert (after["games"], after["rating"]) == (1, 800)
+    assert client.post(f"/api/runs/{run}/next").json() == {"detail": "run_over"}
+
+
+def test_numbers_that_are_none_are_refused(client: TestClient) -> None:
+    run = start(client)["run"]
+    client.post(f"/api/runs/{run}/next")
+    for body in ('{"picks":[0],"aim":NaN}', '{"picks":[0],"ms":Infinity}', '{"picks":[1e400]}'):
+        assert client.post(f"/api/runs/{run}/pick", content=body).status_code == 422
 
 
 def test_movers_show_what_players_overpick(client: TestClient) -> None:

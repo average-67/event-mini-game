@@ -68,6 +68,11 @@ def step(mode: Mode, number: int) -> Step | None:
     return steps[number] if number < len(steps) else None
 
 
+def step_count(mode: Mode) -> int:
+    """The calls of a run of fixed length."""
+    return len(DUEL if mode == "duel" else CLIMB)
+
+
 def is_double(mode: Mode, number: int) -> bool:
     """The last call of a run counts twice."""
     return mode != "survival" and step(mode, number + 1) is None
