@@ -82,9 +82,10 @@ const after = (reveal: Reveal) => {
   if (kind === 'hide') return `Most sheep went to ${list(favourites(answers).map((a) => a.answer))}`
   const best = answers.reduce((a, b) => (b.points > a.points ? b : a))
   const rarest = `the rarest was ${best.answer} with ${percent(best.share)}`
+  if (kind === 'type' && hits.length === reveal.need) return rarest.replace('the', 'The')
   if (kind === 'type')
     return hits.length
-      ? `${reveal.need > 1 ? `${hits.length} of ${reveal.need} answers, ` : ''}${rarest}`
+      ? `${hits.length} of ${reveal.need} answers, ${rarest}`
       : `Nothing typed, ${rarest}`
   if (hits[0]?.bait) return `${hits[0].answer} does not fit, ${rarest}`
   if (!hits.length) return kind === 'take' ? 'No side taken' : `No shot, ${rarest}`
