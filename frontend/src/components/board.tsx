@@ -5,6 +5,7 @@ import { Emblem } from '@/components/emblem'
 import { Flock } from '@/components/flock'
 import { Scene } from '@/components/scene'
 import { useStage } from '@/components/use-size'
+import { Icon } from '@/components/icon'
 import { Halftone } from '@/components/halftone'
 import { api, type Mode, type Mover, type WorldId, type Worlds } from '@/lib/api'
 import { MODE_NAMES, number } from '@/lib/words'
@@ -50,7 +51,7 @@ const Movers = ({
 )
 
 export const BoardView = ({ about }: { about: Worlds }) => {
-  const { ref, w, h, ground, cell } = useStage<HTMLDivElement>()
+  const { ref, w, h, ground, cell } = useStage<HTMLDivElement>(true)
   const [chosen, setMode] = useState<Mode | null>(null)
   const [last, setLast] = useState<Mode>('mix')
   const mode = chosen ?? last // a second screen follows the game until somebody chooses
@@ -68,8 +69,13 @@ export const BoardView = ({ about }: { about: Worlds }) => {
   const named = (id: WorldId) => about.worlds.find((x) => x.id === id) ?? about.worlds[0]
   return (
     <main ref={ref} data-world={scene} className="fixed inset-0 overflow-y-auto">
-      <div className="fixed inset-0">
-        <Scene key={scene} world={scene} className="size-full object-cover object-bottom" />
+      <div className="dim fixed inset-0">
+        <Scene
+          key={scene}
+          world={scene}
+          floor={h - ground}
+          className="size-full object-cover object-bottom"
+        />
         {w > 0 && (
           <Flock
             world={scene}
@@ -79,7 +85,7 @@ export const BoardView = ({ about }: { about: Worlds }) => {
             cell={cell}
           />
         )}
-        {w > 0 && <Halftone w={w} h={h} />}
+        {w > 0 && !named(scene).art.back && <Halftone w={w} h={h} />}
       </div>
       <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-4 p-4 sm:p-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
@@ -141,10 +147,15 @@ export const BoardView = ({ about }: { about: Worlds }) => {
                 >
                   <span className="num w-8 text-right text-xl font-extrabold">{i + 1}</span>
                   <Emblem world={named(row.world)} rank={row.rank} cell={2} />
+                  {row.team && (
+                    <span className="grid size-11 shrink-0 place-items-center rounded-md bg-[#101015]">
+                      <Icon world={named(row.world)} of={row.team} size={34} />
+                    </span>
+                  )}
                   <span className="min-w-0 flex-1">
                     <b className="num block truncate text-lg">{row.name}</b>
                     <span className={`block truncate text-sm ${i ? 'text-faint' : ''}`}>
-                      {row.rank_name}, {named(row.world).name}
+                      {row.rank_name}, {row.team ?? named(row.world).name}
                     </span>
                   </span>
                   <span className="num text-2xl font-extrabold">{number(row.score)}</span>

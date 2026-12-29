@@ -1,11 +1,12 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Check, Pencil, Trophy } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Check, Pencil, Shield, Trophy } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { ICONS, YOU } from '@/art/sprites'
 import { Emblem } from '@/components/emblem'
 import { Flock, Sheep } from '@/components/flock'
 import { Halftone } from '@/components/halftone'
+import { Icon } from '@/components/icon'
 import { Scene, Shot } from '@/components/scene'
 import { SoundButton } from '@/components/sound-button'
 import { Sprite } from '@/components/sprite'
@@ -21,7 +22,47 @@ const MODES: { id: Mode; note: string }[] = [
   { id: 'type', note: 'Name what nobody names' },
   { id: 'secret', note: 'Six guesses, one hidden' },
 ]
+type TeamPickerProps = { world: World; team?: string; onPick: (team?: string) => void }
 const ATTRACT_MS = 7000 // a booth without a player shows the next world
+
+/** The team a player plays for: its picture stands beside the name on the board. */
+const TeamPicker = ({ world, team, onPick }: TeamPickerProps) => {
+  const menu = useRef<HTMLDivElement>(null)
+  return (
+    <>
+      <button
+        type="button"
+        className="btn w-11 px-0!"
+        popoverTarget="teams"
+        aria-label={team ? `Your team: ${team}` : 'Pick your team'}
+      >
+        {team ? <Icon world={world} of={team} size={28} /> : <Shield size={16} />}
+      </button>
+      <div ref={menu} id="teams" popover="auto" className="panel drop m-auto max-w-xl p-4 sm:p-5">
+        <h2 className="mb-3 text-xl font-extrabold">Who do you play for?</h2>
+        <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+          {world.teams.map((x) => (
+            <button
+              key={x}
+              type="button"
+              className="btn h-16 px-1!"
+              aria-label={x}
+              title={x}
+              aria-pressed={x === team}
+              onClick={() => {
+                sfx.tap()
+                onPick(x === team ? undefined : x)
+                menu.current?.hidePopover()
+              }}
+            >
+              <Icon world={world} of={x} size={44} />
+            </button>
+          ))}
+        </div>
+      </div>
+    </>
+  )
+}
 
 const PlayerCard = ({ world }: { world: World }) => {
   const [player, setPlayer] = useState(getPlayer)
@@ -78,6 +119,15 @@ const PlayerCard = ({ world }: { world: World }) => {
           )}
         </p>
       </div>
+      {world.teams.length > 0 && (
+        <TeamPicker
+          world={world}
+          team={player.teams?.[world.id]}
+          onPick={(team) =>
+            setPlayer(savePlayer({ ...player, teams: { ...player.teams, [world.id]: team } }))
+          }
+        />
+      )}
       <button
         type="button"
         className="btn w-11 px-0!"
@@ -114,7 +164,7 @@ const Best = ({ world, mode }: { world: World; mode: Mode }) => {
 }
 
 export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
-  const { ref, w, h, ground, cell } = useStage<HTMLDivElement>()
+  const { ref, w, h, ground, cell } = useStage<HTMLDivElement>(true)
   const navigate = useNavigate()
   const queries = useQueryClient()
   const [world, setWorld] = useState<WorldId>(first ?? about.worlds[0].id)
@@ -152,8 +202,13 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
 
   return (
     <main ref={ref} data-world={world} data-phase="home" className="fixed inset-0 overflow-y-auto">
-      <div className="fixed inset-0">
-        <Scene key={world} world={world} className="rise size-full object-cover object-bottom" />
+      <div className="dim fixed inset-0">
+        <Scene
+          key={world}
+          world={world}
+          floor={h - ground}
+          className="size-full object-cover object-bottom"
+        />
         {w > 0 && (
           <Flock
             world={world}
@@ -163,10 +218,10 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
             cell={cell}
           />
         )}
-        {w > 0 && <Halftone w={w} h={h} />}
+        {w > 0 && !now.art.back && <Halftone w={w} h={h} />}
       </div>
 
-      <div className="relative mx-auto flex min-h-full max-w-6xl 2xl:max-w-[1500px] flex-col justify-center gap-4 p-4 sm:gap-5 sm:px-6">
+      <div className="relative mx-auto flex min-h-full max-w-6xl 2xl:max-w-[1500px] flex-col justify-center gap-4 p-4 sm:gap-5 sm:px-6 sm:pb-20">
         <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <div className="flex items-center gap-4">
             <Sheep fills={YOU} cell={w < 640 ? 3 : 4} />
@@ -187,13 +242,14 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
           aria-label="Pick a game"
           className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3.5"
         >
-          {about.worlds.map((x) => (
+          {about.worlds.map((x, i) => (
             <button
               key={x.id}
               type="button"
+              style={{ animationDelay: `${i * 70}ms` }}
               data-world={x.id}
               aria-pressed={world === x.id}
-              className="tile shot aspect-[3/1] sm:aspect-[5/2]"
+              className="tile shot enter aspect-[3/1] sm:aspect-[5/2]"
               onClick={() => {
                 wake()
                 sfx.tap()
@@ -218,14 +274,15 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
               key={m.id}
               type="button"
               aria-pressed={mode === m.id}
-              className="tile shot aspect-[2/1]"
+              className="tile shot enter aspect-[2/1]"
+              style={{ animationDelay: `${140 + i * 60}ms` }}
               onClick={() => {
                 wake()
                 sfx.tap()
                 setMode(m.id)
               }}
             >
-              <Shot world={now} of={m.id} part={i + 1} />
+              <Shot key={world} world={now} of={m.id} part={i + 1} />
               <span className="relative p-2.5 sm:p-3">
                 <span className="flex items-center gap-2">
                   <Sprite rows={ICONS[m.id]} cell={2} fills={{ x: 'var(--brand)' }} />
@@ -238,7 +295,11 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <button type="button" className="btn btn-main max-sm:w-full" onClick={() => void play()}>
+          <button
+            type="button"
+            className="btn btn-main shine max-sm:w-full"
+            onClick={() => void play()}
+          >
             Play {now.name}
           </button>
           <Best world={now} mode={mode} />

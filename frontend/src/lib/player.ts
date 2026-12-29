@@ -1,5 +1,7 @@
+import type { WorldId } from '@/lib/api'
+
 /** Who is playing in this browser. The id is a secret between the browser and the server. */
-type Player = { id: string; name: string }
+type Player = { id: string; name: string; teams?: Partial<Record<WorldId, string>> }
 
 const KEY = 'offmeta.player'
 const BOOTH = 'offmeta.booth'

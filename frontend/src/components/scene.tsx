@@ -12,11 +12,13 @@ const FRAME = 1000 / 30 // pixel art does not need more
 export const Scene = ({
   world,
   still,
+  floor = 0,
   className,
   style,
 }: {
   world: WorldId
   still?: boolean
+  floor?: number // how high the ground stands in front of a pack's picture; ours has its own
   className?: string
   style?: CSSProperties
 }) => {
@@ -47,7 +49,13 @@ export const Scene = ({
       window.removeEventListener('pointermove', move)
     }
   }, [world, still])
-  if (back && !still) return <img src={back} alt="" className={`pixel ${className ?? ''}`} />
+  if (back && !still)
+    return (
+      <>
+        <img src={back} alt="" className={`backdrop ${className ?? ''}`} />
+        {floor > 0 && <div aria-hidden className="turf" style={{ height: floor }} />}
+      </>
+    )
   return (
     <canvas
       ref={ref}

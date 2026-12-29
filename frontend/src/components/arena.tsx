@@ -10,7 +10,7 @@ import type { Call, Reveal, World } from '@/lib/api'
 import { aimOf, chipSize, drift } from '@/lib/drift'
 import { gather } from '@/lib/herd'
 import { calm } from '@/lib/motion'
-import { favourites, fitText, percent } from '@/lib/words'
+import { favourites, fitText, number, percent } from '@/lib/words'
 
 const TOP = 176 // the question card covers this much
 const TOP_SMALL = 228
@@ -42,6 +42,7 @@ export const Arena = ({
   const world = about.id
   const chips = useRef<(HTMLButtonElement | null)[]>([])
   const sparks = useRef<Sparks>(null)
+  const prize = useRef<HTMLSpanElement>(null)
   const clock = useRef(0) // seconds the targets have moved
   const top = w < 640 ? TOP_SMALL : TOP
   // a typed call has nothing to show before its end
@@ -130,6 +131,29 @@ export const Arena = ({
     return () => window.clearTimeout(id)
   }, [reveal, herd])
 
+  // the points fly from the answer to the score
+  useEffect(() => {
+    const at = reveal?.picks[0] ?? null
+    const node = prize.current
+    if (!node || !reveal?.points || at === null || !herd || calm()) return
+    const from = herd.chips[at]
+    const box = document.getElementById('score')?.getBoundingClientRect()
+    if (!box) return
+    const y = reveal.answers[at].bait ? from.y + top : from.y
+    const spot = (x: number, y: number, size: number) =>
+      `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${size})`
+    const flight = node.animate(
+      [
+        { transform: spot(from.x, y, 0.4), opacity: 0 },
+        { transform: spot(from.x, y - 74, 1.25), opacity: 1, offset: 0.25 },
+        { transform: spot(from.x, y - 74, 1), opacity: 1, offset: 0.5, easing: 'ease-in' },
+        { transform: spot(box.x + box.width / 2, box.y + box.height / 2, 0.5), opacity: 0.2 },
+      ],
+      { duration: 1100, easing: 'ease-out' },
+    )
+    return () => flight.cancel()
+  }, [reveal, herd, top])
+
   const fire = (index: number) => (e: PointerEvent<HTMLButtonElement>) => {
     if (!live || e.button !== 0) return
     const box = e.currentTarget.getBoundingClientRect()
@@ -171,7 +195,11 @@ export const Arena = ({
 
   return (
     <div ref={ref} className="arena absolute inset-0 overflow-hidden">
-      <Scene world={world} className="absolute inset-0 size-full object-cover object-bottom" />
+      <Scene
+        world={world}
+        floor={h - ground}
+        className="absolute inset-0 size-full object-cover object-bottom"
+      />
       {w > 0 && (
         <>
           <Flock
@@ -227,7 +255,12 @@ export const Arena = ({
                       ? `${answer}: ${shown.bait ? 'wolf' : percent(shown.share)}`
                       : answer
                   }
-                  style={{ width, height: high, fontSize: size }}
+                  style={{
+                    width,
+                    height: high,
+                    fontSize: size,
+                    animationDelay: reveal ? undefined : `${i * 35}ms`,
+                  }}
                   onPointerDown={fire(i)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
@@ -280,6 +313,13 @@ export const Arena = ({
             })}
         </>
       )}
+      <span
+        ref={prize}
+        aria-hidden
+        className="num pointer-events-none absolute top-0 left-0 z-20 text-3xl font-extrabold text-white opacity-0 [text-shadow:0_2px_0_#000,0_0_6px_#000]"
+      >
+        +{number(reveal?.points ?? 0)}
+      </span>
       <SparkField ref={sparks} />
     </div>
   )

@@ -108,7 +108,7 @@ const Verdict = ({ reveal, double }: { reveal: Reveal; double: boolean }) => {
   const { points, hand } = reveal
   return (
     <>
-      <h2 className={`text-2xl font-extrabold sm:text-4xl ${TONES[tone]}`}>
+      <h2 className={`stamp text-2xl font-extrabold sm:text-4xl ${TONES[tone]}`}>
         {title} {points > 0 && <span className="num text-foreground">+{number(points)}</span>}
       </h2>
       <p className="mt-1 text-sm text-balance text-muted sm:text-base">
@@ -125,11 +125,12 @@ const Verdict = ({ reveal, double }: { reveal: Reveal; double: boolean }) => {
 type PlayProps = { mode: Mode; world: WorldId; about: Worlds; onAgain: () => void }
 
 export const Play = ({ mode, world, about, onAgain }: PlayProps) => {
-  const { id, name } = getPlayer()
-  const game = useRun({ mode, world, player: id, name })
+  const { id, name, teams } = getPlayer()
+  const here: World = about.worlds.find((w) => w.id === world) ?? about.worlds[0]
+  const team = here.teams.find((x) => x === teams?.[world]) ?? null // a pack can drop a team
+  const game = useRun({ mode, world, player: id, name, team })
   const { phase, run, call, reveal, log, left, scout, fire, sniff, onward } = game
   const { shots, words, miss, say, close } = game
-  const here: World = about.worlds.find((w) => w.id === world) ?? about.worlds[0]
   const title = here.name
   const typing = call?.kind === 'type' || call?.kind === 'secret'
   const total = reveal?.total ?? call?.total ?? 0

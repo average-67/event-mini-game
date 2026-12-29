@@ -78,7 +78,9 @@ export const Hud = ({ world, health, call, shots, dog, score, onDog }: HudProps)
   const money = (className = 'text-2xl') => (
     <span className={`num flex items-center gap-1.5 font-extrabold ${className}`}>
       <Sprite {...COIN[world]} cell={2.5} className="shrink-0" />
-      <span data-testid="score">{score}</span>
+      <span id="score" data-testid="score">
+        {score}
+      </span>
     </span>
   )
   const face = (className: string) => (

@@ -10,12 +10,16 @@ type Bit = {
   size: number
   colour: string
 }
+type Ring = { x: number; y: number; life: number; colour: string }
 export type Sparks = { burst: (x: number, y: number, colours: string[], count?: number) => void }
+
+const RING = 0.4 // seconds
 
 /** Square sparks over the page. The loop runs only while there are some. */
 export const SparkField = ({ ref }: { ref: Ref<Sparks> }) => {
   const canvas = useRef<HTMLCanvasElement>(null)
   const bits = useRef<Bit[]>([])
+  const rings = useRef<Ring[]>([])
   const loop = useRef(0)
   useEffect(() => () => cancelAnimationFrame(loop.current), [])
   useImperativeHandle(ref, () => ({
@@ -26,6 +30,7 @@ export const SparkField = ({ ref }: { ref: Ref<Sparks> }) => {
       const box = node.getBoundingClientRect()
       node.width = box.width
       node.height = box.height
+      rings.current.push({ x, y, life: RING, colour: colours[0] })
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2
         const fast = 90 + Math.random() * 360
@@ -42,10 +47,19 @@ export const SparkField = ({ ref }: { ref: Ref<Sparks> }) => {
       cancelAnimationFrame(loop.current)
       let last = performance.now()
       const frame = (now: number) => {
-        const dt = Math.min(0.05, (now - last) / 1000)
+        const dt = Math.min(0.05, Math.max(0, now - last) / 1000) // a frame can carry an earlier time
         last = now
         ctx.clearRect(0, 0, node.width, node.height)
         bits.current = bits.current.filter((b) => (b.life -= dt) > 0)
+        rings.current = rings.current.filter((r) => (r.life -= dt) > 0)
+        for (const r of rings.current) {
+          const at = 1 - r.life / RING
+          ctx.strokeStyle = r.colour
+          ctx.lineWidth = 7 * (1 - at)
+          ctx.beginPath()
+          ctx.arc(r.x, r.y, 8 + 90 * (1 - (1 - at) ** 3), 0, Math.PI * 2)
+          ctx.stroke()
+        }
         for (const b of bits.current) {
           b.vy += 900 * dt
           b.x += b.vx * dt
@@ -53,7 +67,7 @@ export const SparkField = ({ ref }: { ref: Ref<Sparks> }) => {
           ctx.fillStyle = b.colour
           ctx.fillRect(Math.round(b.x / 2) * 2, Math.round(b.y / 2) * 2, b.size, b.size)
         }
-        if (bits.current.length) loop.current = requestAnimationFrame(frame)
+        if (bits.current.length || rings.current.length) loop.current = requestAnimationFrame(frame)
       }
       loop.current = requestAnimationFrame(frame)
     },

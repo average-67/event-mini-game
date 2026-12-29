@@ -16,6 +16,7 @@ export type World = {
   unranked: string
   art: Partial<Record<Mode | 'card' | 'back', string>> // pictures its pack brings
   icons: string[] // answers with a small picture, by their letters
+  teams: string[] // the ones a player can play for
 }
 export type Worlds = { worlds: World[] }
 export type Standing = {
@@ -113,6 +114,7 @@ export type Board = {
     score: number
     rank: number
     rank_name: string
+    team: string | null
   }[]
   latest: { id: string; name: string; mode: Mode; world: WorldId; score: number }[]
   totals: { runs: number; picks: number }
@@ -152,8 +154,13 @@ export const api = {
   profile: (id: string) => call<Profile>(`/players/${id}`),
   board: (mode: string, world: string, days: string) =>
     call<Board>(`/board?mode=${mode}&days=${days}${world ? `&world=${world}` : ''}`),
-  start: (body: { mode: Mode; world: WorldId; player: string; name: string }) =>
-    call<Run>('/runs', body),
+  start: (body: {
+    mode: Mode
+    world: WorldId
+    player: string
+    name: string
+    team: string | null
+  }) => call<Run>('/runs', body),
   next: (run: string) => call<Call>(`/runs/${run}/next`, {}),
   scout: (run: string, number: number) => call<{ bait: number }>(`/runs/${run}/scout`, { number }),
   type: (run: string, body: { number: number; text: string; have: number }) =>

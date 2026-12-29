@@ -11,7 +11,7 @@ import {
   type Said,
   type WorldId,
 } from '@/lib/api'
-import { savePlayer } from '@/lib/player'
+import { getPlayer, savePlayer } from '@/lib/player'
 import { sfx } from '@/lib/sound'
 import { verdict } from '@/lib/words'
 
@@ -34,10 +34,10 @@ export type Phase = 'load' | 'ask' | 'aim' | 'sent' | 'open' | 'over'
 export type Word = { answer: string; points: number | null; clues: Clue[] }
 export type Miss = { word: string; why: Extract<Said, { miss: string }>['miss']; n: number }
 
-type Setup = { mode: Mode; world: WorldId; player: string; name: string }
+type Setup = { mode: Mode; world: WorldId; player: string; name: string; team: string | null }
 
 /** One run against the server, from the first call to the result. */
-export const useRun = ({ mode, world, player, name }: Setup) => {
+export const useRun = ({ mode, world, player, name, team }: Setup) => {
   const [phase, setPhase] = useState<Phase>('load')
   const [run, setRun] = useState<Run | null>(null)
   const [call, setCall] = useState<Call | null>(null)
@@ -95,13 +95,13 @@ export const useRun = ({ mode, world, player, name }: Setup) => {
     started.current = true
     const begin = async () => {
       const own = name || (await api.name()).name // a link can open this page before the start page
-      const made = await api.start({ mode, world, player, name: own })
-      savePlayer({ id: player, name: own })
+      const made = await api.start({ mode, world, player, name: own, team })
+      savePlayer({ ...getPlayer(), id: player, name: own })
       setRun(made)
       await ask(made.run)
     }
     begin().catch(fail)
-  }, [mode, world, player, name, ask, fail])
+  }, [mode, world, player, name, team, ask, fail])
 
   const send = useCallback(
     async (picks: (number | null)[], aim: number) => {

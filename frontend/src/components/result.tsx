@@ -42,7 +42,7 @@ const RankBar = ({ result, world }: { result: Result; world: World }) => {
   const { tint } = world.ranks[at.rank]
   return (
     <div className="flex items-center gap-5">
-      <div key={shown ? 'rank' : 'none'} className="pop shrink-0">
+      <div key={shown ? 'rank' : 'none'} className={`pop shrink-0 ${shown ? 'rays' : ''}`}>
         <Emblem world={world} rank={shown ? at.rank : null} cell={5} />
       </div>
       <div className="min-w-0 flex-1">
@@ -82,7 +82,7 @@ type ResultProps = {
 }
 
 export const ResultView = ({ result, world, about, onAgain }: ResultProps) => {
-  const { ref, w, h, ground, cell } = useStage<HTMLDivElement>()
+  const { ref, w, h, ground, cell } = useStage<HTMLDivElement>(true)
   const sparks = useRef<Sparks>(null)
   const queries = useQueryClient()
   const navigate = useNavigate()
@@ -140,8 +140,8 @@ export const ResultView = ({ result, world, about, onAgain }: ResultProps) => {
 
   return (
     <main ref={ref} data-world={world} data-phase="over" className="fixed inset-0 overflow-y-auto">
-      <div className="fixed inset-0">
-        <Scene world={world} className="size-full object-cover object-bottom" />
+      <div className="dim fixed inset-0">
+        <Scene world={world} floor={h - ground} className="size-full object-cover object-bottom" />
         {w > 0 && (
           <Flock
             world={world}
@@ -221,7 +221,11 @@ export const ResultView = ({ result, world, about, onAgain }: ResultProps) => {
           <h2 className="mb-2 text-lg font-bold">Your calls</h2>
           <ol className="grid max-h-[56svh] grid-cols-1 gap-1.5 overflow-y-auto pr-1" tabIndex={0}>
             {result.log.map((x, i) => (
-              <li key={i} className="flex items-center gap-3 rounded-lg bg-raised px-3 py-2">
+              <li
+                key={i}
+                className="enter flex items-center gap-3 rounded-lg bg-raised px-3 py-2"
+                style={{ animationDelay: `${300 + i * 80}ms` }}
+              >
                 <span className="w-9 shrink-0">
                   {x.bait ? (
                     <Sprite rows={WOLF} />
