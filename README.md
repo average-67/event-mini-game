@@ -4,7 +4,7 @@ A two-minute party game about video games, for esports booths: a question comes 
 
 Name something you buy in an in-game shop. Most people say a sword. The rare answers pay up to ten times more, if they are right.
 
-![A call in Night Avenue](docs/img/2026-12-29-game-play.png)
+![A call in the hero shooter bundle](docs/img/2026-12-29-game-play.png)
 
 ## How it plays
 
@@ -33,7 +33,7 @@ Once a run a sheepdog can point out a wolf.
 | Hide | Six calls of guessing what everybody else would say. |
 | Two players | Sheep against wolf on one keyboard. The sheep picks a rare answer, the wolf guesses which one, and they swap after every call. |
 
-Five worlds, each with its own picture, music, way the targets move and about 1,000 questions (more than 5,000 in all): Three Lanes, Site Zero, Night Avenue, Hot Drop and Breach House. The questions are about video games: the genre of each world, drafts and bans, rounds and maps, casters and coaches, and what players say when they lose.
+Five bundles, one for each kind of game: MOBA, tactical shooter, hero shooter, battle royale and breach shooter. Each has its own picture, music, way the targets move and about 1,000 questions (more than 5,000 in all). The questions are about video games: the genre of each world, drafts and bans, rounds and maps, casters and coaches, and what players say when they lose.
 
 **The gamer skill** is reading the meta: guessing what everybody else will do and going the other way, under a clock. Hide trains the other half: knowing what the crowd will do. The result shows the share of the points on offer, the calls that paid, time per call and aim. A rating moves you through seven ranks, from Flock to Offmeta.
 

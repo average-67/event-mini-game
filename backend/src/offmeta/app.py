@@ -500,7 +500,7 @@ def create_app(db: Path | str, web: Path | None = None) -> FastAPI:
     @app.get("/api/worlds")
     def worlds() -> dict[str, Any]:
         day = _today()
-        about = ("id", "name", "genre", "blurb")
+        about = ("id", "name", "blurb")
         return {
             "worlds": [
                 {k: getattr(w, k) for k in about} | {"questions": len(w.questions)}

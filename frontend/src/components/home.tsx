@@ -19,7 +19,7 @@ const MODES: { id: Mode; note: string; rated: boolean }[] = [
   { id: 'type', note: 'Name what nobody else would name', rated: true },
   { id: 'climb', note: 'Hit the rare answer while it moves', rated: true },
   { id: 'daily', note: 'One mix a day, the same for everyone', rated: true },
-  { id: 'survival', note: 'A wolf runs behind you, faster every call', rated: false },
+  { id: 'survival', note: 'Stay ahead of a wolf that speeds up', rated: false },
   { id: 'hunt', note: 'Find the wolves that hide among sheep', rated: false },
   { id: 'hide', note: 'Pick what the whole flock would pick', rated: false },
   { id: 'duel', note: 'Sheep against wolf on one keyboard', rated: false },
@@ -187,7 +187,7 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
         {w > 0 && <Halftone w={w} h={h} />}
       </div>
 
-      <div className="relative mx-auto flex min-h-full max-w-6xl flex-col gap-5 p-4 sm:p-6">
+      <div className="relative mx-auto flex min-h-full max-w-6xl flex-col gap-4 p-4 sm:px-6 sm:py-5">
         <header className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Sheep fills={YOU} cell={w < 640 ? 3 : 4} />
@@ -201,12 +201,36 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
           <SoundButton />
         </header>
 
+        <nav aria-label="Pick a game" className="grid grid-cols-2 gap-2.5 sm:grid-cols-5 sm:gap-3">
+          {about.worlds.map((x) => (
+            <button
+              key={x.id}
+              type="button"
+              data-world={x.id}
+              aria-pressed={shown === x.id}
+              disabled={daily}
+              className="tile overflow-hidden disabled:not-aria-pressed:brightness-50"
+              onClick={() => {
+                wake()
+                sfx.tap()
+                setWorld(x.id)
+              }}
+            >
+              <Scene world={x.id} still className="block aspect-[16/5] w-full object-cover" />
+              <span className="block px-3 py-1.5">
+                <b className="num block text-sm sm:text-base">{x.name}</b>
+                <span className="block text-sm text-muted max-sm:hidden">{x.blurb}</span>
+              </span>
+            </button>
+          ))}
+        </nav>
+
         <div className="grid flex-1 grid-cols-1 items-start gap-5 lg:grid-cols-[1.7fr_1fr]">
           <div>
             <div
               className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3"
               role="group"
-              aria-label="Game"
+              aria-label="Pick a mode"
             >
               {MODES.map((m) => (
                 <button
@@ -264,30 +288,6 @@ export const Home = ({ about, first }: { about: Worlds; first?: WorldId }) => {
             <TodayTop />
           </div>
         </div>
-
-        <nav aria-label="Worlds" className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-          {about.worlds.map((x) => (
-            <button
-              key={x.id}
-              type="button"
-              data-world={x.id}
-              aria-pressed={shown === x.id}
-              disabled={daily}
-              className="tile overflow-hidden disabled:not-aria-pressed:brightness-50"
-              onClick={() => {
-                wake()
-                sfx.tap()
-                setWorld(x.id)
-              }}
-            >
-              <Scene world={x.id} still className="block aspect-[16/7] w-full object-cover" />
-              <span className="block px-3 py-2">
-                <b className="num block text-sm">{x.name}</b>
-                <span className="block text-sm text-muted">{x.genre}</span>
-              </span>
-            </button>
-          ))}
-        </nav>
       </div>
     </main>
   )

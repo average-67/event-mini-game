@@ -2,9 +2,8 @@
 # `kinds` are parts of the topic that never overlap; "" holds the rest, "=" replaces the words of the
 # topic instead of following them. `bait` looks right, or silly, and does not fit. `funny` topics have no
 # complete list, so nobody has to type an answer to them.
-name = "Night Avenue"
-genre = "Occult city brawl"
-blurb = "Bosses, streams, old arcades and bad excuses."
+name = "Hero shooter"
+blurb = "Powers, bosses, streams"
 
 [[topic]]
 ask = "something you meet in a horror game"

@@ -50,7 +50,6 @@ class Take:
 class World:
     id: str
     name: str
-    genre: str
     blurb: str
     questions: tuple[Question, ...]
     takes: tuple[Take, ...]
@@ -218,7 +217,7 @@ def worlds() -> dict[str, World]:
             if "also" in topic:
                 fame[topic["ask"]] |= dict.fromkeys(_split(topic["also"]), ALSO)
             questions += _questions(name, topic, rules)
-        about = raw["name"], raw["genre"], raw["blurb"]
+        about = raw["name"], raw["blurb"]
         takes = tuple(Take(**take) for take in raw["take"])
         loaded[name] = World(name, *about, tuple(questions), takes, dict(fame))
     return loaded

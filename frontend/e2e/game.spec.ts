@@ -48,11 +48,11 @@ test('a climb from the start screen to the board', async ({ page }) => {
   const name = await page.getByTestId('name').textContent()
   await sound(page)
   await page
-    .getByRole('button', { name: /Hot Drop/ })
+    .getByRole('button', { name: /Battle royale/ })
     .first()
     .click()
   await page.getByRole('button', { name: /^(ranked )?Shoot/ }).click()
-  await page.getByRole('button', { name: 'Play Hot Drop' }).click()
+  await page.getByRole('button', { name: 'Play Battle royale' }).click()
   for (let i = 0; i < 7; i++) {
     await phase(page, 'ask')
     await expect(page.getByTestId('question')).not.toBeEmpty()

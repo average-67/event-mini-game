@@ -9,7 +9,7 @@ How we build it, derived from `docs/requirements.md`. Junie drafted the first ve
 - **A server with one file.** Points depend on what earlier players picked, so the crowd's picks need one place. It is one process and one SQLite file: the same thing runs offline on the booth computer and hosted for judges.
 - **The server keeps the score.** A public board with scores from the browser would not last a day.
 - **No game engine.** At most nine targets and 26 sheep move at once; the browser does that by itself, and text stays sharp and readable for screen readers.
-- **Original worlds.** The five worlds stand for genres, with our own names, pictures and sound. See "Riot IP and assets" in the requirements.
+- **Original worlds.** The five bundles are named after genres and have our own pictures and sound. See "Riot IP and assets" in the requirements.
 
 ## Phases
 

@@ -5,7 +5,7 @@ export type Mode = 'mix' | 'daily' | 'type' | 'climb' | 'hunt' | 'hide' | 'survi
  * of the flock, or a side in a question without a right answer. */
 export type Kind = 'shoot' | 'type' | 'hunt' | 'hide' | 'take'
 
-export type World = { id: WorldId; name: string; genre: string; blurb: string; questions: number }
+export type World = { id: WorldId; name: string; blurb: string; questions: number }
 export type Worlds = {
   worlds: World[]
   daily: { day: string; world: WorldId }
